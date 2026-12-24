@@ -1,0 +1,54 @@
+export const LANGS = [
+  { code: "en-IN", name: "English", own: "English" },
+  { code: "hi-IN", name: "Hindi", own: "हिन्दी" },
+  { code: "ta-IN", name: "Tamil", own: "தமிழ்" },
+  { code: "bn-IN", name: "Bengali", own: "বাংলা" },
+  { code: "te-IN", name: "Telugu", own: "తెలుగు" },
+  { code: "mr-IN", name: "Marathi", own: "मराठी" },
+  { code: "gu-IN", name: "Gujarati", own: "ગુજરાતી" },
+  { code: "kn-IN", name: "Kannada", own: "ಕನ್ನಡ" },
+  { code: "ml-IN", name: "Malayalam", own: "മലയാളം" },
+  { code: "pa-IN", name: "Punjabi", own: "ਪੰਜਾਬੀ" },
+  { code: "od-IN", name: "Odia", own: "ଓଡ଼ିଆ" },
+] as const;
+
+export type Lang = (typeof LANGS)[number]["code"];
+export const LANG_CODES = LANGS.map((l) => l.code) as [Lang, ...Lang[]];
+export const toLang = (code: string | null | undefined): Lang =>
+  LANG_CODES.find((c) => c === code) ?? "en-IN";
+
+/** Who is speaking. The narrator reads; the others ask about what you forgot. */
+export const VOICES = ["narrator", "monkey", "crocodile", "leaf", "drop"] as const;
+export type Voice = (typeof VOICES)[number];
+
+export type Verdict = "remembered" | "missing" | "wrong";
+export type Score = { known: number; wrong: number; verdict: Verdict };
+
+export type Beat = {
+  id: string;
+  /** What the reader reads. */
+  passage: string;
+  /** What Prism checks the retelling against. Always English. */
+  fact: string;
+  /** What a character asks when this part is missed. */
+  question: string;
+  asker: Voice;
+  /** Silhouettes to paint, for worlds made from a pasted page. */
+  emoji?: string[];
+};
+
+export type SceneId = "river" | "leaf" | "rain" | "page";
+export type Mood = "dusk" | "leaf" | "monsoon" | "desert" | "night";
+
+export type World = {
+  id: string;
+  title: string;
+  subtitle: string;
+  scene: SceneId;
+  mood: Mood;
+  kind: "story" | "science";
+  beats: Beat[];
+  /** Shown when the world is complete. */
+  note?: string;
+  madeByAI?: boolean;
+};

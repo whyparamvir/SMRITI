@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+out/
+build/
+coverage/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.DS_Store
+.claude/
+
+# private planning notes
+docs/superpowers/
+docs/SMRITI.md
+docs/worlds.md

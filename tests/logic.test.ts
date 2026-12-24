@@ -1,0 +1,154 @@
+import { describe, expect, it, vi } from "vitest";
+import { buildWorld, sentences, type Plan } from "@/lib/anypage";
+import { ownWords, reduce, START, type Game } from "@/lib/game";
+import { allow, MAX_REQUESTS } from "@/lib/limits";
+import { dueText, loadMemories, remember, vitality } from "@/lib/review";
+import type { Score } from "@/lib/types";
+import { WORLDS } from "@/lib/worlds";
+
+const decide = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/sarvam", () => ({ decide, chatJson: vi.fn() }));
+const { scoreAnswer, scoreRetelling, verdict } = await import("@/lib/recall");
+
+const yes: Score = { known: 0.9, wrong: 0, verdict: "remembered" };
+const no: Score = { known: 0.1, wrong: 0, verdict: "missing" };
+const bad: Score = { known: 0.1, wrong: 0.95, verdict: "wrong" };
+const world = WORLDS[0];
+const ids = world.beats.map((b) => b.id);
+const scores = (f: (id: string, i: number) => Score) => Object.fromEntries(ids.map((id, i) => [id, f(id, i)]));
+const at = (phase: "recall") => reduce(START, { type: "OPEN", world, recall: phase === "recall" });
+
+describe("scoring", () => {
+  it("never calls a contradicted fact remembered", () => {
+    expect(verdict(0.99, 0.85)).toBe("wrong");
+    expect(verdict(0.4, 0.84)).toBe("remembered");
+    expect(verdict(0.39, 0.1)).toBe("missing");
+  });
+  it("asks two questions for each fact in one call", async () => {
+    decide.mockResolvedValueOnce({ a_known: 0.9, a_wrong: 0.1, b_known: 0.1, b_wrong: 0.9 });
+    const r = await scoreRetelling("told", [{ id: "a", text: "A" }, { id: "b", text: "B" }]);
+    expect([r.a.verdict, r.b.verdict]).toEqual(["remembered", "wrong"]);
+    expect(decide).toHaveBeenCalledTimes(1);
+  });
+  it("judges an answer next to its question", async () => {
+    decide.mockResolvedValueOnce({ a_known: 0.9, a_wrong: 0 });
+    await scoreAnswer("What did I leave?", "Heart", { id: "a", text: "A" });
+    expect(decide).toHaveBeenLastCalledWith({ question: "What did I leave?", answer: "Heart" }, expect.anything());
+  });
+});
+
+describe("the game", () => {
+  it("builds the world passage by passage, then takes it away", () => {
+    let g: Game = reduce(START, { type: "OPEN", world });
+    expect(g.parts[ids[0]]).toBe("whole");
+    expect(g.parts[ids[1]]).toBe("unread");
+    for (let i = 1; i < ids.length; i++) g = reduce(g, { type: "NEXT" });
+    expect(Object.values(g.parts).every((p) => p === "whole")).toBe(true);
+    g = reduce(g, { type: "NEXT" });
+    expect(g.phase).toBe("forget");
+    expect(Object.values(g.parts).every((p) => p === "lost")).toBe(true);
+    expect(reduce(g, { type: "GONE" }).phase).toBe("recall");
+  });
+  it("restores parts while you are still speaking, but breaks nothing yet", () => {
+    const g = reduce(at("recall"), { type: "SCORES", final: false, scores: scores((_, i) => (i === 0 ? yes : bad)) });
+    expect(g.phase).toBe("recall");
+    expect(g.parts[ids[0]]).toBe("whole");
+    expect(g.parts[ids[1]]).toBe("lost");
+  });
+  it("never takes back a restored part", () => {
+    let g = reduce(at("recall"), { type: "SCORES", final: false, scores: scores((_, i) => (i === 0 ? yes : no)) });
+    g = reduce(g, { type: "SCORES", final: true, scores: scores(() => no) });
+    expect(g.parts[ids[0]]).toBe("whole");
+  });
+  it("asks about broken parts before missing ones", () => {
+    const g = reduce(at("recall"), { type: "SCORES", final: true, scores: scores((_, i) => (i === 3 ? bad : no)) });
+    expect(g.phase).toBe("ask");
+    expect(g.asking).toBe(ids[3]);
+  });
+  it("comes alive at once when everything is remembered", () => {
+    const g = reduce(at("recall"), { type: "SCORES", final: false, scores: scores(() => yes) });
+    expect(g.phase).toBe("alive");
+    expect(ownWords(g)).toBe(ids.length);
+  });
+  it("tells the reader after two misses and does not count it as remembered", () => {
+    let g = reduce(at("recall"), { type: "SCORES", final: true, scores: scores((_, i) => (i === 5 ? no : yes)) });
+    g = reduce(g, { type: "ANSWER", score: no });
+    expect(g.phase).toBe("ask");
+    g = reduce(g, { type: "ANSWER", score: bad });
+    expect(g.phase).toBe("told");
+    g = reduce(g, { type: "CONTINUE" });
+    expect(g.phase).toBe("alive");
+    expect(ownWords(g)).toBe(ids.length - 1);
+  });
+  it("moves on after a right answer", () => {
+    let g = reduce(at("recall"), { type: "SCORES", final: true, scores: scores((_, i) => (i > 3 ? no : yes)) });
+    g = reduce(g, { type: "ANSWER", score: yes });
+    expect(g.asking).toBe(ids[5]);
+    expect(reduce(g, { type: "ANSWER", score: yes }).phase).toBe("alive");
+  });
+  it("ignores events that arrive late", () => {
+    const g = reduce(START, { type: "OPEN", world });
+    expect(reduce(g, { type: "SCORES", final: true, scores: {} })).toBe(g);
+    expect(reduce(g, { type: "ANSWER", score: yes })).toBe(g);
+  });
+});
+
+describe("any page", () => {
+  it("splits English and Hindi sentences and keeps quotes together", () => {
+    expect(sentences("He ran. “Stop!” she said. Then rain.")).toEqual(["He ran.", "“Stop!”", "she said.", "Then rain."]);
+    expect(sentences("बंदर पेड़ पर था। मगर नदी में था।")).toHaveLength(2);
+  });
+  const lines = ["One.", "Two.", "Three.", "Four."];
+  const beat = (lastSentence: number, emoji = ["🌳"]) => ({ lastSentence, fact: "F", question: "Q?", emoji });
+  const plan = (beats: Plan["beats"], suitable = true): Plan => ({ suitable, title: "T", mood: "dusk", kind: "story", beats });
+  it("uses the reader's own sentences, all of them, once each", () => {
+    const w = buildWorld("p", lines, plan([beat(1), beat(3)]))!;
+    expect(w.beats.map((b) => b.passage)).toEqual(["One.", "Two. Three. Four."]);
+    expect(w.madeByAI).toBe(true);
+  });
+  it("survives a careless plan", () => {
+    const w = buildWorld("p", lines, plan([beat(2), beat(1), beat(99, ["→", "🇮🇳"])]))!;
+    expect(w.beats.map((b) => b.passage)).toEqual(["One. Two.", "Three. Four."]);
+    expect(w.beats[1].emoji).toEqual(["📖"]);
+  });
+  it("refuses unsuitable or tiny pages", () => {
+    expect(buildWorld("p", lines, plan([beat(1), beat(4)], false))).toBeNull();
+    expect(buildWorld("p", lines, plan([beat(4)]))).toBeNull();
+  });
+});
+
+describe("review", () => {
+  const DAY = 86_400_000;
+  it("widens the gap only when a review was due", () => {
+    const a = remember(undefined, 0);
+    expect(a.due).toBe(DAY);
+    expect(remember(a, DAY / 2).due).toBe(DAY);
+    expect(remember(a, DAY).due).toBe(DAY + 3 * DAY);
+  });
+  it("fades from one to nothing", () => {
+    const a = remember(undefined, 0);
+    expect([vitality(a, 0), vitality(a, DAY / 2), vitality(a, 9 * DAY)]).toEqual([1, 0.5, 0]);
+    expect(dueText(a, 2 * DAY)).toMatch(/Fading/);
+  });
+  it("reads damaged storage as empty", () => {
+    for (const raw of [null, "", "{", "[]", "3", '{"a":{"step":99,"last":0,"due":0}}', '{"a":null}']) expect(loadMemories(raw)).toEqual({});
+  });
+});
+
+describe("limits", () => {
+  it("refuses a flood and recovers after the window", () => {
+    for (let i = 0; i < MAX_REQUESTS; i++) expect(allow("a", 1000)).toBe(true);
+    expect(allow("a", 1000)).toBe(false);
+    expect(allow("b", 1000)).toBe(true);
+    expect(allow("a", 1000 + 10 * 60_000)).toBe(true);
+  });
+});
+
+describe("content", () => {
+  it("every world has unique, route-safe beat ids", () => {
+    for (const w of WORLDS) {
+      expect(new Set(w.beats.map((b) => b.id)).size).toBe(w.beats.length);
+      for (const b of w.beats) expect(b.id).toMatch(/^[a-z0-9]{1,20}$/);
+    }
+  });
+});
