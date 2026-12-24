@@ -29,12 +29,12 @@ export abstract class Speaker extends Maker {
     const own: Lines = Object.fromEntries(world.beats.map((b) => [b.id, { passage: b.passage, question: b.question }]));
     const lang = this.speaksIn(world);
     if (world.madeByAI || lang === "en-IN") return own;
-    const told = TOLD[lang]?.[world.id];
-    if (told) return Object.fromEntries(world.beats.map((b) => [b.id, { passage: told.beats[b.id][0], question: told.beats[b.id][1] }]));
     const key = `${world.id}|${lang}`;
     const known = this.local.get(key);
     if (known) return known;
     try {
+      const told = (await TOLD[lang]?.())?.told[world.id];
+      if (told) return Object.fromEntries(world.beats.map((b) => [b.id, { passage: told[b.id][0], question: told[b.id][1] }]));
       const t = await translate(world.beats.flatMap((b) => [b.passage, b.question]), lang);
       const lines: Lines = Object.fromEntries(world.beats.map((b, i) => [b.id, { passage: t[i * 2], question: t[i * 2 + 1] }]));
       this.local.set(key, lines);

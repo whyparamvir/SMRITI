@@ -14,9 +14,9 @@ const ENDS = /[.!?।॥…:]["'”’)\]]*$/u;
 
 /**
  * Makes one clean page of text read from a photo or a file: lines the page broke are joined again,
- * a heading becomes a sentence of its own, and anything beyond one page is left out at a sentence end.
+ * a heading becomes a sentence of its own, and whatever does not fit is handed back as the `rest`.
  */
-export function onePage(raw: string): { text: string; cut: boolean } {
+export function onePage(raw: string): { text: string; rest: string } {
   const lines = raw.normalize("NFC").replace(/\r/g, "").replace(/(\p{L})-\n(?=\p{Ll})/gu, "$1").split("\n").map((l) => l.trim());
   while (lines.length && !lines[0]) lines.shift();
   const [first = "", second = ""] = lines;
@@ -31,13 +31,11 @@ export function onePage(raw: string): { text: string; cut: boolean } {
     .replace(/[ \t]*\n\s*/g, "\n")
     .replace(/[ \t]+/g, " ")
     .trim();
-  if (text.length <= PAGE_MAX) return { text, cut: false };
-  let kept = "";
-  for (const s of sentences(text)) {
-    if (kept.length + s.length + 1 > PAGE_MAX) break;
-    kept += (kept && " ") + s;
-  }
-  return { text: kept || text.slice(0, PAGE_MAX), cut: true };
+  if (text.length <= PAGE_MAX) return { text, rest: "" };
+  const all = sentences(text);
+  let [length, n] = [0, 0];
+  while (n < all.length && length + all[n].length + 1 <= PAGE_MAX) length += all[n++].length + 1;
+  return n ? { text: all.slice(0, n).join(" "), rest: all.slice(n).join(" ") } : { text: text.slice(0, PAGE_MAX), rest: text.slice(PAGE_MAX) };
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };

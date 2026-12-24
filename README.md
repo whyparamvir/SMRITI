@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/whyparamvir/SMRITI/actions/workflows/ci.yml/badge.svg)](https://github.com/whyparamvir/SMRITI/actions/workflows/ci.yml)
 
-![A page of the Kabuliwala. The first lines have faded, and their letters stream across to paint a girl at her window.](docs/screens/book.jpg)
+![A page of The Wonderful Wizard of Oz. The lines already read have faded, and their letters stream across to paint the Emerald City, with a cyclone, a lion, a tin man, a scarecrow and Dorothy beside it.](docs/screens/book.jpg)
 
 *Read a page aloud. The words leave it as you speak them, and paint the story beside it.*
 
@@ -14,8 +14,9 @@
 
 ## What you can do in it
 
-- **Read a book that paints itself.** The Kabuliwala, after Tagore, is for grown-ups: three full pages about a man who comes back after eight years to a girl who has forgotten him. Read them aloud, and SMRITI follows your voice down the page. Each word you speak fades from the paper and becomes part of the picture. Your reading is recorded, so you can hear yourself read it. Or let the storyteller read, and watch the same thing happen.
-- **Read a child's world.** The Monkey and the Crocodile, from the Panchatantra. How a Leaf Makes Food. The Water Cycle. One passage at a time, each with its own part of the picture, read aloud by a narrator. All are retold in our own words.
+- **Read a book that paints itself.** Read the page aloud, and SMRITI follows your voice. Each word you speak fades from the paper and becomes part of the picture, a little like watching a film while you read. Your reading is recorded, so you can hear yourself read it. Or let the storyteller read, and watch the same thing happen. Six classics are ready, each retold in three pages: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
+- **Read a child's world.** *The Monkey and the Crocodile*, from the Panchatantra. *How a Leaf Makes Food*. *The Water Cycle*. One passage at a time, each with its own part of the picture, read aloud by a narrator.
+- **Choose from one shelf.** Every story, every book and every world of your own hangs in the same night sky, one click away, and as bright as you remember it.
 - **Just listen.** The pages turn by themselves while the picture grows. Nothing is asked. A child can hear the same story every night.
 - **Choose a reading language.** English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi or Odia. In English, Hindi, Punjabi, Gujarati and Tamil the built-in worlds are written out in full. In the other six they are translated when you open them.
 - **Remember it out loud, or type.** Hold the round button or the space bar and speak. Parts of the world start to come back while you are still talking.
@@ -24,9 +25,9 @@
 - **Make your own world.** Every one of these becomes a world you can listen to, forget and remember:
   - **Tell a story aloud**, in your own language. It is written down as you speak, and your recording is kept with it, so the world is told in your voice.
   - **Hold up a drawing.** It is repainted in letters. AI makes up a short story about what it can see, and each thing in the drawing belongs to one memory. Forget the kite, and the kite is gone from the paper.
-  - **Hold up a page, or open a photo, a PDF or a Word file.** You check the words before they become a world. For a longer book, you choose the page to start at.
+  - **Hold up a page, or open a photo, a PDF or a Word file.** You check the words before they become a world. For a longer book, you choose the page to start at. While you read the first pages, the next ones are prepared in the background, and "Read the next pages" opens them.
   - **Open a voice note**, such as one a grandmother sent on WhatsApp. It becomes a world told in her voice.
-  - **Type or paste** 80 to 2,500 characters. The passages are always your own sentences, not rewritten. They open as a book, with whole pages.
+  - **Type or paste** anything from a few sentences to a whole chapter. The passages are always your own sentences, not rewritten. They open as a book, and its people, places and things are painted into one landscape as you read.
 - **Lend your voice.** Read one line aloud, in which you agree to it, and every story can be told in your voice, even ones you never recorded. If the line is not there, the voice is refused. "Take my voice back" deletes it.
 - **Come back.** A remembered world fades in the sky of books and falls due after 1, 3, 7, then 16 days. Its colours go cold, its letters drift off, and its title loses its letters too. Drag "Look ahead" to see how your sky will look in a week if you do not come back. Reviewing early does not push the date further out.
 - **Open the memory book.** It is for parents and teachers. For every reader it shows what came back, what was mixed up, what had to be told, what the reader said in their own words, and which words of the story they now use themselves.
@@ -36,16 +37,20 @@
 
 | | |
 |---|---|
-| ![The whole story in one picture](docs/screens/story.jpg) | ![The page is gone: ink on bare paper](docs/screens/forgotten.jpg) |
+| ![A monkey, a crocodile, a glowing heart and a jamun tree by a river, all painted with letters](docs/screens/story.jpg) | ![The page is gone: ink on bare paper](docs/screens/forgotten.jpg) |
 | *Read: the whole story in one picture* | *Forget: the colour drains and the letters blow away* |
 | ![Colour flooding back over bare paper around a jamun tree](docs/screens/remembering.jpg) | ![The world has gone dim, and only a crocodile and a heart burn red](docs/screens/wrong.jpg) |
 | *Remember: colour returns only where the story was recalled* | *A wrong answer: the world dims, and the broken part burns* |
+| ![The Cheshire Cat above the tea party, the White Rabbit, the Queen of Hearts and a sky full of cards](docs/screens/alice.jpg) | ![Children fly past a huge moon and a pirate ship, above Captain Hook and the crocodile](docs/screens/pan.jpg) |
+| *Alice in Wonderland* | *Peter Pan* |
+| ![A wolf howls on a rock before the moon, with Mowgli, a bear, a black panther and a tiger around him](docs/screens/jungle.jpg) | ![An old count holds up a lamp before his castle, under a red sky](docs/screens/dracula.jpg) |
+| *The Jungle Book* | *Dracula* |
 | ![Mini at her window, a tall man with a sack, a bride, a cell with eight bars, mountains and the print of a small hand](docs/screens/kabuliwala.jpg) | ![Inside a leaf, water climbs, sunlight falls and gases flow](docs/screens/leaf.jpg) |
 | *The Kabuliwala: eight bars, one for each year* | *Science: inside a leaf* |
-| ![Three globes in a night sky. The middle one is fading and its title is losing letters](docs/screens/sky.jpg) | ![A cream page: a reader's name, two stories, how each part came back, and a quotation](docs/screens/memory-book.jpg) |
-| *The sky some days ahead: what is not remembered fades* | *The memory book, with an invented reader* |
-| ![A crayon drawing of a girl with a kite, repainted in letters on a sheet of paper](docs/screens/drawing.jpg) | ![An empty book in a globe, waiting for a story](docs/screens/make.jpg) |
-| *A drawing, repainted in letters. This one was drawn by a script, to test with* | *Tell, write, draw or show: every one becomes a world* |
+| ![A large globe with a painted sign, and under it a shelf of small globes, one for each story and book](docs/screens/sky.jpg) | ![A cream page: a reader's name, two stories, how each part came back, and a quotation](docs/screens/memory-book.jpg) |
+| *The shelf in the sky* | *The memory book, with an invented reader* |
+| ![A crayon drawing of a girl with a kite, repainted in letters on a sheet of paper](docs/screens/drawing.jpg) | ![A pasted page beside the picture made from it: a girl, a wizard, a castle, a brick wall, a peach tree and a snowflake](docs/screens/page.jpg) |
+| *A drawing, repainted in letters. This one was drawn by a script, to test with* | *A pasted page of Oscar Wilde’s “The Selfish Giant”, painted from its own words* |
 
 ## Which Sarvam product does what
 
@@ -55,7 +60,7 @@ Every call to Sarvam goes through one file, [`src/lib/sarvam.ts`](src/lib/sarvam
 |---|---|---|
 | **Saaras v4** | Turns speech into text and detects the language. It also follows a reader down the page, word by word | [`api/listen/route.ts`](src/app/api/listen/route.ts), with the recorder in [`ear.ts`](src/engine/ear.ts) and the follower in [`follower.ts`](src/engine/follower.ts) |
 | **Sarvam Prism** | Judges which facts a retelling or an answer contains, and which it contradicts. Also decides whether a pasted page is fit to become a world | [`recall.ts`](src/lib/recall.ts), used by [`api/recall/route.ts`](src/app/api/recall/route.ts) and [`api/answer/route.ts`](src/app/api/answer/route.ts) |
-| **Sarvam 105B** | Splits a told, typed or photographed page into parts, each with a fact, a question and pictures to draw. Uses the conversational version, which answers in about a second | [`anypage.ts`](src/lib/anypage.ts), used by [`api/world/route.ts`](src/app/api/world/route.ts) |
+| **Sarvam 105B** | Goes through a told, typed or photographed page part by part, and writes the fact to remember, the question to ask and the things to paint. Uses the conversational version, which answers in about a second | [`anypage.ts`](src/lib/anypage.ts), used by [`api/world/route.ts`](src/app/api/world/route.ts) |
 | **Bulbul v3** | Speaks as the narrator and the characters | [`speakers.ts`](src/lib/speakers.ts) and [`api/speak/route.ts`](src/app/api/speak/route.ts). English lines for the built-in worlds are recorded once by [`voices.mjs`](scripts/voices.mjs) |
 | **Sarvam Translate** | Translates the built-in worlds into six more languages, and the story of a drawing into the reader's | [`api/translate/route.ts`](src/app/api/translate/route.ts), [`drawing.ts`](src/lib/drawing.ts) |
 | **Sarvam Vision** (Document AI) | Reads photographed pages and PDFs, printed or handwritten | [`api/look/route.ts`](src/app/api/look/route.ts) |
@@ -91,7 +96,7 @@ We tested it on 60 short retellings in English, Hindi, Tamil, Punjabi and Bengal
 | First run, never seen before | 144 (90%) |
 | After we reworded five facts, on the same retellings | 156 (98%) |
 
-The 90% is the only fully clean number, because the second run reused retellings we had already looked at. When it fails, it mostly overlooks a mistake: it caught 18 of 21 wrong facts, and showed 2 of them as remembered. The retellings and their labels were written by an AI and not checked by native speakers. The Kabuliwala came later and is not in this test. Every miss is listed in [`bench/RESULTS.md`](bench/RESULTS.md).
+The 90% is the only fully clean number, because the second run reused retellings we had already looked at. When it fails, it mostly overlooks a mistake: it caught 18 of 21 wrong facts, and showed 2 of them as remembered. The retellings and their labels were written by an AI and not checked by native speakers. The six classics came later and are not in this test. Every miss is listed in [`bench/RESULTS.md`](bench/RESULTS.md).
 
 The rules of the game are in [`src/lib/game.ts`](src/lib/game.ts), as plain functions with no network or graphics.
 
@@ -127,7 +132,7 @@ Without a key you can still read the built-in worlds, and hear them in English. 
 - Recordings, answers, pages and drawings go through our server to Sarvam to be processed. Our server does not save them. Sarvam's own terms apply to what it receives.
 - A lent voice is never saved at Sarvam as a voice. The sample goes with each line that is spoken, and only with a permit our server signed after hearing its owner agree. The permit fits that one sample and runs out after 90 days.
 - The consent check hears words. It cannot tell whether the person speaking is who they say they are.
-- Word files are opened in the browser. Only the text you choose to turn into a world is sent. From a PDF, at most three pages are sent.
+- Word files are opened in the browser. Only the part you are reading, and the part after it, is sent. A PDF is sent three pages at a time, as you read on.
 - To slow down abuse, the server keeps recent request times by IP address, in memory only.
 - Every world you make says what AI did in it, while you read and again at the end. For a page: "Made by AI from your page. Check with your book." For a drawing: "The drawing is yours. The story was made up by AI."
 - Prism turns down pages that are unreadable or not suitable for a ten-year-old. That is a model's judgement, not a guarantee.
@@ -143,8 +148,9 @@ Without a key you can still read the built-in worlds, and hear them in English. 
 - **A lent voice is an imitation.** Sarvam's voice cloning is in beta. We tested it with AI voices standing in for a parent.
 - **The request limiter is per server instance:** 480 requests in 10 minutes for each address. It slows abuse down. It is not a hard cap across a whole deployment.
 - **A retelling can last up to 100 seconds,** a story you tell up to 200, and a book you read aloud up to ten minutes. Then the microphone stops.
-- **Everything stays in one browser.** Clear its data and it is gone. The sky holds eight worlds of your own.
-- **Worlds from a page look simpler** than the built-in ones. Their pictures start as emoji shapes, redrawn in letters.
+- **Everything stays in one browser.** Clear its data and it is gone. The sky holds ten worlds of your own.
+- **Worlds from a page look simpler** than the built-in ones. The model picks emoji for each part. Some of them become figures we painted for our own books, and the rest are emoji redrawn in letters.
+- **The classics are retellings,** written with AI, in about 430 words each. The originals are out of copyright in India and free to read.
 
 ## In progress
 

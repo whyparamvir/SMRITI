@@ -147,19 +147,31 @@ function Book({ v, d }: { v: View; d: Director }) {
   );
 }
 
+/** On to the next pages of a long book, for someone who wants to know what happens. */
+export function Onward({ v, d }: { v: View; d: Director }) {
+  if (!v.game.world?.more) return null;
+  if (v.notice) return <span className="notice">{v.notice}</span>;
+  return (
+    <button disabled={v.moving || v.thinking} onClick={() => void d.readOn()}>
+      {v.thinking ? v.doing : "Read the next pages"}
+    </button>
+  );
+}
+
 /** The story is over and nothing was asked. The world stays whole for as long as the listener likes. */
 export function Heard({ v, d }: { v: View; d: Director }) {
   const world = v.game.world!;
   const end = world.beats[world.beats.length - 1];
   return (
     <section className="heard-out">
-      <h2>{v.readByYou && !v.auto ? "You read it all." : heading(v)}</h2>
+      {v.readByYou && !v.auto ? <h2>You read it all.</h2> : <h2 lang={tagOf(heading(v))}>{heading(v)}</h2>}
       <p>{v.readByYou ? "Every word of it is in the picture now. Look at it for as long as you like. Then let it go, and paint it again from memory." : isBook(world) ? "Look at it for as long as you like. Then let it go, and paint it again from memory." : passage(v, end)}</p>
       {world.note && <p className="quiet">{world.note}</p>}
       <div className="row">
         <button className="main" disabled={v.moving} onClick={() => void d.next()}>
           Let it go
         </button>
+        <Onward v={v} d={d} />
         <button disabled={v.moving} onClick={() => void d.again()}>
           {v.readByYou ? "Hear yourself read it" : "Hear it again"}
         </button>

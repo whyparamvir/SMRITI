@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
-import { PAGE_MAX, PAGE_MIN } from "@/lib/page-limits";
+import { PAGE_MIN } from "@/lib/page-limits";
 import { Orb } from "./Orb";
 
 const ACCEPT = "image/*,audio/*,.opus,.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -93,7 +93,6 @@ export function Make({ v, d }: { v: View; d: Director }) {
               aria-label="Your story or page"
               value={v.draft}
               readOnly={busy}
-              maxLength={PAGE_MAX}
               onChange={(e) => d.write(e.target.value)}
               placeholder={v.telling ? "Go on. Your words will appear here." : "or write it here"}
             />

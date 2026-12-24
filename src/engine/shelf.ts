@@ -8,8 +8,8 @@ import { SCENERY } from "./paint";
 import type { Told } from "./teller";
 import { joined } from "./wav";
 
-/** The reader's own worlds, and the recordings that belong to them. */
-export const SHELF_MAX = SCENERY - WORLDS.length;
+/** The reader's own worlds, and the recordings that belong to them. One place in the sky is for the empty book. */
+export const SHELF_MAX = SCENERY - WORLDS.length - 1;
 /** told: a story in its teller's voice, which belongs to its world. read: a reader's own reading of any page. */
 export type Recording = { kind: "told" | "read"; world: string; clips: Record<string, Clip[]> };
 const at = (r: Pick<Recording, "kind" | "world">, piece: number | "" = "") => `${r.kind}:${r.world}:${piece}`;

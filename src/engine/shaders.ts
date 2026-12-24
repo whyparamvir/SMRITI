@@ -100,19 +100,21 @@ void main(){
   // Most branches below only skip work that would add nothing: a settled letter costs very little.
   gl_Position = vec4(2., 2., 2., 1.);
   float id = float(gl_InstanceID);
-  if (h11(id * .517) > uKeep) return;
-  float h1 = h11(id * .1231 + 1.), h2 = h11(id * .3177 + 2.), h3 = h11(id * .7151 + 3.), h4 = h11(id * .9113 + 4.);
   int part = int(aMisc.z + .5);
+  // A globe on the shelf is small. It needs fewer letters, a little larger, and none at all while it is out of sight.
+  float full = smoothstep(.14, .5, uPlace[part].w);
+  if (uPlace[part].w < .001 || h11(id * .517) > uKeep * mix(.4, 1., full)) return;
+  float h1 = h11(id * .1231 + 1.), h2 = h11(id * .3177 + 2.), h3 = h11(id * .7151 + 3.), h4 = h11(id * .9113 + 4.);
   vec4 st = uParts[part];
   vec3 home = aHome.xyz;
   float alpha = aLook.a * uFade, size = aHome.w;
 
   // How far this letter has formed, and how far the wind has taken it.
-  // A few letters stay, as the outline of what was here.
+  // A few letters stay, mostly those of the dark contours, as the outline of what was here.
   float f = clamp(st.x * 1.7 - h1 * .5 - h2 * .2, 0., 1.);
   // A part that is painted while someone reads grows from one side, like a line being written.
   if (uBrush > 0. && part < ${MEMORIES}) f = clamp(st.x * 6. - 5. * mix(clamp(.5 + .5 * (aHome.x - uWash[part].x) / max(uWash[part].w, .1), 0., 1.), h1, .45), 0., 1.);
-  float stays = step(h4, .12);
+  float stays = step(h4, mix(.38, .09, smoothstep(.07, .16, dot(aLook.rgb, vec3(.3, .59, .11)))));
   float g = clamp(st.y * 1.9 - (.45 - aHome.x * .045) - h1 * .45, 0., 1.) * (1. - stays);
   float loose = smoothstep(.35, 1., g);
   alpha *= smoothstep(0., .1, f) * mix(1., h3 < .07 ? .5 : 0., loose) * mix(1., .42, stays * smoothstep(.2, 1., st.y));
@@ -191,7 +193,7 @@ void main(){
   c = mix(c, vec3(.55, .65, .9) * (light + .15), dim * .75);
 
   pos = pos * uPlace[part].w + uPlace[part].xyz;
-  size *= uPlace[part].w * 1.32;
+  size *= uPlace[part].w * 1.32 * mix(1.4, 1., full);
   if (uHand.z > .003) {
     vec3 seen = (viewMatrix * vec4(pos, 1.)).xyz;
     vec2 away = seen.xy / -seen.z * ${CAMERA}. - uHand.xy;

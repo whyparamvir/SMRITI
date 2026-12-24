@@ -11,7 +11,7 @@ import { dueText } from "@/lib/review";
 import { Lend, Make } from "./Make";
 import { MemoryBook } from "./MemoryBook";
 import { Phone } from "./Phone";
-import { Heard, Read, Vanish } from "./Read";
+import { Heard, Onward, Read, Vanish } from "./Read";
 import { Remember } from "./Remember";
 import { Arrived, Send } from "./Send";
 import { Sky, Title } from "./Sky";
@@ -134,6 +134,7 @@ function Alive({ v, d }: { v: View; d: Director }) {
         <button className="main" onClick={d.back}>
           Back to the sky
         </button>
+        <Onward v={v} d={d} />
         {telling && <button onClick={() => d.sendTelling(telling)}>{d.reader.group ? "Send it to your teacher" : "Show someone"}</button>}
       </div>
     </section>

@@ -5,7 +5,8 @@ import { DAY, vitality } from "@/lib/review";
 import { store } from "@/lib/store";
 import type { Lang, World } from "@/lib/types";
 import { WORLDS } from "@/lib/worlds";
-import { openPicture } from "./scenes";
+import { openPicture } from "./scenes/drawing";
+import { dropRest } from "./rest";
 import { dropRecordings, saveShelf, SHELF_MAX, unpack } from "./shelf";
 import { Sound } from "./sound";
 import { Stage } from "./stage";
@@ -59,16 +60,13 @@ export abstract class Keeper {
   enterSky = () => {
     this.sound.wake();
     this.set({ screen: "sky", notice: "" });
-    this.stage?.focus(this.view.focus, this.view.worlds.length);
   };
 
   turn = (d: number) => this.look(this.view.focus + d);
 
   look = (i: number) => {
     if (this.view.screen !== "sky" || this.view.moving) return;
-    const focus = Math.max(0, Math.min(this.view.worlds.length - 1, i));
-    this.set({ focus });
-    this.stage?.focus(focus, this.view.worlds.length);
+    this.set({ focus: Math.max(0, Math.min(this.view.worlds.length - 1, i)) });
   };
 
   /** Shows how the sky will look some days from now, if nobody comes back. */
@@ -86,7 +84,7 @@ export abstract class Keeper {
 
   protected toSky() {
     this.set({ screen: "sky", notice: "", gift: null });
-    void this.stage?.showSky(this.view.worlds, this.vital(), this.view.focus);
+    void this.stage?.showSky(this.view.worlds, this.vital());
   }
 
   setLang = (lang: Lang) => this.set({ lang });
@@ -108,7 +106,7 @@ export abstract class Keeper {
     const worlds = [...this.view.worlds, world];
     saveShelf(worlds.filter((w) => w.madeByAI));
     await openPicture(world);
-    this.set({ worlds, focus: worlds.length - 1, thinking: false, screen: "sky" });
+    this.set({ worlds, focus: worlds.length - 1 });
   }
 
   removeWorld = async (id: string) => {
@@ -117,9 +115,10 @@ export abstract class Keeper {
     if (worlds.length === this.view.worlds.length) return;
     saveShelf(worlds.filter((w) => w.madeByAI));
     void dropRecordings(id);
+    void dropRest(id);
     const focus = Math.min(this.view.focus, worlds.length - 1);
     this.set({ worlds, focus, moving: true });
-    await this.stage?.showSky(worlds, this.vital(), focus);
+    await this.stage?.showSky(worlds, this.vital());
     this.set({ moving: false });
   };
 
@@ -160,12 +159,11 @@ export abstract class Keeper {
   private offer(gift: Gift) {
     this.sentFrom = this.view.screen;
     this.set({ screen: "send", notice: "", gift });
-    if (this.sentFrom === "sky") this.stage?.focus(this.view.focus, this.view.worlds.length, true);
+    if (this.sentFrom === "sky") this.stage?.stand(this.view.focus);
   }
 
   protected fromAside() {
     this.set({ screen: "sky", notice: "", gift: null });
-    this.stage?.focus(this.view.focus, this.view.worlds.length);
   }
 
   signGift = (from: string) => store.set("from.v1", from);

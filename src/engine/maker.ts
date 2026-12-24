@@ -1,10 +1,12 @@
 import { ApiFailure, lend, look, makeWorld, type Lent } from "@/lib/client";
-import { CannotOpen, openFile, type Opened } from "@/lib/files";
+import { CannotOpen, openFile, PAGES_SENT, type Opened } from "@/lib/files";
 import { isBook } from "@/lib/follow";
 import { PAGE_MIN } from "@/lib/page-limits";
+import { onePage } from "@/lib/page-text";
 import { store } from "@/lib/store";
 import { vault } from "@/lib/vault";
 import { Keeper } from "./keeper";
+import { after, goesOn, keepRest, nextPages, type Rest } from "./rest";
 import { keepRecording } from "./shelf";
 import { sampleVoice, Teller, writeDown, type Told } from "./teller";
 import { SAY, explain } from "./view";
@@ -20,6 +22,8 @@ export abstract class Maker extends Keeper {
 
   protected teller: Teller | null = null;
   private recorded: Told | null = null;
+  /** What the file in hand still holds after the words in the draft. */
+  private rest: Rest | null = null;
 
   openMake = () => {
     this.set({ screen: "make", notice: "", book: 0 });
@@ -37,6 +41,7 @@ export abstract class Maker extends Keeper {
   };
 
   write = (draft: string) => {
+    if (!draft.trim()) this.rest = null;
     this.set({ draft, told: this.view.told && draft.trim() !== "", notice: "" });
     this.stage?.warm(Math.min(1, draft.length / PAGE_WARM));
   };
@@ -88,10 +93,17 @@ export abstract class Maker extends Keeper {
     if (this.view.thinking || this.view.telling) return;
     if (this.full()) return this.set({ notice: SAY.full });
     const visit = this.visit;
-    this.set({ thinking: true, doing: "Reading your story", notice: "" });
+    this.set({ thinking: true, doing: "Reading it, and choosing what to paint", notice: "" });
     try {
-      const world = await makeWorld(text);
+      // A long text is a book. Its first pages open now, and the others follow while they are being read.
+      const page = onePage(text);
+      const world = await makeWorld(page.text);
       if (visit !== this.visit) return;
+      const rest = { ...this.rest, text: `${page.rest} ${this.rest?.text ?? ""}`.trim() };
+      if (goesOn(rest)) {
+        world.more = true;
+        await keepRest(world.id, rest);
+      }
       if (this.recorded && this.view.told) {
         world.subtitle = "Told by you";
         world.note = "Your story, in your words. AI chose the pictures.";
@@ -99,6 +111,7 @@ export abstract class Maker extends Keeper {
         world.clips = (await keepRecording("told", world.id, passages, this.recorded).catch(() => null))?.clips;
       }
       this.recorded = null;
+      this.rest = null;
       this.set({ draft: "", told: false });
       await this.addWorld(world);
       await this.open(isBook(world) && !world.clips ? "read" : "listen");
@@ -109,9 +122,29 @@ export abstract class Maker extends Keeper {
     }
   };
 
+  /** Opens the next pages of a book. They are usually ready by now. */
+  readOn = async () => {
+    const { world } = this.view.game;
+    if (!world?.more || this.view.thinking || this.view.moving) return;
+    const visit = this.visit;
+    this.set({ thinking: true, doing: "Painting the next pages", notice: "" });
+    try {
+      const next = await nextPages(world, this.view.lang);
+      if (visit !== this.visit) return;
+      if (!next) return this.set({ thinking: false, notice: "That was the end of the book." });
+      const known = this.view.worlds.findIndex((w) => w.id === next.id);
+      if (known < 0 && this.full()) return this.set({ thinking: false, notice: SAY.full });
+      if (known < 0) await this.addWorld(next);
+      else this.set({ focus: known, thinking: false });
+      await this.open("read");
+    } catch (e) {
+      if (visit === this.visit) this.set({ thinking: false, notice: explain(e) });
+    }
+  };
+
   // ---- showing a drawing, a page, a book or a recording ----
 
-  private bookOpen: Extract<Opened, { kind: "book" }> | null = null;
+  private bookOpen: { it: Extract<Opened, { kind: "book" }>; file: Blob } | null = null;
 
   bring = async (file: Blob) => {
     if (this.view.thinking || this.view.telling) return;
@@ -125,10 +158,10 @@ export abstract class Maker extends Keeper {
       else if (it.kind === "text") this.fill(it);
       else if (it.kind === "sound") await this.writeDown(it.recording);
       else if (it.kind === "picture") await this.lookAt(it.send, it.keep);
-      else if (it.pages <= 3) await this.lookAt(await it.from(1));
       else {
-        this.bookOpen = it;
-        this.set({ thinking: false, book: it.pages });
+        this.bookOpen = { it, file };
+        if (it.pages <= PAGES_SENT) await this.takePages(1);
+        else this.set({ thinking: false, book: it.pages });
       }
     } catch (e) {
       if (visit === this.visit) this.set({ thinking: false, notice: cannotOpen(e) });
@@ -140,11 +173,18 @@ export abstract class Maker extends Keeper {
     const visit = this.visit;
     this.set({ thinking: true, notice: "" });
     try {
-      await this.lookAt(await this.bookOpen.from(page));
+      await this.takePages(page);
     } catch (e) {
       if (visit === this.visit) this.set({ thinking: false, notice: cannotOpen(e) });
     }
   };
+
+  private async takePages(page: number) {
+    const { it, file } = this.bookOpen!;
+    await this.lookAt(await it.from(page));
+    const next = after(page, it.pages);
+    if (next && this.view.draft) this.rest = { text: this.rest?.text ?? "", file, page: next };
+  }
 
   private async lookAt(file: Blob, picture?: string) {
     const visit = this.visit;
@@ -170,10 +210,11 @@ export abstract class Maker extends Keeper {
   }
 
   /** Words that were read for the reader wait in the draft, to be checked first. */
-  private fill({ text, cut }: { text: string; cut: boolean }) {
+  private fill({ text, rest }: { text: string; rest: string }) {
     this.recorded = null;
-    const notice = text.length < PAGE_MIN ? "I found only a few words there. Add a little more." : cut ? "That is as much as one world can hold. Check the words, then make it." : "Here is what I read. Check the words, then make it.";
+    const notice = text.length < PAGE_MIN ? "I found only a few words there. Add a little more." : rest ? "Here are the first pages. Check the words, then make them a world. The next pages will follow while you read." : "Here is what I read. Check the words, then make it.";
     this.write(text);
+    this.rest = { text: rest };
     this.set({ thinking: false, told: false, book: 0, notice });
   }
 
@@ -190,7 +231,7 @@ export abstract class Maker extends Keeper {
 
   openLend = () => {
     this.set({ screen: "lend", notice: "" });
-    this.stage?.focus(this.view.focus, this.view.worlds.length, true);
+    this.stage?.stand(this.view.focus);
   };
 
   protected closeLend = () => {

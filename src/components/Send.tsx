@@ -6,6 +6,7 @@ import type { View } from "@/engine/view";
 import { linkTo, parcel } from "@/engine/shelf";
 import type { Gift } from "@/lib/gift";
 import { NAME_MAX, ownMarks } from "@/lib/journal";
+import { tagOf } from "@/lib/language";
 import { titleIn } from "@/lib/translations";
 
 const saying = (g: Gift) => {
@@ -132,7 +133,7 @@ export function Arrived({ v, d }: { v: View; d: Director }) {
       }}
     >
       <p className="line">{group ? `${from || "Your teacher"} has a story for ${group}` : `${from || "Someone"} sent you a story`}</p>
-      <h2>{titleIn(world, v.lang)}</h2>
+      <h2 lang={tagOf(titleIn(world, v.lang))}>{titleIn(world, v.lang)}</h2>
       {group && (
         <div className="fields">
           <label>

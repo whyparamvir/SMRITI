@@ -10,7 +10,7 @@ import { Ear } from "./ear";
 import type { Fonts } from "./glyphs";
 import { LENT_KEY } from "./maker";
 import { Pages } from "./pages";
-import { openPicture } from "./scenes";
+import { openPicture } from "./scenes/drawing";
 import { loadShelf } from "./shelf";
 import { Stage } from "./stage";
 import { explain, pause } from "./view";
@@ -32,7 +32,7 @@ export class Director extends Pages {
       this.set({ focus: this.neediest() });
       await Promise.all(this.view.worlds.map(openPicture));
       if (visit !== this.visit) return;
-      void stage.showSky(this.view.worlds, this.vital(), this.view.focus, true);
+      void stage.showSky(this.view.worlds, this.vital(), this.view.focus);
       this.set({ ready: true, moving: false });
       addEventListener("hashchange", this.arrive);
       await this.arrive();
@@ -79,7 +79,7 @@ export class Director extends Pages {
     this.level(0);
     this.set({ moving: true, landing: false, leaving: true, listening: false, thinking: false, notice: "", heard: "", reading: false });
     this.sound.hold(false);
-    const shown = this.stage?.showSky(this.view.worlds, this.vital(), this.view.focus);
+    const shown = this.stage?.showSky(this.view.worlds, this.vital());
     await pause(700);
     if (visit !== this.visit) return;
     this.send({ type: "LEAVE" });

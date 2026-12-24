@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       readPages(seen),
       worldFromDrawing(`page-${crypto.randomUUID().slice(0, 8)}`, seen, toLang(String(form?.get("lang")))),
     ]);
-    const page = words.status === "fulfilled" ? onePage(words.value) : { text: "", cut: false };
+    const page = words.status === "fulfilled" ? onePage(words.value) : { text: "", rest: "" };
     if (page.text.length >= PAGE_MIN) return Response.json(page);
     if (drawing.status === "fulfilled" && drawing.value) return Response.json({ world: drawing.value });
     if (page.text) return Response.json(page);

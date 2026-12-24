@@ -43,10 +43,10 @@ export function reached(page: string[], heard: string, from: number): number {
 }
 
 /** Grown-up books are read from whole pages. Children's worlds, and drawings, show a line at a time. */
-export const isBook = (w: World) => w.scene === "kabuli" || (w.scene === "page" && !w.picture);
+export const isBook = (w: World) => !w.picture && !["river", "leaf", "rain"].includes(w.scene);
 
 /** About what one page holds, in letters. The southern scripts need more room for the same words. */
-const PAGE_HOLDS = 820;
+const PAGE_HOLDS = 880;
 const WIDE = ["ta-IN", "ml-IN", "te-IN", "kn-IN"];
 export type Page = { beats: Beat[]; from: number };
 export function pagesOf(beats: Beat[], text: (b: Beat) => string): Page[] {

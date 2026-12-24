@@ -62,6 +62,7 @@ const problems = [];
 async function checkSound(names) {
   const clips = CLIPS.filter((c) => !names.length || names.includes(c.name));
   const missing = clips.filter((c) => !existsSync(c.path));
+  problems.push(...names.filter((n) => !clips.some((c) => c.name === n)).map((n) => `${n}: no such recording`));
   problems.push(...missing.map((c) => `${c.name}: no file`));
   // Voices differ in natural speed, so each clip is judged against the others in its voice.
   const sized = CLIPS.filter((c) => existsSync(c.path)).map((c) => {

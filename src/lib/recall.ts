@@ -4,8 +4,8 @@ import type { Score, Verdict } from "./types";
 export type Fact = { id: string; text: string };
 
 /** Tuned on the first half of the benchmark; see bench/RESULTS.md. */
-export const KNOWN_AT = 0.3;
-export const WRONG_AT = 0.9;
+const KNOWN_AT = 0.3;
+const WRONG_AT = 0.9;
 
 /** A contradiction always wins: a wrong fact is never shown as remembered. */
 export function verdict(known: number, wrong: number): Verdict {

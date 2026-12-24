@@ -15,13 +15,14 @@ describe("one page of text", () => {
     expect(onePage("ਮੋਤੀ\n\nਇੱਕ ਪਿੰਡ ਸੀ।").text).toBe("ਮੋਤੀ।\nਇੱਕ ਪਿੰਡ ਸੀ।");
     expect(sentences(onePage("मोती\nएक गाँव था।").text)).toEqual(["मोती।", "एक गाँव था।"]);
   });
-  it("cuts a long chapter at the end of a sentence, and says so", () => {
-    const { text, cut } = onePage("The river rose again that night. ".repeat(200));
-    expect(cut).toBe(true);
+  it("cuts a long chapter at the end of a sentence, and hands back the rest", () => {
+    const chapter = "The river rose again that night. ".repeat(200).trim();
+    const { text, rest } = onePage(chapter);
+    expect(`${text} ${rest}`).toBe(chapter);
     expect(text.length).toBeLessThanOrEqual(PAGE_MAX);
     expect(text.endsWith("night.")).toBe(true);
   });
-  it("copes with nothing", () => expect(onePage(" \n \n")).toEqual({ text: "", cut: false }));
+  it("copes with nothing", () => expect(onePage(" \n \n")).toEqual({ text: "", rest: "" }));
 });
 
 describe("a Word file", () => {

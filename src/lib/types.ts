@@ -20,7 +20,7 @@ export const toLang = (code: string | null | undefined): Lang =>
   LANG_CODES.find((c) => c === code) ?? "en-IN";
 
 /** Who is speaking. The narrator reads; the others ask about what you forgot. */
-export const VOICES = ["narrator", "monkey", "crocodile", "leaf", "drop", "rahmat"] as const;
+export const VOICES = ["narrator", "monkey", "crocodile", "leaf", "drop", "rahmat", "dorothy", "cat", "peter", "mowgli", "jonathan"] as const;
 export type Voice = (typeof VOICES)[number];
 
 export type Verdict = "remembered" | "missing" | "wrong";
@@ -43,8 +43,10 @@ export type Beat = {
   box?: [number, number, number, number];
 };
 
-type SceneId = "river" | "kabuli" | "leaf" | "rain" | "page";
-export type Mood = "dusk" | "leaf" | "monsoon" | "desert" | "night";
+type SceneId = "river" | "leaf" | "rain" | "kabuli" | "oz" | "alice" | "pan" | "jungle" | "dracula" | "page";
+/** The colours a world can have. */
+export const MOODS = ["dusk", "leaf", "monsoon", "desert", "night", "emerald", "wonder", "starlit", "jungle", "crimson"] as const;
+export type Mood = (typeof MOODS)[number];
 
 export type World = {
   id: string;
@@ -57,6 +59,8 @@ export type World = {
   /** Shown when the world is complete. */
   note?: string;
   madeByAI?: boolean;
+  /** The book it came from goes on after this. */
+  more?: boolean;
   /** The reader's own drawing, as a small data URL. It is painted in letters and never leaves this browser again. */
   picture?: string;
   /** Where the sheet of paper lies in that picture, from 0 to 1. */

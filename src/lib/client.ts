@@ -50,7 +50,7 @@ export async function lend(sample: Blob): Promise<Lent> {
 }
 
 /** Shows Sarvam a page or a drawing. Words come back to be checked; a drawing comes back as a world. */
-type Seen = { world: World } | { text: string; cut: boolean };
+type Seen = { world: World } | { text: string; rest: string };
 export async function look(file: Blob, lang: Lang): Promise<Seen> {
   const form = new FormData();
   form.append("file", file);

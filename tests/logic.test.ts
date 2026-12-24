@@ -4,12 +4,12 @@ import { ownWords, reduce, START, type Game } from "@/lib/game";
 import { allow, MAX_REQUESTS } from "@/lib/limits";
 import { dueText, remember, vitality } from "@/lib/review";
 import type { Score } from "@/lib/types";
-import { TOLD } from "@/lib/translations";
+import { TITLES, TOLD } from "@/lib/translations";
 import { WORLDS } from "@/lib/worlds";
 
 const { decide, chat, translate } = vi.hoisted(() => ({ decide: vi.fn(), chat: vi.fn(), translate: vi.fn() }));
 vi.mock("@/lib/sarvam", () => ({ decide, chat, translate }));
-const { buildWorld, readPlan, sentences, worldFromPage } = await import("@/lib/anypage");
+const { buildWorld, partsOf, readPlan, sentences, worldFromPage } = await import("@/lib/anypage");
 const { scoreAnswer, scoreRetelling, verdict } = await import("@/lib/recall");
 
 const yes: Score = { known: 0.9, wrong: 0, verdict: "remembered" };
@@ -110,17 +110,30 @@ describe("any page", () => {
     expect(sentences("बंदर पेड़ पर था। मगर नदी में था।")).toHaveLength(2);
   });
   const lines = ["One.", "Two.", "Three.", "Four."];
-  const beat = (lastSentence: number, emoji = ["🌳"]) => ({ lastSentence, fact: "F", question: "Q?", emoji });
+  const beat = (part: number, emoji = ["🌳"]) => ({ part, fact: "F", question: "Q?", emoji });
   const plan = (beats: Plan["beats"]): Plan => ({ title: "T", mood: "dusk", kind: "story", beats });
+  it("divides a page fairly, between sentences, and loses none of it", () => {
+    const page = Array.from({ length: 23 }, (_, i) => `Sentence ${i} ${"goes on and on ".repeat((i * 7) % 9)}here.`);
+    const parts = partsOf(page);
+    expect(parts.join(" ")).toBe(page.join(" "));
+    expect(parts.length).toBe(4);
+    const lengths = parts.map((p) => p.length);
+    expect(Math.max(...lengths) / Math.min(...lengths)).toBeLessThan(1.6);
+    expect(partsOf(["One.", "Two."])).toEqual(["One.", "Two."]);
+  });
   it("uses the reader's own sentences, all of them, once each", () => {
     const w = buildWorld("p", lines, plan([beat(1), beat(3)]))!;
-    expect(w.beats.map((b) => b.passage)).toEqual(["One.", "Two. Three. Four."]);
+    expect(w.beats.map((b) => b.passage)).toEqual(["One. Two.", "Three. Four."]);
     expect(w.madeByAI).toBe(true);
   });
   it("survives a careless plan", () => {
-    const w = buildWorld("p", lines, plan([beat(2), beat(1), beat(99, ["→", "🇮🇳"])]))!;
-    expect(w.beats.map((b) => b.passage)).toEqual(["One. Two.", "Three. Four."]);
+    const w = buildWorld("p", lines, plan([beat(4, ["→", "🇮🇳"]), beat(2), beat(99)]))!;
+    expect(w.beats.map((b) => b.passage)).toEqual(["One. Two. Three.", "Four."]);
     expect(w.beats[1].emoji).toEqual(["📖"]);
+  });
+  it("paints nothing twice, unless there is nothing else", () => {
+    const w = buildWorld("p", lines, plan([beat(1, ["👧", "🏝️"]), beat(2, ["👧", "⛵"]), beat(3, ["👧"])]))!;
+    expect(w.beats.map((b) => b.emoji)).toEqual([["👧", "🏝️"], ["⛵"], ["👧"]]);
   });
   it("refuses a page with only one thing to remember", () => {
     expect(buildWorld("p", lines, plan([beat(4)]))).toBeNull();
@@ -130,8 +143,8 @@ describe("any page", () => {
     expect(p).toMatchObject({ mood: "desert", kind: "science" });
     expect(p.title).toContain("The Old City");
     expect(p.beats).toEqual([
-      { lastSentence: 1, fact: "A city stood here", question: "What stood here?", emoji: ["🏙️", "🌊"] },
-      { lastSentence: 3, fact: "It had wells", question: "What did it have?", emoji: ["💧", "🏺"] },
+      { part: 1, fact: "A city stood here", question: "What stood here?", emoji: ["🏙️", "🌊"] },
+      { part: 3, fact: "It had wells", question: "What did it have?", emoji: ["💧", "🏺"] },
     ]);
     expect(readPlan("")).toMatchObject({ mood: "night", beats: [] });
   });
@@ -179,19 +192,22 @@ describe("limits", () => {
 });
 
 describe("content", () => {
-  it("tells every built-in world in full, in Hindi, Punjabi, Gujarati and Tamil", () => {
+  it("tells every built-in world in full, in Hindi, Punjabi, Gujarati and Tamil", async () => {
     const script: Record<string, RegExp> = { "hi-IN": /[\u0900-\u097f]/, "pa-IN": /[\u0a00-\u0a7f]/, "gu-IN": /[\u0a80-\u0aff]/, "ta-IN": /[\u0b80-\u0bff]/ };
     expect(Object.keys(TOLD).sort()).toEqual(Object.keys(script).sort());
-    for (const [lang, worlds] of Object.entries(TOLD))
+    expect(Object.keys(TITLES).sort()).toEqual(Object.keys(script).sort());
+    for (const lang of ["hi-IN", "pa-IN", "gu-IN", "ta-IN"] as const) {
+      const { told } = await TOLD[lang]!();
       for (const w of WORLDS) {
-        expect(Object.keys(worlds[w.id].beats)).toEqual(w.beats.map((b) => b.id));
-        for (const line of [worlds[w.id].title, ...Object.values(worlds[w.id].beats).flat()]) {
+        expect(Object.keys(told[w.id])).toEqual(w.beats.map((b) => b.id));
+        for (const line of [TITLES[lang]![w.id], ...Object.values(told[w.id]).flat()]) {
           expect(line).toMatch(script[lang]);
           // One script throughout: a stray letter from another is a typing slip.
           for (const [other, letters] of Object.entries(script)) if (other !== lang) expect(line.replace(/[\u0964\u0965]/g, "")).not.toMatch(letters);
           expect(line.length).toBeLessThanOrEqual(700);
         }
       }
+    }
   });
   it("every world has unique, route-safe beat ids", () => {
     for (const w of WORLDS) {

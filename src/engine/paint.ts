@@ -7,10 +7,10 @@ import { FIRST_LETTER, GLYPH_COUNT } from "./glyphs";
 const SHEET_W = 1920;
 const SHEET_H = 1080;
 export const CAMERA = 14;
-/** One story asks for at most this many memories, and the sky holds twice as many worlds. */
+/** One story asks for at most this many memories. The sky holds more worlds than that. */
 export const MEMORIES = 6;
-/** The part index for scenery that belongs to no single memory. */
-export const SCENERY = 12;
+/** The part index for scenery that belongs to no single memory, after all the worlds the sky can hold. */
+export const SCENERY = 20;
 export const PARTS = SCENERY + 1;
 
 export type RGB = [number, number, number];

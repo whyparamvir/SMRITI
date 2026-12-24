@@ -1,5 +1,6 @@
 import { isBook, pagesOf, wordsOf, type Page } from "@/lib/follow";
 import { Follower } from "./follower";
+import { nextPages } from "./rest";
 import { keepRecording, readingOf, saveReading } from "./shelf";
 import { Speaker } from "./speaker";
 import { pause } from "./view";
@@ -19,10 +20,11 @@ export abstract class Pages extends Speaker {
     this.set({ moving: true, notice: "", heard: "", lines: {}, auto: mode === "listen", skipped: false, held: false, at: 0, readByYou: inMyVoice });
     const lines = await this.translated(world);
     if (visit !== this.visit) return;
-    this.set({ screen: "world", lines });
+    this.set({ screen: "world", lines, thinking: false });
     this.send({ type: "OPEN", world, recall: mode === "recall" });
     await this.stage?.enter(world, mode === "recall" ? "recall" : "read");
     if (visit !== this.visit) return;
+    if (world.more) void nextPages(world, this.view.lang).catch(() => {});
     if (mode === "recall") return this.set({ moving: false });
     if (mode === "listen") {
       this.set({ moving: false });
@@ -158,6 +160,7 @@ export abstract class Pages extends Speaker {
     if (kept) saveReading(kept, lang);
     if (visit !== this.visit) return;
     this.set({ readByYou: !!kept });
+    this.stage?.attend();
     this.send({ type: "END" });
   };
 
@@ -186,6 +189,7 @@ export abstract class Pages extends Speaker {
   /** Story time: every page is read aloud, its picture grows, and the next one follows. */
   private async playThrough() {
     if (!(await this.tellAll())) return;
+    this.stage?.attend();
     this.send({ type: "END" });
     this.set({ auto: false });
   }

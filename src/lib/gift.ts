@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { NAME_MAX, type Reader, type Telling } from "./journal";
 import { PAGE_MAX } from "./page-limits";
-import { LANG_CODES, VOICES, type World } from "./types";
+import { LANG_CODES, MOODS, VOICES, type World } from "./types";
 import { WORLDS } from "./worlds";
 
 /**
@@ -23,7 +23,7 @@ const own = z.object({
   title: line(80).min(1),
   subtitle: line(120),
   scene: z.literal("page"),
-  mood: z.enum(["dusk", "leaf", "monsoon", "desert", "night"]),
+  mood: z.enum(MOODS),
   kind: z.enum(["story", "science"]),
   beats: z
     .array(z.object({ id, passage: line(PAGE_MAX).min(1), fact: line(400).min(1), reply: line(400).optional(), question: line(400).min(1), asker: z.enum(VOICES), emoji: z.array(line(16)).max(3).optional(), box: box.optional() }))

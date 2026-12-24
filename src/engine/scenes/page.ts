@@ -1,0 +1,138 @@
+import type { World } from "@/lib/types";
+import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type RGB } from "../paint";
+import { emojiFigure, paintedAs, placeOf, wholeOf, type Place } from "./things";
+import { bone, disc, dust, limb, MOODS, shade, skyLetters, strand } from "./tools";
+
+/** 300 x 210. */
+export const book =
+  (page = "#f6ecd0", edge = "#c79a3f", cover = "#8d2b3b"): Draw =>
+  (g) => {
+    g.fillStyle = cover;
+    g.beginPath();
+    g.moveTo(8, 40);
+    g.lineTo(150, 62);
+    g.lineTo(292, 40);
+    g.lineTo(292, 186);
+    g.lineTo(150, 206);
+    g.lineTo(8, 186);
+    g.fill();
+    for (const s of [-1, 1]) {
+      const X = (x: number) => 150 + s * x;
+      g.beginPath();
+      g.moveTo(X(0), 56);
+      g.bezierCurveTo(X(40), 18, X(96), 18, X(130), 30);
+      g.lineTo(X(130), 168);
+      g.bezierCurveTo(X(96), 156, X(40), 158, X(0), 194);
+      g.fillStyle = page;
+      g.fill();
+      for (let i = 0; i < 6; i++) limb(g, [[X(18), 74 + i * 18], [X(62), 48 + i * 18], [X(116), 52 + i * 18]], 4, edge);
+    }
+  };
+
+/** How tall a thing is painted, and how far from us it stands or hangs. */
+const LAYERS: Record<Place, { tall: number; y: number; z: number }> = {
+  sky: { tall: 210, y: 150, z: -2.6 },
+  air: { tall: 180, y: 420, z: -0.2 },
+  water: { tall: 240, y: 1006, z: 1.2 },
+  far: { tall: 450, y: 878, z: -1.7 },
+  near: { tall: 320, y: 1000, z: 0.6 },
+  held: { tall: 175, y: 530, z: 1 },
+};
+const [LEFT, RIGHT] = [765, 1890];
+
+/** Any page becomes one landscape. Each passage has its own stretch of it, and brings its people, places and things there. */
+export function pageScene(world: World): Sheet {
+  const s = new Sheet([...world.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+  const m = MOODS[world.mood];
+  const n = world.beats.length;
+  const signs = world.beats.map((b) => (b.emoji ?? ["📖"]).map(wholeOf));
+  skyLetters(s, world.mood, -170, 850);
+  for (let i = 0; i < 90; i++) s.add({ x: s.range(LEFT, 1940), y: -150 + s.r() * s.r() * 760, z: -5.6, size: s.range(6, 13), rot: s.r() * 6, color: ramp(m.accent, m.sun, "#ffffff")(s.r()), alpha: s.range(0.35, 0.95), part: SCENERY, sway: 0.4, glow: 0.5 });
+  // The light of the page: a sun or moon low over the hills, unless the story brings its own.
+  if (!signs.flat().some((e) => placeOf(e) === "sky")) {
+    disc(s, 1500, 560, 260, ramp(m.sun, m.sky[3], m.sky[2]), SCENERY, -5.4, { size: 17, gap: 19, alpha: 0.24, glow: 0.3 });
+    disc(s, 1500, 560, 116, ramp("#ffffff", m.sun, m.sky[3]), SCENERY, -5.2, { size: 14 });
+  }
+  for (let l = 0; l < 3; l++) {
+    const hill = ramp([m.sky[2], m.sky[1], m.ground[0]][l], [m.sky[1], m.sky[0], m.ground[1]][l]);
+    for (let x = -60; x < 1980; x += 12) {
+      const top = 742 + l * 42 - Math.sin(x * 0.0037 + l * 2.1) * 46 - Math.sin(x * 0.0113 + l) * 14;
+      for (let y = top; y < 884; y += 17) s.add({ x: x + s.soft() * 5, y, z: -4.4 + l * 0.5, size: 19, rot: s.soft() * 0.3, color: hill((y - top) / 150 + s.soft() * 0.1), alpha: Math.min(0.95, 0.72 + l * 0.12), part: SCENERY });
+    }
+  }
+  const land = ramp(m.accent, m.ground[0], m.ground[1]);
+  for (let r = 0; r < 20; r++) {
+    const t = r / 19;
+    for (let x = -80; x < 2000; x += 13 + t * 13) {
+      const y = 860 + t * 250 - Math.sin(x * 0.0034 + 1) * 12 * (1 - t);
+      s.add({ x: x + s.soft() * 6, y, z: -2.4 + t * 2.4, size: 17 + t * 14, rot: s.soft() * 0.2, color: land(0.2 + t * 0.76 + s.soft() * 0.14), alpha: 0.95, part: SCENERY });
+    }
+  }
+
+  // Every sign brings its own colours. Pulling them toward the page's palette makes one painting of them.
+  const tones = ramp(m.sky[0], m.sky[2], m.accent, "#fffaf0");
+  const settle = (c: RGB): RGB => {
+    const t = tones(0.06 + (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) * 0.98);
+    return [0, 1, 2].map((i) => c[i] * 0.56 + t[i] * 0.44) as RGB;
+  };
+  /** Paints one thing with its foot, or its middle if it hangs, at x, y. */
+  const put = (part: number, sign: string, x: number, y: number, tall: number, z: number, hangs: boolean) => {
+    const known = paintedAs(sign);
+    // A long animal is painted smaller, so that it leaves its neighbours in sight.
+    const long = known ? known.size[0] / known.size[1] : 1;
+    const h = Math.min(tall * (known?.tall ?? 1), 370 / long);
+    const w = h * long;
+    const left = Math.max(LEFT, Math.min(RIGHT - w, x - w / 2));
+    const top = hangs ? y - h / 2 : y - h * (known ? 1 : 0.96);
+    if (!hangs) shade(s, part, left + w / 2, y - 4, w * 0.46, 13, z - 0.1, m.ground[1]);
+    const draw = known && ((g: CanvasRenderingContext2D) => (g.scale(h / known.size[1], h / known.size[1]), known.draw(g)));
+    letterize(s, draw ?? emojiFigure(sign, h), { x: left, y: top, w, h, part, z, step: 3.4 + h / 200, size: 7.8 + h / 85, sway: hangs ? 0.3 : 0.12, color: known ? undefined : settle, outline: m.sky[0], fine: true });
+  };
+
+  signs.forEach((all, part) => {
+    const x = LEFT + ((part + 0.5) / n) * (RIGHT - LEFT);
+    // Neighbours stand nearer and farther by turns, so that the picture has depth and nothing stands in a row.
+    const back = part % 2 === 1;
+    const things = all.map((sign) => ({ sign, place: placeOf(sign) }));
+    const seen = new Map<Place, number>();
+    if (things.some((t) => t.place === "water")) pond(s, part, x, back ? 940 : 990, m);
+    for (const { sign, place } of things) {
+      const again = seen.get(place) ?? 0;
+      seen.set(place, again + 1);
+      const { tall, y, z } = LAYERS[place];
+      const alone = things.length === 1;
+      if (place === "far") put(part, sign, x + again * 90 - 20, y + again * 14, tall * (again ? 0.62 : back ? 1 : 0.86), z + again * 0.2, false);
+      else if (place === "near" || place === "water") put(part, sign, x + (again ? 96 : things.some((t) => t.place === "far") ? 34 : -20), y - (back ? 62 : 0) + again * 12, tall * (back ? 0.84 : 1) * (again ? 0.74 : 1), z - (back ? 0.4 : 0) + again * 0.2, false);
+      else if (place === "held") {
+        // Small things are held up to the light, over whoever they belong to.
+        const [u, v, k] = [x + (alone ? 0 : 74), y + (alone ? 110 : 0) - (back ? 70 : 0) - again * 170, alone ? 1.35 : 1];
+        disc(s, u, v, tall * 0.78 * k, ramp(m.sun, m.accent, m.sky[2]), part, z - 0.5, { size: 13, gap: 14, alpha: 0.42, glow: 0.35 });
+        put(part, sign, u, v, tall * k, z, true);
+      } else put(part, sign, x + again * 110, y + (back ? 66 : 0) - (place === "air" ? 0 : again * 40), tall * (again ? 0.7 : 1), z, true);
+    }
+    // One road runs through the whole story, from each passage to the next.
+    const to = LEFT + ((part + 1) / n) * (RIGHT - LEFT);
+    const from = LEFT + (part / n) * (RIGHT - LEFT);
+    strand(s, (t) => [from + (to - from) * t, 1050 + Math.sin((from + (to - from) * t) * 0.011) * 15], { part, c: ramp(m.accent, m.sun), n: Math.round(300 / n), size: [13, 20], z: 1.4, width: () => 8, flow: 46, speed: 0.3 });
+  });
+  return s;
+}
+
+function pond(s: Sheet, part: number, x: number, y: number, m: (typeof MOODS)[keyof typeof MOODS]) {
+  const c = ramp("#8fd3de", "#2f86a6", "#12405f");
+  for (let r = -8; r <= 8; r++) {
+    const half = 190 * Math.sqrt(1 - (r / 8.6) ** 2);
+    for (let u = -half; u < half; u += 11) {
+      const wave = Math.sin(u * 0.05 + r * 1.3);
+      s.add({ x: x + u + s.soft() * 4, y: y + r * 7 + wave * 2, z: 0.3 + r * 0.02, size: s.range(14, 21), rot: wave * 0.12, color: wave > 0.86 ? hex(m.accent) : c(0.4 + r * 0.035 + s.soft() * 0.16), alpha: 0.92, part, flow: [34, 0], speed: 0.12, sway: 0.4 });
+    }
+  }
+}
+
+const byLight = (c: RGB): RGB => bone((c[0] * 0.35 + c[1] * 0.45 + c[2] * 0.2 - 0.2) * 1.3);
+/** A book, and over it the first thing its story is about. */
+export function pageEmblem(s: Sheet, part: number, sign?: string) {
+  letterize(s, (g) => (g.scale(1.2, 1.2), book("#fffaf0", "#d9a93f", "#5b6db1")(g)), { x: 780, y: 540, w: 360, h: 252, part, z: -0.4, step: 4.6, size: 12, sway: 0.1 });
+  if (sign) letterize(s, emojiFigure(sign, 300), { x: 810, y: 232, w: 300, h: 300, part, z: 0.1, step: 4.8, size: 12, sway: 0.4, color: byLight });
+  dust(s, part, 150, 380);
+}

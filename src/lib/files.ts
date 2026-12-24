@@ -3,7 +3,7 @@ import { onePage, unzip, wordText } from "./page-text";
 
 /** What a reader brings, made ready in the browser: a page, a drawing, or a book to take pages from. */
 export type Opened =
-  | { kind: "text"; text: string; cut: boolean }
+  | { kind: "text"; text: string; rest: string }
   | { kind: "picture"; send: Blob; keep: string }
   | { kind: "book"; pages: number; from: (page: number) => Promise<Blob> }
   /** A voice note: a story that somebody has already told. */
@@ -12,8 +12,8 @@ export type Opened =
 
 /** Vercel refuses request bodies over 4.5 MB. */
 const SEND_MAX = 4_000_000;
-/** One world holds one page of text, and three pages always contain that. */
-const PAGES_SENT = 3;
+/** How many pages of a book are read at a time. Three always hold enough for one world. */
+export const PAGES_SENT = 3;
 export class CannotOpen extends Error {}
 
 const kept = (image: ImageBitmap, longest: number) => {

@@ -67,12 +67,16 @@ flowchart LR
 
 | It starts as | What happens |
 |---|---|
-| A story told aloud | `teller.ts` records it and asks Saaras for the time of every word. The 105B cuts the text into parts. `lib/clips.ts` lines each part up with those times, so it can be played from the recording. |
+| A story told aloud | `teller.ts` records it and asks Saaras for the time of every word. The text becomes a world like any other page. `lib/clips.ts` lines each part up with those times, so it can be played from the recording. |
 | A photo or a camera picture | `/api/look` asks Sarvam Vision for words and Gemma 4 for a drawing at the same time. A page of words wins. The reader checks them first. |
-| A drawing | Gemma 4 returns one line for each thing: a box, a sentence and a question. `scenes.ts` lifts the crayon off the paper and gives every letter to the smallest box around it. |
-| A PDF | `lib/files.ts` cuts out at most three pages in the browser, and only those are sent to Sarvam Vision. |
+| A drawing | Gemma 4 returns one line for each thing: a box, a sentence and a question. `scenes/drawing.ts` lifts the crayon off the paper and gives every letter to the smallest box around it. |
+| A PDF | `lib/files.ts` cuts out three pages at a time in the browser, and only those are sent to Sarvam Vision. |
 | A voice note | `wav.ts` cuts it at breaths, and from there it is a story told aloud. |
 | A Word file | `lib/page-text.ts` unzips it and reads its text in the browser. |
+
+A page is first divided into four to six fair parts, always between two sentences. The 105B describes each part: a fact, a question, and two or three things that can be seen. `scenes/things.ts` knows where each thing belongs, and `scenes/page.ts` paints them into one landscape: hills and houses far away, people close to us, the moon above.
+
+A book that is longer than one world goes on. What is left of it waits in the browser. `engine/rest.ts` makes a world of the next pages as soon as the reader opens this one, so they are usually ready long before the last word.
 
 ## Lending a voice
 
@@ -88,9 +92,10 @@ flowchart LR
 - **The stage knows nothing about the game.** It only has verbs such as build, forget, restore and break.
 - **The key stays on the server.** `lib/sarvam.ts` imports `server-only`, so the build fails if browser code imports it.
 - **Input is checked at the edge.** Routes check the shape and size of what they receive, with Zod schemas for JSON and a size limit for audio, before anything is sent to Sarvam.
-- **A pasted page is data.** Sarvam 105B sees it as numbered sentences and returns only where to cut, plus a fact, a question and emoji for each part. `buildWorld` in `lib/anypage.ts` then cuts the reader's own sentences at those points.
+- **A pasted page is data.** `partsOf` in `lib/anypage.ts` cuts it. Sarvam 105B sees the numbered parts and returns only a fact, a question and emoji for each, so it cannot rewrite the page.
 - **Late work is dropped.** Each time the reader moves to another place the director raises a visit number. Slow replies compare it and stop if it has changed.
-- **Pictures are letters.** `engine/scenes.ts` composes each world on a 1920 by 1080 sheet. `engine/paint.ts` turns drawings into letters that take the colour beneath them and follow nearby edges. The shaders in `engine/shaders.ts` move the letters between their states.
+- **The page hangs the globes.** The start screen is laid out in HTML, and `stage.hang` puts each painted globe where the page left room for it. So the shelf scrolls, wraps and resizes like any other page.
+- **Pictures are letters.** Each file in `engine/scenes` composes one world on a 1920 by 1080 sheet. `engine/paint.ts` turns drawings into letters that take the colour beneath them and follow nearby edges. The shaders in `engine/shaders.ts` move the letters between their states.
 
 ## When something fails
 
