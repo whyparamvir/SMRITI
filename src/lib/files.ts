@@ -1,10 +1,14 @@
+import type { Gift } from "./gift";
 import { onePage, unzip, wordText } from "./page-text";
 
 /** What a reader brings, made ready in the browser: a page, a drawing, or a book to take pages from. */
 export type Opened =
   | { kind: "text"; text: string; cut: boolean }
   | { kind: "picture"; send: Blob; keep: string }
-  | { kind: "book"; pages: number; from: (page: number) => Promise<Blob> };
+  | { kind: "book"; pages: number; from: (page: number) => Promise<Blob> }
+  /** A voice note: a story that somebody has already told. */
+  | { kind: "sound"; recording: Blob }
+  | { kind: "gift"; gift: Gift; media: Blob };
 
 /** Vercel refuses request bodies over 4.5 MB. */
 const SEND_MAX = 4_000_000;
@@ -66,10 +70,16 @@ async function openWord(file: Blob): Promise<Opened> {
   return { kind: "text", ...page };
 }
 
+const SOUNDS = ["OggS", "RIFF", "ID3", "fLaC", "\xff\xfb", "\xff\xf1"];
+
 export async function openFile(file: Blob): Promise<Opened> {
+  const { fromFile } = await import("./gift");
+  const sent = await fromFile(file);
+  if (sent) return { kind: "gift", ...sent };
   const head = String.fromCharCode(...new Uint8Array(await file.slice(0, 5).arrayBuffer()));
   if (head === "%PDF-") return openBook(file);
   if (head.startsWith("PK")) return openWord(file);
+  if (/^(audio|video)\//.test(file.type) || SOUNDS.some((s) => head.startsWith(s))) return { kind: "sound", recording: file };
   if (file.type === "text/plain") return { kind: "text", ...onePage(await file.text()) };
   return openPicture(file);
 }

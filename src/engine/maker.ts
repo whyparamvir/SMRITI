@@ -1,0 +1,250 @@
+import { ApiFailure, lend, look, makeWorld, type Lent } from "@/lib/client";
+import { CannotOpen, openFile, type Opened } from "@/lib/files";
+import { isBook } from "@/lib/follow";
+import { PAGE_MIN } from "@/lib/page-limits";
+import { store } from "@/lib/store";
+import { vault } from "@/lib/vault";
+import { Keeper } from "./keeper";
+import { keepRecording } from "./shelf";
+import { sampleVoice, Teller, writeDown, type Told } from "./teller";
+import { SAY, explain } from "./view";
+
+export const LENT_KEY = "voice:mine";
+/** A story this long, in letters, has filled the empty book. */
+const PAGE_WARM = 300;
+const cannotOpen = (e: unknown) => (e instanceof CannotOpen ? "I can’t open that file. I can read photos, PNG, PDF and Word (.docx) files, or you can hold it up to the camera." : explain(e));
+
+/** Makes a world of the reader's own: from a story told, typed, drawn, photographed or recorded, and in a lent voice. */
+export abstract class Maker extends Keeper {
+  protected abstract open: (mode: "read" | "recall" | "listen") => Promise<void>;
+
+  protected teller: Teller | null = null;
+  private recorded: Told | null = null;
+
+  openMake = () => {
+    this.set({ screen: "make", notice: "", book: 0 });
+    void this.stage?.showMaking().then(() => this.write(this.view.draft));
+  };
+
+  /** Whatever was still being made is let go. */
+  protected closeMake = () => {
+    this.visit++;
+    this.teller?.cancel();
+    this.teller = null;
+    this.level(0);
+    this.set({ telling: false, thinking: false });
+    this.toSky();
+  };
+
+  write = (draft: string) => {
+    this.set({ draft, told: this.view.told && draft.trim() !== "", notice: "" });
+    this.stage?.warm(Math.min(1, draft.length / PAGE_WARM));
+  };
+
+  /** Tell a story aloud. It is written down as it is told, and the recording is kept with it. */
+  tellStory = async () => {
+    if (this.opening || this.teller || this.view.thinking) return;
+    this.opening = true;
+    this.sound.wake();
+    this.set({ notice: "" });
+    try {
+      const teller = await Teller.start({
+        text: this.write,
+        level: this.level,
+        limit: () => void this.endStory().then(() => this.set({ notice: "That is as long as one story can be. Read it through, then make it a world." })),
+      });
+      if (this.view.screen !== "make") return teller.cancel();
+      this.teller = teller;
+      this.recorded = null;
+      this.set({ telling: true, draft: "", told: false });
+    } catch {
+      this.set({ notice: "I can’t reach a microphone. Allow it in the address bar, or write your story below." });
+    } finally {
+      this.opening = false;
+    }
+  };
+
+  endStory = async () => {
+    const teller = this.teller;
+    if (!teller) return;
+    this.teller = null;
+    const visit = this.visit;
+    this.set({ telling: false, thinking: true, doing: "Writing down your last words" });
+    this.level(0);
+    try {
+      const told = await teller.finish();
+      if (visit !== this.visit) return;
+      if (!told.text) return this.set({ thinking: false, notice: "I didn’t hear any words. Try again, or type your story." });
+      this.recorded = told;
+      this.write(told.text);
+      this.set({ thinking: false, told: true });
+    } catch (e) {
+      this.set({ thinking: false, notice: explain(e) });
+    }
+  };
+
+  makePage = async () => {
+    const text = this.view.draft.trim();
+    if (this.view.thinking || this.view.telling) return;
+    if (this.full()) return this.set({ notice: SAY.full });
+    const visit = this.visit;
+    this.set({ thinking: true, doing: "Reading your story", notice: "" });
+    try {
+      const world = await makeWorld(text);
+      if (visit !== this.visit) return;
+      if (this.recorded && this.view.told) {
+        world.subtitle = "Told by you";
+        world.note = "Your story, in your words. AI chose the pictures.";
+        const passages = world.beats.map((b): [string, string] => [b.id, b.passage]);
+        world.clips = (await keepRecording("told", world.id, passages, this.recorded).catch(() => null))?.clips;
+      }
+      this.recorded = null;
+      this.set({ draft: "", told: false });
+      await this.addWorld(world);
+      await this.open(isBook(world) && !world.clips ? "read" : "listen");
+    } catch (e) {
+      if (visit !== this.visit) return;
+      const unusable = e instanceof ApiFailure && e.code === "bad_input";
+      this.set({ thinking: false, notice: unusable ? "I couldn’t build a world from that. Try a paragraph that tells a story or explains something." : explain(e) });
+    }
+  };
+
+  // ---- showing a drawing, a page, a book or a recording ----
+
+  private bookOpen: Extract<Opened, { kind: "book" }> | null = null;
+
+  bring = async (file: Blob) => {
+    if (this.view.thinking || this.view.telling) return;
+    this.sound.wake();
+    const visit = this.visit;
+    this.set({ thinking: true, doing: "Opening it", notice: "", book: 0 });
+    try {
+      const it = await openFile(file);
+      if (visit !== this.visit) return;
+      if (it.kind === "gift") this.receive(it.gift, it.media);
+      else if (it.kind === "text") this.fill(it);
+      else if (it.kind === "sound") await this.writeDown(it.recording);
+      else if (it.kind === "picture") await this.lookAt(it.send, it.keep);
+      else if (it.pages <= 3) await this.lookAt(await it.from(1));
+      else {
+        this.bookOpen = it;
+        this.set({ thinking: false, book: it.pages });
+      }
+    } catch (e) {
+      if (visit === this.visit) this.set({ thinking: false, notice: cannotOpen(e) });
+    }
+  };
+
+  readFrom = async (page: number) => {
+    if (!this.bookOpen || this.view.thinking) return;
+    const visit = this.visit;
+    this.set({ thinking: true, notice: "" });
+    try {
+      await this.lookAt(await this.bookOpen.from(page));
+    } catch (e) {
+      if (visit === this.visit) this.set({ thinking: false, notice: cannotOpen(e) });
+    }
+  };
+
+  private async lookAt(file: Blob, picture?: string) {
+    const visit = this.visit;
+    this.set({ doing: picture ? "Looking closely at your picture" : "Reading the page" });
+    const seen = await look(file, this.view.lang);
+    if (visit !== this.visit) return;
+    if ("text" in seen) return this.fill(seen);
+    if (this.full()) return this.set({ thinking: false, notice: SAY.full });
+    await this.addWorld({ ...seen.world, picture });
+    await this.open("listen");
+  }
+
+  /** A story that somebody recorded elsewhere, such as a voice note, is treated as if it had been told here. */
+  private async writeDown(recording: Blob) {
+    const visit = this.visit;
+    this.set({ doing: "Listening to the recording" });
+    const told = await writeDown(recording);
+    if (visit !== this.visit) return;
+    if (!told.text) return this.set({ thinking: false, notice: "I didn’t hear any words in that recording." });
+    this.recorded = told;
+    this.write(told.text);
+    this.set({ thinking: false, told: true });
+  }
+
+  /** Words that were read for the reader wait in the draft, to be checked first. */
+  private fill({ text, cut }: { text: string; cut: boolean }) {
+    this.recorded = null;
+    const notice = text.length < PAGE_MIN ? "I found only a few words there. Add a little more." : cut ? "That is as much as one world can hold. Check the words, then make it." : "Here is what I read. Check the words, then make it.";
+    this.write(text);
+    this.set({ thinking: false, told: false, book: 0, notice });
+  }
+
+  // ---- lending a voice ----
+
+  protected lent: Lent | null = null;
+  protected sample: Awaited<ReturnType<typeof sampleVoice>> | null = null;
+
+  setTeller = (teller: "bulbul" | "mine") => {
+    if (teller === "mine" && !this.lent) return this.openLend();
+    this.set({ teller });
+    store.set("teller.v1", teller);
+  };
+
+  openLend = () => {
+    this.set({ screen: "lend", notice: "" });
+    this.stage?.focus(this.view.focus, this.view.worlds.length, true);
+  };
+
+  protected closeLend = () => {
+    this.sample?.cancel();
+    this.sample = null;
+    this.level(0);
+    this.set({ lending: "no" });
+    this.fromAside();
+  };
+
+  startSample = async () => {
+    if (this.opening || this.sample || this.view.lending !== "no") return;
+    this.opening = true;
+    this.sound.wake();
+    this.set({ notice: "" });
+    try {
+      const sample = await sampleVoice({ level: this.level, limit: () => void this.endSample() });
+      if (this.view.screen !== "lend") return sample.cancel();
+      this.sample = sample;
+      this.set({ lending: "recording" });
+    } catch {
+      this.set({ notice: "I can’t reach a microphone, and I need to hear you to borrow your voice." });
+    } finally {
+      this.opening = false;
+    }
+  };
+
+  endSample = async () => {
+    const sample = this.sample;
+    if (!sample) return;
+    this.sample = null;
+    this.set({ lending: "checking" });
+    try {
+      const wav = await sample.finish();
+      this.level(0);
+      const lent = await lend(wav);
+      await vault.put(LENT_KEY, lent);
+      this.lent = lent;
+      store.set("teller.v1", "mine");
+      this.set({ lent: true, teller: "mine", lending: "no" });
+      this.fromAside();
+    } catch (e) {
+      const short = e instanceof ApiFailure && e.code === "bad_input";
+      this.set({ lending: "no", notice: short ? "That was too short. Read the whole line, slowly." : explain(e) });
+    }
+  };
+
+  /** Deletes the sample and everything that was ever spoken with it in this browser. */
+  takeBackVoice = async () => {
+    const lent = this.lent;
+    this.lent = null;
+    store.set("teller.v1", "bulbul");
+    this.set({ lent: false, teller: "bulbul" });
+    await vault.drop(LENT_KEY);
+    if (lent) await vault.drop(`said:${lent.permit.slice(-16)}|`);
+  };
+}

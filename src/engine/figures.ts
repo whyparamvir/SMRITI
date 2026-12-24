@@ -72,7 +72,7 @@ export const crocodile =
     oval(g, 180, 46, 3, 3, "#ffffff");
   };
 
-export type Pose = "throw" | "ride" | "leap";
+type Pose = "throw" | "ride" | "leap";
 /** 230 x 250, facing right. */
 export const MONKEY: P = [230, 250];
 export const monkey =
@@ -169,15 +169,26 @@ export const sugar: Draw = (g) => {
   g.fillStyle = down(g, 70, 160, "#ffd76a", "#e58a1c");
   g.fill();
   for (let i = 0; i < 6; i++)
-    oval(g, 100 + Math.sin((i * Math.PI) / 3) * 78, 115 - Math.cos((i * Math.PI) / 3) * 78, 13, 13, i % 2 ? "#ffffff" : "#d94f1e");
+    oval(g, 100 + Math.sin((i * Math.PI) / 3) * 78, 115 - Math.cos((i * Math.PI) / 3) * 78, 13, 13, i === 1 ? "#d94f1e" : "#fffdf0");
 };
 
-/** 120 x 170. Two guard cells around an opening. */
+/** 104 x 148. Two guard cells, like a pair of lips, around an opening. */
 export const stoma: Draw = (g) => {
-  oval(g, 60, 85, 52, 80, down(g, 5, 165, "#d8f08a", "#5fae4a", "#1c6a45"));
-  oval(g, 60, 85, 20, 58, "#08251f");
-  oval(g, 32, 78, 7, 11, "#f2ffb8");
-  oval(g, 88, 96, 7, 11, "#f2ffb8");
+  g.fillStyle = "#04140f";
+  g.beginPath();
+  g.ellipse(52, 74, 22, 56, 0, 0, 7);
+  g.fill();
+  for (const d of [-1, 1]) {
+    const X = (x: number) => 52 + d * x;
+    g.fillStyle = down(g, 4, 144, "#d3ea8c", "#7cc05a", "#2f8a4c");
+    g.beginPath();
+    g.moveTo(X(0), 6);
+    g.bezierCurveTo(X(44), 4, X(50), 144, X(0), 142);
+    g.bezierCurveTo(X(4), 128, X(16), 112, X(16), 74);
+    g.bezierCurveTo(X(16), 36, X(4), 20, X(0), 6);
+    g.fill();
+    for (const y of [48, 74, 100]) oval(g, X(26), y, 4, 6, "#1c6a45");
+  }
 };
 
 /** 300 x 210. */
@@ -240,12 +251,17 @@ export const mini: Draw = (g) => {
   oval(g, 137, 160, 39, 43, "#b87347");
   g.fillStyle = "#1d1210";
   g.fill(new Path2D("M96 156 C98 112 124 104 137 118 C152 104 176 112 178 156 C168 134 152 128 137 132 C122 128 106 134 96 156Z"));
-  for (const x of [122, 153]) {
-    oval(g, x, 160, 7.5, 9, "#fff6e6");
-    oval(g, x - 1, 161, 4.6, 6, "#1a0d0c");
+  for (const x of [120, 154]) {
+    oval(g, x, 160, 8.5, 9.5, "#fff6e6");
+    oval(g, x - 1.5, 161, 6, 7.6, "#1a0d0c");
+    oval(g, x - 3, 157.6, 2.2, 2.4, "#ffffff");
+    limb(g, [[x - 8, 146], [x, 141], [x + 8, 146]], 3, "#1d1210");
   }
-  oval(g, 137, 186, 13, 9, "#6d1a22");
-  oval(g, 137, 182, 10, 3.4, "#fff6e6");
+  for (const x of [109, 165]) oval(g, x, 177, 7, 5, "#cf6a50");
+  g.fillStyle = "#6d1a22";
+  g.fill(new Path2D("M119 179 C128 184 146 184 155 179 C152 200 122 200 119 179Z"));
+  g.fillStyle = "#fff6e6";
+  g.fill(new Path2D("M121 180 C130 184 144 184 153 180 C151 188 123 188 121 180Z"));
   for (const d of [-1, 1]) {
     g.fillStyle = "#e0263c";
     g.beginPath();
@@ -261,9 +277,12 @@ export const mini: Draw = (g) => {
 /** 330 x 580, facing left. A tall man from Kabul, his sack on his shoulder and his hand held out. */
 export const RAHMAT: P = [330, 580];
 export const rahmat: Draw = (g) => {
-  oval(g, 236, 214, 74, 98, down(g, 110, 310, "#e3b063", "#a86a2c", "#6d3f1c"), 0.24);
-  limb(g, [[210, 128], [224, 116], [246, 122]], 12, "#7a4a20");
-  for (let i = 0; i < 4; i++) limb(g, [[206 + i * 17, 148], [218 + i * 17, 210], [208 + i * 16, 292]], 3, "#7a4a20");
+  // The sack: a gathered neck over his shoulder, and all the weight below it
+  g.fillStyle = "#8a5a2c";
+  g.fill(new Path2D("M206 104 C214 92 244 90 256 102 L240 134 H216Z"));
+  g.fillStyle = down(g, 130, 330, "#d9ab66", "#a9713a", "#5f391d");
+  g.fill(new Path2D("M214 128 C204 160 170 168 170 226 C170 296 212 332 262 324 C312 314 328 256 308 204 C296 172 250 158 242 128Z"));
+  for (const [a, b, c] of [[222, 206, 196], [230, 236, 230], [237, 268, 272]]) limb(g, [[a, 142], [b, 196], [c, 286]], 3.4, "#6d421f");
   // Trousers and boots
   limb(g, [[140, 470], [136, 552]], 40, "#d8c7a4");
   limb(g, [[196, 470], [202, 552]], 40, "#bfae8c");
@@ -292,48 +311,66 @@ export const rahmat: Draw = (g) => {
   g.fillStyle = down(g, 120, 214, "#4a2f22", "#1d1210");
   g.fill(new Path2D("M118 122 C112 170 128 214 158 214 C190 214 206 170 202 118 C192 140 180 146 160 146 C140 146 128 142 118 122Z"));
   limb(g, [[130, 142], [146, 134], [164, 142]], 9, "#2a1914");
-  oval(g, 146, 150, 11, 3.6, "#8c3b30");
+  limb(g, [[134, 148], [147, 158], [160, 148]], 5, "#b4564a");
   g.fillStyle = "#b77646";
   g.fill(new Path2D("M136 104 L120 132 L142 134Z"));
   for (const x of [133, 163]) {
-    oval(g, x, 112, 7, 5, "#fff3df");
-    oval(g, x - 2, 112, 3.6, 4.6, "#1a0d0c");
-    limb(g, [[x - 11, 101], [x, 97], [x + 10, 102]], 4.5, "#2a1914");
+    oval(g, x, 112, 7.5, 6, "#fff3df");
+    oval(g, x - 1.6, 112, 4.4, 5.4, "#1a0d0c");
+    limb(g, [[x - 11, 101], [x, 94], [x + 10, 100]], 4, "#2a1914");
   }
-  // Turban, wound round, with its end falling behind
-  limb(g, [[196, 72], [222, 116], [214, 176]], 20, "#b8433a");
-  for (const [y, w, c] of [[88, 100, "#a83a34"], [70, 108, "#cf5a43"], [52, 98, "#e67d52"], [36, 72, "#f3a368"]] as const) limb(g, [[160 - w / 2, y + 6], [160, y - 12], [160 + w / 2, y + 4]], 24, c);
-  oval(g, 166, 22, 16, 12, "#cf5a43");
+  // Turban: a gold cap, the cloth crossed over it in folds, and its end falling behind
+  limb(g, [[204, 78], [236, 118], [222, 190]], 24, "#8f2d2c");
+  limb(g, [[206, 80], [232, 118], [220, 182]], 11, "#c9503f");
+  oval(g, 162, 38, 29, 24, down(g, 12, 60, "#c9843a", "#7a4520"));
+  g.fillStyle = "#a83a34";
+  g.fill(new Path2D("M112 106 C88 88 92 50 126 42 C146 58 176 58 194 40 C230 48 238 88 210 108 C186 92 136 90 112 106Z"));
+  limb(g, [[108, 74], [140, 92], [208, 46]], 15, "#cf5a43");
+  limb(g, [[104, 60], [124, 74], [172, 60]], 10, "#ee8e5c");
+  limb(g, [[218, 78], [180, 84], [112, 98]], 15, "#e67d52");
+  limb(g, [[222, 92], [190, 92], [150, 97]], 9, "#f3a368");
+  limb(g, [[106, 84], [150, 94], [214, 60]], 3.4, "#7a2426");
+  limb(g, [[116, 106], [160, 86], [212, 102]], 3.4, "#7a2426");
 };
 
 /** 180 x 330. A bride who does not lift her eyes. */
 export const BRIDE: P = [180, 330];
 export const bride: Draw = (g) => {
-  g.fillStyle = down(g, 20, 330, "#ff5a4e", "#d61f3a", "#8d1030");
-  g.fill(new Path2D("M90 14 C48 16 38 62 42 112 C30 190 18 262 10 322 C60 332 122 332 170 322 C162 262 150 190 138 112 C142 62 132 16 90 14Z"));
-  oval(g, 90, 74, 29, 35, "#c08050");
+  const red = down(g, 20, 330, "#ff6250", "#d61f3a", "#86102f");
+  g.fillStyle = red;
+  g.fill(new Path2D("M90 10 C52 10 40 46 44 86 C46 112 38 126 32 146 C26 174 36 194 40 208 C26 246 14 286 8 322 C60 334 120 334 172 322 C166 286 154 246 140 208 C144 194 154 174 148 146 C142 126 134 112 136 86 C140 46 128 10 90 10Z"));
+  oval(g, 90, 78, 35, 42, "#1d1210");
+  oval(g, 90, 84, 31, 36, "#c98a58");
   g.fillStyle = "#1d1210";
-  g.fill(new Path2D("M60 72 C60 40 78 34 90 46 C102 34 120 40 120 72 C112 56 102 54 90 56 C78 54 68 56 60 72Z"));
-  limb(g, [[90, 38], [90, 54]], 4, "#f3322f");
-  oval(g, 90, 61, 4.4, 4.4, "#f3322f");
-  for (const x of [79, 101]) limb(g, [[x - 7, 77], [x, 81], [x + 7, 77]], 3.4, "#1a0d0c");
-  limb(g, [[84, 95], [90, 97], [96, 95]], 4, "#a11f2c");
-  for (const [r, w] of [[25, 5], [36, 6]]) {
+  g.fill(new Path2D("M58 80 C58 48 78 42 90 52 C102 42 122 48 122 80 C116 64 104 58 90 60 C76 58 64 64 58 80Z"));
+  limb(g, [[90, 38], [90, 58]], 4, "#ffd45a");
+  oval(g, 90, 66, 4.6, 4.6, "#e0162c");
+  // Lowered eyes: the lid, its lashes, and a brow
+  for (const d of [-1, 1]) {
+    limb(g, [[90 + d * 21, 85], [90 + d * 14, 92], [90 + d * 6, 87]], 4, "#1a0d0c");
+    limb(g, [[90 + d * 22, 74], [90 + d * 14, 70], [90 + d * 6, 74]], 2.6, "#3a2018");
+  }
+  limb(g, [[83, 105], [90, 109], [97, 105]], 5, "#a11f2c");
+  // The end of the sari, across her
+  g.fillStyle = "#a3152f";
+  g.fill(new Path2D("M46 130 C76 146 118 176 142 206 L130 226 C100 196 66 172 34 160Z"));
+  limb(g, [[46, 130], [96, 156], [142, 206]], 4, "#ffd45a");
+  for (const [r, w] of [[24, 5], [34, 5]]) {
     g.beginPath();
-    g.arc(90, 104, r, 0.25, Math.PI - 0.25);
+    g.arc(90, 112, r, 0.35, Math.PI - 0.35);
     g.lineWidth = w;
     g.strokeStyle = "#ffd45a";
     g.stroke();
   }
-  limb(g, [[56, 178], [74, 206], [92, 208]], 17, "#c08050");
-  limb(g, [[126, 178], [108, 206], [90, 210]], 17, "#c08050");
-  for (const x of [66, 72, 110, 116]) limb(g, [[x, 192], [x + 3, 206]], 4, "#ffd45a");
+  limb(g, [[48, 182], [68, 212], [94, 212]], 16, "#c98a58");
+  limb(g, [[132, 182], [112, 212], [88, 214]], 16, "#c98a58");
+  for (const x of [60, 67, 113, 120]) limb(g, [[x, 198], [x + 3, 212]], 4, "#ffd45a");
   g.strokeStyle = "#ffd45a";
-  g.lineWidth = 8;
-  g.stroke(new Path2D("M58 24 C34 66 46 118 34 176 C26 232 18 280 14 320"));
-  g.stroke(new Path2D("M122 24 C146 66 134 118 146 176 C154 232 162 280 166 320"));
-  limb(g, [[14, 318], [90, 330], [166, 318]], 10, "#ffd45a");
-  for (let i = 0; i < 26; i++) oval(g, 46 + ((i * 37) % 90), 226 + ((i * 53) % 84), 3.4, 3.4, "#ffcf5c");
+  g.lineWidth = 7;
+  g.stroke(new Path2D("M52 88 C48 40 66 22 90 22 C114 22 132 40 128 88"));
+  limb(g, [[12, 316], [90, 330], [168, 316]], 12, "#ffd45a");
+  limb(g, [[18, 296], [90, 309], [162, 296]], 4, "#ffd45a");
+  for (let i = 0; i < 18; i++) oval(g, 44 + ((i * 37) % 92), 240 + ((i * 53) % 48), 3.4, 3.4, "#ffcf5c");
 };
 
 /** 260 x 300. The print of a very small hand, pressed in lampblack. */
@@ -347,13 +384,13 @@ export const hand =
     q.addColorStop(0.45, ink);
     q.addColorStop(1, ink);
     g.fillStyle = q;
-    g.fill(new Path2D("M78 176 C74 146 96 132 126 134 C160 132 186 146 186 178 C188 226 178 278 134 284 C94 282 82 226 78 176Z"));
-    // Each finger prints in three pads, with bare creases between them.
-    for (const [x, y, a, n, w] of [[92, 152, -0.26, 104, 31], [121, 144, -0.07, 118, 32], [151, 145, 0.11, 110, 31], [177, 160, 0.34, 88, 27], [88, 226, -0.98, 92, 34]]) {
+    g.fill(new Path2D("M82 172 C84 146 104 138 130 138 C160 138 180 148 184 174 C188 206 184 240 172 264 C160 288 108 290 96 264 C88 246 80 206 82 172Z"));
+    // Each finger prints in three pads, with narrow creases between them.
+    for (const [x, y, a, n, w] of [[96, 146, -0.24, 100, 29], [122, 138, -0.06, 116, 30], [149, 139, 0.1, 106, 29], [174, 152, 0.3, 82, 25], [90, 238, -0.92, 98, 32]]) {
       g.save();
       g.translate(x, y);
       g.rotate(a);
-      for (let i = 0; i < 3; i++) oval(g, 0, -14 - (i * n) / 3.25, w / 2 - i * 0.8, n / 5.5, i === 1 ? thin : ink);
+      for (let i = 0; i < 3; i++) oval(g, 0, -n * (0.12 + i * 0.32), w / 2 - (i === 1 ? 1.6 : 0), n * (i === 2 ? 0.2 : 0.175), i === 1 ? thin : ink);
       g.restore();
     }
     g.globalCompositeOperation = "destination-out";

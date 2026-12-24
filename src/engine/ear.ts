@@ -1,14 +1,22 @@
-/** Listens in pieces short enough for Saaras, with no gap between them. */
-const PIECE_MS = 27_000;
-/** After this long, a piece ends at the next breath, so that no word is cut in two. */
-const BREATH_AFTER_MS = 17_000;
 const BREATH_MS = 260;
 const QUIET = 0.055;
+/** Plenty for speech, and a quarter of the usual size, so every piece arrives sooner. */
+const SPEECH_BITS = 32_000;
 
-export type EarOptions = { peekMs: number; maxMs: number };
-export const RECALL: EarOptions = { peekMs: 3_000, maxMs: 100_000 };
-export const STORY: EarOptions = { peekMs: 9_000, maxMs: 200_000 };
-export const SAMPLE: EarOptions = { peekMs: 60_000, maxMs: 14_500 };
+/** Listening happens in pieces short enough for Saaras, with no gap between them. */
+export type EarOptions = {
+  /** How often a glimpse of the unfinished piece is handed over. */
+  peekMs: number;
+  /** After this long, a piece ends at the next breath, so that no word is cut in two. */
+  breathAfterMs: number;
+  pieceMs: number;
+  maxMs: number;
+};
+const RECALL: EarOptions = { peekMs: 3_000, breathAfterMs: 17_000, pieceMs: 27_000, maxMs: 100_000 };
+export const STORY: EarOptions = { ...RECALL, peekMs: 9_000, maxMs: 200_000 };
+export const SAMPLE: EarOptions = { ...RECALL, peekMs: 60_000, maxMs: 14_500 };
+/** Short pieces, so that the page keeps up with the reader. */
+export const FOLLOW: EarOptions = { peekMs: 2_000, breathAfterMs: 5_000, pieceMs: 13_000, maxMs: 600_000 };
 
 export type Heard = {
   /** Loudness, 0 to 1, many times a second. */
@@ -41,8 +49,9 @@ export class Ear {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     const ear = new Ear(stream, new AudioContext(), heard, options);
     try {
-      ear.meter();
+      // The first piece must be running before the meter may end it.
       ear.piece();
+      ear.meter();
     } catch (e) {
       // Never leave the microphone on behind the reader's back.
       ear.stopped = true;
@@ -68,7 +77,7 @@ export class Ear {
       this.heard.onLevel(level);
       const now = performance.now();
       if (level > QUIET) this.quiet = now;
-      if (now - this.since > BREATH_AFTER_MS && now - this.quiet > BREATH_MS) this.next();
+      if (now - this.since > this.options.breathAfterMs && now - this.quiet > BREATH_MS) this.next();
       this.raf = requestAnimationFrame(tick);
     };
     tick();
@@ -85,7 +94,7 @@ export class Ear {
     const n = this.count++;
     this.since = this.quiet = performance.now();
     const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((t) => MediaRecorder.isTypeSupported(t));
-    const r = (this.recorder = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined));
+    const r = (this.recorder = new MediaRecorder(this.stream, { mimeType: type, audioBitsPerSecond: SPEECH_BITS }));
     const chunks: Blob[] = [];
     r.ondataavailable = (e) => {
       if (!e.data.size) return;
@@ -101,7 +110,7 @@ export class Ear {
       }),
     );
     r.start(this.options.peekMs);
-    this.cut = setTimeout(() => this.next(), PIECE_MS);
+    this.cut = setTimeout(() => this.next(), this.options.pieceMs);
   }
 
   /** Resolves once the last piece has been handed over. */

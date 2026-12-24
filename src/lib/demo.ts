@@ -1,6 +1,6 @@
 import type { Lang, Score } from "./types";
 
-export type DemoLine = {
+type DemoLine = {
   text: string;
   lang: Lang;
   speaker: string;

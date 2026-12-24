@@ -1,0 +1,118 @@
+import { ApiFailure } from "@/lib/client";
+import { START, type Game } from "@/lib/game";
+import type { Gift } from "@/lib/gift";
+import { newJournal, type Journal } from "@/lib/journal";
+import type { Memories } from "@/lib/review";
+import type { Lang, World } from "@/lib/types";
+import { WORLDS } from "@/lib/worlds";
+
+export type Lines = Record<string, { passage: string; question: string }>;
+export type View = {
+  ready: boolean;
+  screen: "title" | "sky" | "make" | "lend" | "send" | "gift" | "book" | "world";
+  game: Game;
+  worlds: World[];
+  focus: number;
+  journal: Journal;
+  /** What the current reader remembers, taken from the journal. */
+  memories: Memories;
+  now: number;
+  /** Days ahead of today that the sky is showing. */
+  ahead: number;
+  /** What is about to be sent, or has just arrived. */
+  gift: Gift | null;
+  lang: Lang;
+  /** Passages and questions in the chosen language. */
+  lines: Lines;
+  /** What the reader has said, as it is understood. */
+  heard: string;
+  listening: boolean;
+  thinking: boolean;
+  /** What is being done while a world is being made. */
+  doing: string;
+  /** The world is being left, and night is falling. */
+  leaving: boolean;
+  /** Parts are still finding their place, so the last words wait. */
+  landing: boolean;
+  /** True while the world is moving and input should wait. */
+  moving: boolean;
+  notice: string;
+  muted: boolean;
+  demo: boolean;
+  failed: boolean;
+  /** The story being made: told aloud, typed, or both. */
+  draft: string;
+  telling: boolean;
+  /** The draft has a recording behind it. */
+  told: boolean;
+  /** Pages in the book just opened, while the reader says where to start. */
+  book: number;
+  /** Who reads: Bulbul, or the voice lent in this browser. */
+  teller: "bulbul" | "mine";
+  lent: boolean;
+  lending: "no" | "recording" | "checking";
+  /** Words of the current passage that have been read aloud. */
+  at: number;
+  /** The reader is reading aloud, and is being followed. */
+  reading: boolean;
+  /** This story was read by the reader, and can be heard in that voice. */
+  readByYou: boolean;
+  /** The pages turn by themselves. */
+  auto: boolean;
+  held: boolean;
+  skipped: boolean;
+};
+
+/** Before anything has happened. */
+export const FIRST: View = {
+  ready: false,
+  screen: "title",
+  game: START,
+  worlds: WORLDS,
+  focus: 0,
+  journal: newJournal(),
+  memories: {},
+  now: 0,
+  ahead: 0,
+  gift: null,
+  lang: "en-IN",
+  lines: {},
+  heard: "",
+  listening: false,
+  thinking: false,
+  doing: "",
+  leaving: false,
+  landing: false,
+  moving: true,
+  notice: "",
+  muted: false,
+  demo: false,
+  failed: false,
+  draft: "",
+  telling: false,
+  told: false,
+  book: 0,
+  teller: "bulbul",
+  lent: false,
+  lending: "no",
+  at: 0,
+  reading: false,
+  readByYou: false,
+  auto: false,
+  held: false,
+  skipped: false,
+};
+
+/** What went wrong, in words a reader can use. */
+export const SAY: Record<string, string> = {
+  offline: "The connection dropped. Check it, then try again.",
+  busy: "Many readers are here at once. Wait a minute, then try again.",
+  full: "Your sky is full. Let one of your own worlds go first, then try again.",
+  resting: "The listeners are resting. You can still read, and hear “Watch it happen”.",
+  bad_input: "That didn’t come through. Try once more.",
+  try_again: "Something slipped. Please try again.",
+  nothing_seen: "I could not see a page or a drawing there. Hold it flat, in good light, and fill the picture with it.",
+  no_consent: "I need to hear you say that this is your own voice, and that you lend it. Please read the whole line aloud.",
+};
+export const explain = (e: unknown) => SAY[e instanceof ApiFailure ? e.code : "try_again"] ?? SAY.try_again;
+export const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));

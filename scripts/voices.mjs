@@ -1,4 +1,4 @@
-// Records the English voices for the three built-in worlds, and the three demo lines.
+// Records the English voices for the built-in worlds, and the three demo lines.
 //   node --env-file=.env scripts/voices.mjs               make what is missing
 //   node --env-file=.env scripts/voices.mjs --force       make everything again
 //   node --env-file=.env scripts/voices.mjs demo-1 ...    make only these again

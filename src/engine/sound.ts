@@ -9,8 +9,10 @@ export class Sound {
   private ctx: AudioContext | null = null;
   private out!: GainNode;
   private room!: ConvolverNode;
+  /** Everything that is not a voice passes through here, so that it can be let go when a world is left. */
+  private effects!: GainNode;
   private hiss!: AudioBuffer;
-  private now: { source: AudioBufferSourceNode; done: () => void } | null = null;
+  private now: { source: AudioBufferSourceNode; done: () => void; began: number; length: number } | null = null;
   muted = false;
 
   /** Browsers only allow sound after a click, so this is called from one. */
@@ -35,6 +37,9 @@ export class Sound {
     const wet = c.createGain();
     wet.gain.value = 0.5;
     this.room.connect(wet).connect(this.out);
+    this.effects = c.createGain();
+    this.effects.connect(this.out);
+    this.effects.connect(this.room);
   }
 
   mute(on: boolean) {
@@ -54,9 +59,7 @@ export class Sound {
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(level * l, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + length / m);
-      o.connect(g);
-      g.connect(this.out);
-      g.connect(this.room);
+      o.connect(g).connect(this.effects);
       o.start(t);
       o.stop(t + length);
     }
@@ -76,9 +79,7 @@ export class Sound {
     g.gain.setValueAtTime(0, c.currentTime);
     g.gain.linearRampToValueAtTime(level, c.currentTime + length * 0.4);
     g.gain.linearRampToValueAtTime(0, c.currentTime + length);
-    s.connect(f).connect(g);
-    g.connect(this.out);
-    g.connect(this.room);
+    s.connect(f).connect(g).connect(this.effects);
     s.start();
     s.stop(c.currentTime + length);
   }
@@ -87,6 +88,8 @@ export class Sound {
     const c = this.ctx;
     if (!c) return;
     const t = c.currentTime;
+    this.effects.gain.cancelScheduledValues(t);
+    this.effects.gain.setValueAtTime(1, t);
     if (cue === "lift") {
       this.wind(3, 500, 2600, 0.05);
       for (let i = 0; i < 7; i++) this.pluck(5 + Math.floor(Math.random() * 10), 0.3 + i * 0.36 + Math.random() * 0.12, 0.028);
@@ -102,7 +105,7 @@ export class Sound {
       o.frequency.exponentialRampToValueAtTime(34, t + 0.5);
       g.gain.setValueAtTime(0.62, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
-      o.connect(g).connect(this.out);
+      o.connect(g).connect(this.effects);
       o.start(t);
       o.stop(t + 1.4);
       this.wind(0.5, 900, 160, 0.2);
@@ -116,9 +119,7 @@ export class Sound {
         o.frequency.linearRampToValueAtTime(f * 0.92, t + 2);
         g.gain.setValueAtTime(0.11, t);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
-        o.connect(g);
-        g.connect(this.out);
-        g.connect(this.room);
+        o.connect(g).connect(this.effects);
         o.start(t);
         o.stop(t + 2.5);
       }
@@ -126,13 +127,20 @@ export class Sound {
     else [0, 2, 3, 5, 7, 8, 10, 12, 13, 15].forEach((n, i) => this.pluck(n, 0.2 + i * 0.2, 0.075, 4));
   }
 
+  /** Lets the sounds of a world die away as it is left. */
+  settle() {
+    if (this.ctx) this.effects.gain.setTargetAtTime(0, this.ctx.currentTime, 0.2);
+  }
+
+  /** Changes whenever a voice is called for or cut off. One that is still being unpacked then stays silent. */
+  private turn = 0;
   /** Plays one voice at a time. Resolves when it ends or is cut off. */
   async say(data: ArrayBuffer, stretch?: { from: number; to: number }): Promise<void> {
     this.hush();
-    const c = this.ctx;
+    const { ctx: c, turn } = this;
     if (!c) return;
     const buffer = await c.decodeAudioData(data.slice(0));
-    this.hush();
+    if (turn !== this.turn) return;
     const source = c.createBufferSource();
     const g = c.createGain();
     source.buffer = buffer;
@@ -147,11 +155,17 @@ export class Sound {
         if (this.now?.source === source) this.now = null;
         resolve();
       };
-      this.now = { source, done };
+      const { from, to } = stretch ?? { from: 0, to: buffer.duration };
+      const length = Math.max(0.05, to - from);
+      this.now = { source, done, began: c.currentTime, length };
       source.onended = done;
-      if (stretch) source.start(0, stretch.from, Math.max(0.05, stretch.to - stretch.from));
-      else source.start();
+      source.start(0, from, length);
     });
+  }
+
+  /** How much of the current voice has been heard, from 0 to 1. */
+  progress(): number | null {
+    return this.now && this.ctx ? Math.min(1, (this.ctx.currentTime - this.now.began) / this.now.length) : null;
   }
 
   /** Holds everything where it is, voice included, until it is let go. */
@@ -161,6 +175,7 @@ export class Sound {
 
   /** Stops the voice that is speaking, if any. */
   hush() {
+    this.turn++;
     const n = this.now;
     this.now = null;
     if (!n) return;

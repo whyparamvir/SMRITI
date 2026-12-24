@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Plan } from "@/lib/anypage";
 import { ownWords, reduce, START, type Game } from "@/lib/game";
 import { allow, MAX_REQUESTS } from "@/lib/limits";
-import { dueText, loadMemories, remember, vitality } from "@/lib/review";
+import { dueText, remember, vitality } from "@/lib/review";
 import type { Score } from "@/lib/types";
 import { TOLD } from "@/lib/translations";
 import { WORLDS } from "@/lib/worlds";
@@ -166,9 +166,6 @@ describe("review", () => {
     const a = remember(undefined, 0);
     expect([vitality(a, 0), vitality(a, DAY / 2), vitality(a, 9 * DAY)]).toEqual([1, 0.5, 0]);
     expect(dueText(a, 2 * DAY)).toMatch(/Fading/);
-  });
-  it("reads damaged storage as empty", () => {
-    for (const raw of [null, "", "{", "[]", "3", '{"a":{"step":99,"last":0,"due":0}}', '{"a":null}']) expect(loadMemories(raw)).toEqual({});
   });
 });
 

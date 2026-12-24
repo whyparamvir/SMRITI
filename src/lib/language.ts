@@ -11,6 +11,8 @@ const BLOCKS: [RegExp, Lang][] = [
   [/[\u0c80-\u0cff]/g, "kn-IN"],
   [/[\u0d00-\u0d7f]/g, "ml-IN"],
 ];
+/** The same, as a web page names it. */
+export const tagOf = (text: string) => langOf(text).replace("od-", "or-");
 /** The voice to read a pasted page with, judged by its script. */
 export function langOf(text: string): Lang {
   const best = BLOCKS.map(([re, lang]) => ({ lang, n: text.match(re)?.length ?? 0 })).sort((a, b) => b.n - a.n)[0];

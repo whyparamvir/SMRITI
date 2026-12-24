@@ -1,7 +1,12 @@
 import {
+  Noto_Serif_Bengali,
   Noto_Serif_Gujarati,
+  Noto_Serif_Gurmukhi,
+  Noto_Serif_Kannada,
   Noto_Serif_Malayalam,
   Noto_Serif_Oriya,
+  Noto_Serif_Tamil,
+  Noto_Serif_Telugu,
   Rozha_One,
   Tiro_Bangla,
   Tiro_Devanagari_Hindi,
@@ -23,7 +28,17 @@ const gujarati = Noto_Serif_Gujarati({ weight: "400", subsets: ["gujarati"], var
 const malayalam = Noto_Serif_Malayalam({ weight: "400", subsets: ["malayalam"], variable: "--malayalam", preload: false });
 const oriya = Noto_Serif_Oriya({ weight: "400", subsets: ["oriya"], variable: "--oriya", preload: false });
 
-export const fontClasses = [rozha, deva, tamil, bangla, telugu, kannada, gurmukhi, gujarati, malayalam, oriya].map((f) => f.variable).join(" ");
+/** Rozha has only Latin and Devanagari. Titles in the other scripts get a face of the same weight. Each is fetched when it is first needed. */
+const titleGujarati = Noto_Serif_Gujarati({ weight: "800", subsets: ["gujarati"], variable: "--display-gujarati", preload: false });
+const titleGurmukhi = Noto_Serif_Gurmukhi({ weight: "800", subsets: ["gurmukhi"], variable: "--display-gurmukhi", preload: false });
+const titleTamil = Noto_Serif_Tamil({ weight: "800", subsets: ["tamil"], variable: "--display-tamil", preload: false });
+const titleBengali = Noto_Serif_Bengali({ weight: "800", subsets: ["bengali"], variable: "--display-bangla", preload: false });
+const titleTelugu = Noto_Serif_Telugu({ weight: "800", subsets: ["telugu"], variable: "--display-telugu", preload: false });
+const titleKannada = Noto_Serif_Kannada({ weight: "800", subsets: ["kannada"], variable: "--display-kannada", preload: false });
+const titleMalayalam = Noto_Serif_Malayalam({ weight: "800", subsets: ["malayalam"], variable: "--display-malayalam", preload: false });
+const titleOriya = Noto_Serif_Oriya({ weight: "700", subsets: ["oriya"], variable: "--display-oriya", preload: false });
+
+export const fontClasses = [rozha, deva, tamil, bangla, telugu, kannada, gurmukhi, gujarati, malayalam, oriya, titleGujarati, titleGurmukhi, titleTamil, titleBengali, titleTelugu, titleKannada, titleMalayalam, titleOriya].map((f) => f.variable).join(" ");
 
 /** The same faces, for the letters the worlds are painted with. */
 export const paintFonts: Fonts = {

@@ -4,12 +4,14 @@ import { FIRST_LETTER, GLYPH_COUNT } from "./glyphs";
  * Everything is composed on a 1920 x 1080 sheet, in pixels, with a depth.
  * `Sheet` collects letters and turns them into buffers for the GPU.
  */
-export const SHEET_W = 1920;
-export const SHEET_H = 1080;
+const SHEET_W = 1920;
+const SHEET_H = 1080;
 export const CAMERA = 14;
+/** One story asks for at most this many memories, and the sky holds twice as many worlds. */
+export const MEMORIES = 6;
 /** The part index for scenery that belongs to no single memory. */
-export const SCENERY = 8;
-export const PARTS = 9;
+export const SCENERY = 12;
+export const PARTS = SCENERY + 1;
 
 export type RGB = [number, number, number];
 export const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
@@ -49,6 +51,8 @@ export type Mark = {
   sway?: number;
   /** 0 paints over what is behind it, 1 adds light to it. */
   glow?: number;
+  /** Lies outside the sheet, and does not count towards the middle of its part. */
+  extra?: boolean;
 };
 
 export type Buffers = {
@@ -75,6 +79,32 @@ export class Sheet {
     this.marks.push(m);
   }
 
+  /** Lets the ground, the water and the sky run on past a 16:9 sheet, for wider windows, by folding their ends outwards. */
+  widen() {
+    const ends = new Map<number, [number, number]>();
+    for (const { part, x } of this.marks) {
+      const [a, b] = ends.get(part) ?? [x, x];
+      ends.set(part, [Math.min(a, x), Math.max(b, x)]);
+    }
+    const [from, to, more] = [-60, SHEET_W + 60, 380];
+    for (const m of this.marks.slice()) {
+      const [a, b] = ends.get(m.part)!;
+      if (m.part !== SCENERY && (a > 0 || b < SHEET_W)) continue;
+      if (m.x < from + more) this.marks.push({ ...m, x: 2 * from - m.x, extra: true });
+      if (m.x > to - more) this.marks.push({ ...m, x: 2 * to - m.x, extra: true });
+    }
+  }
+
+  /** Draws everything smaller, keeping the middle of the sheet `right` pixels further over and its top at `down`. */
+  shrink(k: number, right: number, down: number) {
+    for (const m of this.marks) {
+      m.x = (m.x - SHEET_W / 2) * k + SHEET_W / 2 + right;
+      m.y = m.y * k + down;
+      m.size *= k;
+      if (m.flow) m.flow = [m.flow[0] * k, m.flow[1] * k];
+    }
+  }
+
   toBuffers(): Buffers {
     const order = this.marks.map((_, i) => i).sort((a, b) => (this.marks[a].z ?? 0) - (this.marks[b].z ?? 0) || a - b);
     const n = order.length;
@@ -92,6 +122,7 @@ export class Sheet {
       look.set([m.color[0] * 255, m.color[1] * 255, m.color[2] * 255, (m.alpha ?? 1) * 255], i * 4);
       misc.set([-(m.rot ?? 0), m.glyph ?? FIRST_LETTER + Math.floor(this.r() * (GLYPH_COUNT - FIRST_LETTER)), m.part, m.sway ?? 0.15], i * 4);
       flow.set([(m.flow?.[0] ?? 0) * k, -(m.flow?.[1] ?? 0) * k, m.speed ?? 0, m.glow ?? 0], i * 4);
+      if (m.extra) return;
       const b = box[m.part];
       b.x += m.x;
       b.y += m.y;
@@ -99,6 +130,7 @@ export class Sheet {
     });
     const centers = box.map((b) => ({ x: b.n ? b.x / b.n : 960, y: b.n ? b.y / b.n : 540, reach: 0 }));
     for (const m of this.marks) {
+      if (m.extra) continue;
       const c = centers[m.part];
       c.reach = Math.max(c.reach, Math.hypot(m.x - c.x, m.y - c.y));
     }
@@ -171,6 +203,16 @@ export function letterize(
     const i = Math.max(0, Math.min(small.width - 1, x)) + Math.max(0, Math.min(small.height - 1, y)) * small.width;
     return soft[i * 4 + 3] + (soft[i * 4] + soft[i * 4 + 1] + soft[i * 4 + 2]) * 0.25;
   };
+  // An undercoat of broad, darker letters, so no ground shows through between the strokes above it.
+  const wide = step * 1.7;
+  for (let y = wide / 2; y < H; y += wide)
+    for (let x = wide / 2; x < W; x += wide) {
+      const i = (Math.floor(x) + Math.floor(y) * W) * 4;
+      if (px[i + 3] < 200) continue;
+      const base: RGB = [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255];
+      const c = o.color ? o.color(base, x / W, y / H) : base;
+      s.add({ x: o.x + x, y: o.y + y, z: (o.z ?? 0) - 0.02, size: wide * 2.1, rot: s.soft(), color: c.map((k) => k * 0.85) as RGB, alpha: o.alpha, part: o.part, sway: o.sway });
+    }
   for (let y = step / 2; y < H; y += step)
     for (let x = step / 2; x < W; x += step) {
       const u = Math.round(x + s.soft() * step * 0.7);

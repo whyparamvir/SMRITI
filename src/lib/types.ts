@@ -43,7 +43,7 @@ export type Beat = {
   box?: [number, number, number, number];
 };
 
-export type SceneId = "river" | "kabuli" | "leaf" | "rain" | "page";
+type SceneId = "river" | "kabuli" | "leaf" | "rain" | "page";
 export type Mood = "dusk" | "leaf" | "monsoon" | "desert" | "night";
 
 export type World = {

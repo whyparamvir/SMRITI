@@ -1,18 +1,19 @@
 # Architecture
 
-SMRITI is one Next.js app. The browser paints the world and runs the game. The server has six small routes, and their only job is to talk to Sarvam. There is no database.
+SMRITI is one Next.js app. The browser paints the world and runs the game. The server has nine small routes, and their only job is to talk to Sarvam. There is no database.
 
 ```mermaid
 flowchart LR
   subgraph browser[Browser]
     ui["React screens<br/>components/"]
-    director["Director<br/>engine/director.ts"]
+    director["Director<br/>engine/: keeper, maker, speaker, pages, director"]
     rules["Game rules<br/>lib/game.ts"]
     stage["Stage: Three.js and shaders<br/>engine/stage.ts"]
     ear["Ear: microphone<br/>engine/ear.ts"]
     sound["Sound: voices and effects<br/>engine/sound.ts"]
     teller["Teller: told stories, voice samples<br/>engine/teller.ts"]
-    store[("Kept in this browser<br/>review dates, worlds, recordings, lent voice")]
+    follower["Follower: someone reading aloud<br/>engine/follower.ts"]
+    store[("Kept in this browser<br/>memory book, worlds, recordings, lent voice")]
     ui <--> director
     director --> rules
     director --> stage
@@ -20,6 +21,8 @@ flowchart LR
     director --> sound
     director <--> teller
     teller --> ear
+    director <--> follower
+    follower --> teller
     director <--> store
   end
 
@@ -42,12 +45,23 @@ flowchart LR
 
 ## One visit, step by step
 
-1. **Read.** The director opens a world and asks the stage to build one part for each passage. English lines for the built-in worlds play from `public/voice`. Any other line is spoken through `/api/speak`.
+1. **Read.** The director opens a world. In a child's world the stage builds one part for each passage. In a book, each part grows as its words are read. English lines for the built-in worlds play from `public/voice`. Any other line is spoken through `/api/speak`.
 2. **Forget.** The rules mark every part as lost, and the stage takes the picture apart.
 3. **Remember.** The ear records in pieces of up to 27 seconds, and after 17 it waits for a breath, so that no word is cut in two. About every three seconds, what has been said so far in the current piece goes to `/api/listen`, and the text heard so far goes to `/api/recall`. A part that is recognised returns at once.
 4. **Judge.** When the reader stops, the full text is scored once more. Only this final score can mark a part as wrong.
 5. **Ask.** Wrong parts are asked about first, then missing ones. Each answer goes to `/api/answer`. After two misses the world tells the reader.
-6. **Keep.** The finished world gets a review date from `lib/review.ts`, saved in the browser.
+6. **Keep.** The telling goes into the memory book, `lib/journal.ts`. Review dates are worked out from the tellings each time, so there is only one record of what happened.
+
+## Following a reader
+
+1. `ear.ts` records in short pieces that end at a breath, and hands over a glimpse every two seconds.
+2. Saaras writes each glimpse down. `reached()` in `lib/follow.ts` lines it up with the page and finds the last word read. It forgives words that were misheard, and a common word cannot pull it down the page.
+3. That answer is a second or two old. In between, `follower.ts` moves on at the reader's own pace, for as long as their voice can be heard, and never more than eight words.
+4. The director turns the place into two things: which words have left the page, and how much of the picture has grown.
+
+## Sending without a server
+
+`lib/gift.ts` packs a story or a telling in one of two ways. Words are compressed into the part of a link after `#`. A recording or a drawing stays an ordinary WAV or JPEG, with the world written behind its last byte, where players and viewers ignore it. Whatever arrives is checked with Zod before it is used, and a small link that unfolds into a huge one is refused.
 
 ## Making a world
 
@@ -57,6 +71,7 @@ flowchart LR
 | A photo or a camera picture | `/api/look` asks Sarvam Vision for words and Gemma 4 for a drawing at the same time. A page of words wins. The reader checks them first. |
 | A drawing | Gemma 4 returns one line for each thing: a box, a sentence and a question. `scenes.ts` lifts the crayon off the paper and gives every letter to the smallest box around it. |
 | A PDF | `lib/files.ts` cuts out at most three pages in the browser, and only those are sent to Sarvam Vision. |
+| A voice note | `wav.ts` cuts it at breaths, and from there it is a story told aloud. |
 | A Word file | `lib/page-text.ts` unzips it and reads its text in the browser. |
 
 ## Lending a voice
@@ -68,6 +83,7 @@ flowchart LR
 
 ## Decisions worth knowing
 
+- **The director is one object in five layers.** Each file adds one job: what the reader keeps, making, speaking, reading, remembering.
 - **The rules are a pure function.** `reduce(game, event)` returns the next state. It knows nothing about React, Three.js or Sarvam, so it can be tested directly.
 - **The stage knows nothing about the game.** It only has verbs such as build, forget, restore and break.
 - **The key stays on the server.** `lib/sarvam.ts` imports `server-only`, so the build fails if browser code imports it.
@@ -82,6 +98,7 @@ flowchart LR
 |---|---|
 | No microphone, or permission refused | A line asking them to type instead |
 | Sarvam refuses the key, has no credit, or is rate limited | A line saying the listeners are resting. Reading still works |
+| A piece of a reading is not understood | The page waits, and the next piece catches up |
 | Translation fails | The world opens in English |
 | A lent voice cannot be reached | The storyteller reads that line instead |
 | A file cannot be opened, or nothing is seen in a picture | A line saying what does work |

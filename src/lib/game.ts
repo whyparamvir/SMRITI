@@ -1,9 +1,10 @@
+import type { Mark } from "./journal";
 import type { Score, World } from "./types";
 
 /** unread: still to come. whole: standing. lost: a hole. wrong: broken by a wrong memory. */
 export type Part = "unread" | "whole" | "lost" | "wrong";
 /** heard: listened to the end, nothing asked. */
-export type Phase = "sky" | "read" | "heard" | "forget" | "recall" | "ask" | "told" | "alive";
+type Phase = "sky" | "read" | "heard" | "forget" | "recall" | "ask" | "told" | "alive";
 
 export type Game = {
   phase: Phase;
@@ -16,6 +17,8 @@ export type Game = {
   tries: number;
   /** Parts the world had to tell the reader. Never counted as remembered. */
   helped: string[];
+  /** Parts that were remembered wrongly at least once. */
+  mistaken: string[];
 };
 
 export type Event =
@@ -29,8 +32,8 @@ export type Event =
   | { type: "CONTINUE" }
   | { type: "LEAVE" };
 
-export const TRIES = 2;
-export const START: Game = { phase: "sky", world: null, step: 0, parts: {}, asking: null, tries: 0, helped: [] };
+const TRIES = 2;
+export const START: Game = { phase: "sky", world: null, step: 0, parts: {}, asking: null, tries: 0, helped: [], mistaken: [] };
 
 /** Broken parts are asked about first, because a wrong memory matters more than a missing one. */
 const nextGap = (g: Game): string | null => {
@@ -41,6 +44,7 @@ const settle = (g: Game): Game => {
   const asking = nextGap(g);
   return { ...g, asking, tries: 0, phase: asking ? "ask" : "alive" };
 };
+const mistakes = (g: Game): Game => ({ ...g, mistaken: [...new Set([...g.mistaken, ...Object.keys(g.parts).filter((id) => g.parts[id] === "wrong")])] });
 const all = (world: World, part: Part) => Object.fromEntries(world.beats.map((b) => [b.id, part]));
 
 export function reduce(g: Game, e: Event): Game {
@@ -69,7 +73,7 @@ export function reduce(g: Game, e: Event): Game {
         // Someone may still be mid-sentence, so only a finished telling can break a part.
         else if (e.final && s.verdict === "wrong") parts[id] = "wrong";
       }
-      const next = { ...g, parts };
+      const next = mistakes({ ...g, parts });
       return e.final || Object.values(parts).every((p) => p === "whole") ? settle(next) : next;
     }
     case "ANSWER": {
@@ -77,7 +81,7 @@ export function reduce(g: Game, e: Event): Game {
       if (e.score.verdict === "remembered") return settle({ ...g, parts: { ...g.parts, [g.asking]: "whole" } });
       const tries = g.tries + 1;
       const parts = e.score.verdict === "wrong" ? { ...g.parts, [g.asking]: "wrong" as const } : g.parts;
-      const next = { ...g, tries, parts };
+      const next = mistakes({ ...g, tries, parts });
       return tries >= TRIES ? reduce(next, { type: "SHOW" }) : next;
     }
     case "SHOW":
@@ -91,3 +95,5 @@ export function reduce(g: Game, e: Event): Game {
 }
 
 export const ownWords = (g: Game) => (g.world?.beats.length ?? 0) - g.helped.length;
+/** How each part came back, in the order of the story. */
+export const marksOf = (g: Game): Mark[] => (g.world?.beats ?? []).map((b) => (g.helped.includes(b.id) ? "told" : g.mistaken.includes(b.id) ? "mended" : "own"));

@@ -1,10 +1,10 @@
+import { plain } from "./follow";
+
 /** Finds which stretch of a recording belongs to each passage, so a story can be replayed in its teller's own voice. */
 
 export type Spoken = { text: string; start: number; end: number; piece: number };
 /** Seconds within one recorded piece. */
 export type Clip = { piece: number; from: number; to: number };
-
-const plain = (w: string) => w.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 
 /** Pairs each written word with the spoken word it came from, keeping the order (longest common subsequence). */
 function pair(written: string[], spoken: string[]): (number | null)[] {

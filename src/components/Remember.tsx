@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Director, View } from "@/engine/director";
+import type { Director } from "@/engine/director";
+import type { View } from "@/engine/view";
+import { tagOf } from "@/lib/language";
+import { Notice } from "./Make";
 import { Orb } from "./Orb";
 
 const HOLD_MS = 350;
@@ -16,13 +19,17 @@ export function Remember({ v, d }: { v: View; d: Director }) {
 
   if (game.phase === "told")
     return (
-      <section className="remember">
+      <section className="remember" data-told="">
         <p className="ask-from">This is how it was</p>
-        <p className="told">{line?.passage}</p>
+        <p className="told" lang={tagOf(line?.passage ?? "")}>
+          {line?.passage}
+        </p>
         {!v.demo && (
-          <button className="main" disabled={v.moving} onClick={() => void d.carryOn()}>
-            I have it now
-          </button>
+          <div className="row">
+            <button className="main" disabled={v.moving} onClick={() => void d.carryOn()}>
+              I have it now
+            </button>
+          </div>
         )}
       </section>
     );
@@ -34,10 +41,13 @@ export function Remember({ v, d }: { v: View; d: Director }) {
           <p className="ask-from">
             {broken ? (science ? "The world broke here. Look." : "That isn’t how it happened. Look.") : game.tries ? "Not quite. Try once more." : "Something is still missing"}
           </p>
-          <h2 key={beat.id}>“{line.question}”</h2>
+          <h2 key={beat.id} lang={tagOf(line.question)}>
+            “{line.question}”
+          </h2>
         </>
       ) : (
-        <h2>{lost === game.world!.beats.length ? (
+        <h2 className="said">
+          {lost === game.world!.beats.length ? (
             <>
               The page is gone.
               <br />
@@ -45,17 +55,14 @@ export function Remember({ v, d }: { v: View; d: Director }) {
             </>
           ) : (
             "It’s coming back. Keep going."
-          )}</h2>
+          )}
+        </h2>
       )}
-      <p className="heard" data-thinking={v.thinking ? "" : undefined} aria-live="polite">
-        {v.heard || (v.listening ? "Listening" : v.thinking ? "Remembering" : "")}
-      </p>
+      <div className="heard" data-thinking={v.thinking ? "" : undefined} aria-live="polite">
+        <Notice v={v} />
+        {!v.notice && <p>{v.heard || (v.thinking ? "Remembering" : "")}</p>}
+      </div>
       {!v.demo && <Voice v={v} d={d} />}
-      {v.notice && (
-        <p className="notice" role="alert">
-          {v.notice}
-        </p>
-      )}
     </section>
   );
 }
@@ -90,8 +97,9 @@ function Voice({ v, d }: { v: View; d: Director }) {
 
   return (
     <div className="voice">
-      <Orb on={v.listening} disabled={busy} start={() => void d.listen()} stop={() => void d.finish()} label="Speak" />
-      <p className="quiet">{v.listening ? "Tap again when you have finished" : "Hold to speak, in any Indian language or English"}</p>
+      <Orb on={v.listening} disabled={busy} start={() => void d.listen()} stop={() => void d.finish()} label="Speak">
+        <small>{v.listening ? "I am listening. Tap again when you have finished." : "Hold to speak, in any Indian language or English"}</small>
+      </Orb>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -100,9 +108,10 @@ function Voice({ v, d }: { v: View; d: Director }) {
         }}
       >
         <input value={text} onChange={(e) => setText(e.target.value)} disabled={busy || v.listening} maxLength={1500} placeholder="or type what you remember" aria-label="Type what you remember" />
-        {text.trim() && <button disabled={busy}>Tell it</button>}
-        {!text.trim() && !v.listening && (
-          <button type="button" disabled={busy} onClick={() => void d.showMe()}>
+        {text.trim() ? (
+          <button disabled={busy}>Tell it</button>
+        ) : (
+          <button type="button" disabled={busy || v.listening} onClick={() => void d.showMe()}>
             {v.game.phase === "ask" ? "I don’t remember" : "Ask me instead"}
           </button>
         )}

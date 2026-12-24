@@ -1,5 +1,6 @@
 const WINDOW_MS = 10 * 60_000;
-export const MAX_REQUESTS = 240;
+/** Following someone who reads aloud takes about 35 requests a minute. */
+export const MAX_REQUESTS = 480;
 const hits = new Map<string, number[]>();
 
 /**

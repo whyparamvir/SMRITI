@@ -1,5 +1,5 @@
 import { ATLAS_SIDE } from "./glyphs";
-import { PARTS } from "./paint";
+import { CAMERA, MEMORIES, PARTS, SCENERY } from "./paint";
 
 /** Atlas pixels per glyph. */
 export const CELL = 96;
@@ -46,9 +46,10 @@ float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * 
 const WASH = /* glsl */ `
 uniform vec4 uWash[${PARTS}];
 uniform float uPaint, uClear;
-/** While the reader is remembering, the left of the sheet stays a blank page to write on. */
+uniform vec3 uMargin;
+/** The left of the sheet can stay a bare page, to read from or to remember on: its right edge, its foot, and how softly it ends. */
 float blank(vec2 p, float edge){
-  return uClear * smoothstep(-2.3, -3.6, p.x + edge * .35) * smoothstep(-3.35, -2.85, p.y + edge * .1);
+  return uClear * smoothstep(uMargin.x, uMargin.x - uMargin.z, p.x + edge * .35 * uMargin.z) * smoothstep(uMargin.y - .5, uMargin.y, p.y + edge * .1);
 }
 /** The ragged outline of a wash. */
 float ragged(vec2 p){ return (fbm(p * .55 + 3.) - .5) * 2.6 + (noise(p * 3.1) - .5) * .5; }
@@ -56,7 +57,7 @@ float painted(vec2 p, float edge){
   float all = smoothstep(-.35, .35, uPaint * 3.4 - 1.7 + edge * .55 + p.y * .1 * (1. - uPaint));
   if (uPaint <= .001) all = 0.;
   if (uPaint >= .999) all = 1.;
-  for (int i = 0; i < ${PARTS}; i++) {
+  for (int i = 0; i < ${MEMORIES}; i++) {
     float r = uWash[i].z;
     if (r > .001) all = max(all, smoothstep(r, r - 1.1, length((p - uWash[i].xy) * vec2(1., 1.18)) + edge) * smoothstep(0., .8, r));
   }
@@ -77,6 +78,10 @@ uniform float uTime, uVoice, uKeep, uFade;
 uniform vec4 uParts[${PARTS}];   // formed, gone, wrong, flash
 uniform vec4 uPlace[${PARTS}];   // offset, scale
 uniform float uPhase[${PARTS}];
+uniform float uBrush, uHurt;
+/** 1 for someone who asked for less motion: letters fade where they stand. */
+uniform float uCalm;
+uniform vec4 uHand;   // where the reader's hand is, how strongly it stirs, and which way it moves
 uniform float uInk[${PARTS}];
 uniform float uVital[${PARTS}];
 uniform vec4 uPage;              // where the page lies: centre, size
@@ -105,11 +110,16 @@ void main(){
   // How far this letter has formed, and how far the wind has taken it.
   // A few letters stay, as the outline of what was here.
   float f = clamp(st.x * 1.7 - h1 * .5 - h2 * .2, 0., 1.);
+  // A part that is painted while someone reads grows from one side, like a line being written.
+  if (uBrush > 0. && part < ${MEMORIES}) f = clamp(st.x * 6. - 5. * mix(clamp(.5 + .5 * (aHome.x - uWash[part].x) / max(uWash[part].w, .1), 0., 1.), h1, .45), 0., 1.);
   float stays = step(h4, .12);
   float g = clamp(st.y * 1.9 - (.45 - aHome.x * .045) - h1 * .45, 0., 1.) * (1. - stays);
   float loose = smoothstep(.35, 1., g);
   alpha *= smoothstep(0., .1, f) * mix(1., h3 < .07 ? .5 : 0., loose) * mix(1., .42, stays * smoothstep(.2, 1., st.y));
   if (alpha < .01) return;
+
+  // Fewer lamps that evening: a negative speed marks a lamp that goes out as the last part comes.
+  if (aFlow.z < 0.) alpha *= 1. - .94 * smoothstep(0., .3, uParts[5].x * (1. - uParts[5].y) * 1.3 + .6 * (1. + aFlow.z));
 
   // Living motion: currents carry letters along, leaves sway.
   if (aFlow.z > 0.) {
@@ -122,7 +132,8 @@ void main(){
   // Forming: letters lift off the lines of the page and fly to what they describe.
   vec3 pos = home;
   float turn = aMisc.x;
-  if (f < 1.) {
+  if (uCalm > 0.) alpha *= f;
+  if (f < 1. && uCalm < 1.) {
     float fe = 1. - pow(1. - f, 3.);
     vec3 page = vec3(uPage.x + (h2 - .5) * uPage.z, uPage.y + (floor(h3 * 7.) / 6. - .5) * uPage.w, 1.5);
     pos = mix(page, home, fe) + drift(home * .8 + h4 * 5., uTime + h1 * 9.) * f * (1. - f) * 3.4;
@@ -131,7 +142,7 @@ void main(){
   }
 
   // Forgetting: the edge facing the wind goes first.
-  if (g > 0.) {
+  if (g > 0. && uCalm < 1.) {
     vec3 far = vec3((h2 - .5) * 25. + 2., (h3 - .5) * 15., (h1 - .5) * 11. - 1.5) + drift(aHome.xyz, uTime * .35 + h1 * 20.) * .8;
     vec3 blown = pos + vec3(1., .42, .25) * g * g * (3. + 6. * h2) + drift(pos, uTime * 1.2 + h3 * 8.) * g * 1.3;
     pos = mix(blown, far, smoothstep(.45, 1., g));
@@ -140,8 +151,8 @@ void main(){
   }
 
   // Breath of the voice, and the ring that runs through a part as it lands.
-  if (uVoice > 0.) pos += drift(home * 2.3, uTime * 5.) * uVoice * (.03 + .12 * loose);
-  if (st.w > 0.) pos.xy += normalize(aHome.xy - uWash[part].xy + .001) * st.w * st.w * .16 * (h1 + .3);
+  if (uVoice > 0. && uCalm < 1.) pos += drift(home * 2.3, uTime * 5.) * uVoice * (.03 + .12 * loose);
+  if (st.w > 0. && uCalm < 1.) pos.xy += normalize(aHome.xy - uWash[part].xy + .001) * st.w * st.w * .16 * (h1 + .3);
 
   // Fading in the sky: colder, thinner, unravelling.
   float dim = 1. - uVital[part];
@@ -161,21 +172,35 @@ void main(){
     dry = max(dry, gap);
     vec3 ink = mix(vec3(.075, .09, .105), vec3(.56, .575, .55), smoothstep(.05, 1., light));
     // Pale scenery, such as the sheet a drawing was made on, stays pale: ink never darkens blank paper.
-    if (part == 8) ink = mix(ink, vec3(.985, .965, .92), smoothstep(.78, .87, light));
+    if (part == ${SCENERY}) ink = mix(ink, vec3(.985, .965, .92), smoothstep(.78, .87, light));
     c = mix(c, ink, dry * (1. - st.z));
-    alpha *= mix(1., .9, dry);
+    alpha *= mix(1., aFlow.z > 0. ? .4 : .9, dry);
     // On bare paper the scenery is only a memory, and it leaves room for the reader's words.
-    if (part == 8) alpha *= mix(1., .5 * smoothstep(-6.4, -1.2, aHome.x), dry);
+    if (part == ${SCENERY}) alpha *= mix(1., .36 * smoothstep(-6.4, -1.2, aHome.x), dry);
   }
   if (st.z > 0.) {
-    c = mix(c, mix(vec3(.42, .02, .04), vec3(.93, .16, .1), light), st.z);
-    pos.y -= st.z * h1 * h1 * h1 * (.7 + .25 * sin(uTime + h2 * 6.));
+    // Three reds, from dried blood to rose, so a face or a bar can still be read in a broken part.
+    vec3 hurt = light < .5 ? mix(vec3(.20, .0, .03), vec3(.70, .06, .07), light * 2.) : mix(vec3(.70, .06, .07), vec3(1., .60, .47), light * 2. - 1.);
+    c = mix(c, hurt, st.z);
+    pos.y -= st.z * h1 * h1 * h1 * (.4 + .25 * sin(uTime + h2 * 6.));
+    turn += st.z * step(.62, h2) * (h4 - .5) * 2.6;
   }
+  // The rest of the world dims around a broken part, so nobody needs to see red to find it.
+  c *= 1. - uHurt * (1. - st.z) * (1. - dry) * .55;
   c = mix(c, vec3(1., .86, .5), st.w * (.45 + .4 * h2));
   c = mix(c, vec3(.55, .65, .9) * (light + .15), dim * .75);
 
   pos = pos * uPlace[part].w + uPlace[part].xyz;
   size *= uPlace[part].w * 1.32;
+  if (uHand.z > .003) {
+    vec3 seen = (viewMatrix * vec4(pos, 1.)).xyz;
+    vec2 away = seen.xy / -seen.z * ${CAMERA}. - uHand.xy;
+    float stirred = exp(-dot(away, away) * .8) * uHand.z;
+    pos.xy += (normalize(away + .001) * (.15 + h1 * h1 * 1.5) + vec2(cos(uHand.w), sin(uHand.w)) * h2 * .7) * stirred;
+    pos.z += stirred * h3 * 1.2;
+    turn += stirred * (h4 - .5) * 5.;
+    c = mix(c, vec3(1., .82, .42), stirred * dry * h2 * .85);
+  }
 
   float depth = -(viewMatrix * vec4(pos, 1.)).z;
   alpha *= smoothstep(.6, 2.5, depth);
@@ -247,6 +272,7 @@ uniform vec3 uGround[2];
 uniform float uHorizon;
 uniform vec2 uShift;
 uniform sampler2D uPaper;
+uniform float uHurt;
 ${NOISE}
 ${WASH}
 vec3 scenery(vec2 p, vec2 q, float n){
@@ -271,11 +297,13 @@ void main(){
   // Bare paper has no clouds.
   if (wet > 0. || uVoid > 0.) n = fbm(q * .42 + uTime * .012);
   vec3 c = vec3(0.);
-  if (wet > 0. && uVoid < 1.) c = scenery(p, q, n);
+  if (wet > 0. && uVoid < 1.) c = scenery(p, q, n) * (1. - .5 * uHurt);
   if (wet < .999) {
     vec2 marks = texture(uPaper, vUv + uShift / vec2(10.8 * uAspect, 10.8)).ba;
     float fibre = noise(q * vec2(3., 90.)) * .5 + noise(q * vec2(80., 4.)) * .5;
-    vec3 paper = mix(vec3(.93, .885, .79), vec3(.72, .685, .61), marks.x);
+    // Where words are read, the paper is calm.
+    marks *= 1. - .8 * smoothstep(-1.5, -3., p.x);
+    vec3 paper = mix(vec3(.885, .838, .738), vec3(.70, .66, .585), marks.x);
     paper = mix(paper, vec3(.63, .64, .62), marks.y * .5) * (.965 + .05 * fibre);
     // Pigment gathers at the drying edge of a wash.
     float rim = wet * (1. - wet) * 4.;

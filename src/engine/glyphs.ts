@@ -11,7 +11,7 @@ const SCRIPTS = {
   gujarati: "અઆઇઉએઓકખગઘચજઝટડણતદધનપફબભમયરલવશસહ",
   malayalam: "അആഇഉഎഒകഖഗചജഞടണതദനപബമയരലവശസഹളഴ",
 } as const;
-export type Script = keyof typeof SCRIPTS;
+type Script = keyof typeof SCRIPTS;
 export type Fonts = Record<Script | "latin", string>;
 
 /** Formulas used as letters in the science worlds. */

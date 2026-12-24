@@ -35,7 +35,10 @@ async function call(path: string, body?: FormData | object): Promise<unknown> {
   } catch {
     throw new SarvamError(`No reply from ${path}`, 504);
   }
-  if (!res.ok) throw new SarvamError(`${path} answered ${res.status}`, res.status);
+  if (!res.ok) {
+    const { error } = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+    throw new SarvamError(`${path} answered ${res.status}: ${error?.message?.slice(0, 160) ?? "no reason given"}`, res.status);
+  }
   return res.json();
 }
 
