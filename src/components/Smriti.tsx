@@ -5,6 +5,7 @@ import { Director, type View } from "@/engine/director";
 import type { Fonts } from "@/engine/glyphs";
 import { ownWords } from "@/lib/game";
 import { dueText, vitality } from "@/lib/review";
+import { titleIn } from "@/lib/translations";
 import { LANGS, type Lang } from "@/lib/types";
 import { Lend, Make } from "./Make";
 import { Remember } from "./Remember";
@@ -142,7 +143,7 @@ function Sky({ v, d }: { v: View; d: Director }) {
         →
       </button>
       <div className="world" key={world.id} aria-live="polite">
-        <h2>{world.title}</h2>
+        <h2>{titleIn(world, v.demo ? "en-IN" : v.lang)}</h2>
         <p className="line">{world.subtitle}</p>
         <p className="quiet" data-due={memory && vitality(memory, v.now) === 0 ? "" : undefined}>
           {dueText(memory, v.now)}
@@ -224,7 +225,7 @@ function Read({ v, d }: { v: View; d: Director }) {
   }, [beat.id, d]);
   return (
     <section className="read">
-      <h2>{world.title}</h2>
+      <h2>{titleIn(world, v.demo ? "en-IN" : v.lang)}</h2>
       <p className="passage" ref={page} key={beat.id}>
         {words.map((w, i) => (
           <span key={i} style={{ animationDelay: `${i * 85}ms` }}>
@@ -262,7 +263,7 @@ function Heard({ v, d }: { v: View; d: Director }) {
   const world = v.game.world!;
   return (
     <section className="alive heard-out">
-      <h2>{world.title}</h2>
+      <h2>{titleIn(world, v.demo ? "en-IN" : v.lang)}</h2>
       <p>{v.lines[world.beats[world.beats.length - 1].id]?.passage}</p>
       {world.note && <p className="quiet">{world.note}</p>}
       <div className="row">
@@ -283,7 +284,7 @@ function Vanish({ v }: { v: View }) {
   const beat = world.beats[world.beats.length - 1];
   return (
     <section className="read vanish" aria-hidden="true">
-      <h2>{world.title}</h2>
+      <h2>{titleIn(world, v.demo ? "en-IN" : v.lang)}</h2>
       <p className="passage">
         {[...(v.lines[beat.id]?.passage ?? "").split(" ")].map((w, i) => (
           <span key={i} style={{ animationDelay: `${((i * 7) % 23) * 70}ms` }}>

@@ -182,7 +182,7 @@ button:disabled {
 .world {
   position: absolute;
   left: 50%;
-  bottom: 5.5vh;
+  bottom: 10.5vh;
   translate: -50% 0;
   width: 44rem;
   max-width: 70vw;

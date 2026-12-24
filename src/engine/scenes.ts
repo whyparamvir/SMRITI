@@ -1,5 +1,5 @@
 import type { Mood, World } from "@/lib/types";
-import { book, cloud, CROC, crocodile, emojiFigure, heart, MONKEY, monkey, stoma, sugar } from "./figures";
+import { book, BRIDE, bride, cloud, CROC, crocodile, emojiFigure, HAND, hand, heart, MINI, mini, MONKEY, monkey, RAHMAT, rahmat, stoma, sugar } from "./figures";
 import { FORMULA } from "./glyphs";
 import { hex, letterize, ramp, SCENERY, Sheet, type Buffers, type Draw, type Ramp, type RGB } from "./paint";
 
@@ -436,6 +436,102 @@ function rainScene(): Sheet {
   return s;
 }
 
+/** A lane in Calcutta, the road to Kabul, and between them eight years of iron. */
+function kabuliScene(): Sheet {
+  const s = new Sheet(29);
+  const m = MOODS.desert;
+  skyLetters(s, "desert", -40, 830);
+  const lane = ramp("#e0a45c", "#b06a34", "#7a4428", "#3d1d1c");
+  for (let r = 0; r < 22; r++) {
+    const t = r / 21;
+    for (let x = -80; x < 2000; x += 13 + t * 14) s.add({ x: x + s.soft() * 7, y: 846 + Math.pow(t, 1.2) * 250, z: -2.4 + t * 3.4, size: 16 + t * 15, rot: s.soft() * 0.16, color: lane(0.12 + t * 0.8 + s.soft() * 0.14), alpha: 0.95, part: SCENERY });
+  }
+  // The house: a wall of old plaster, with a cornice and a doorway
+  letterize(s, (g) => {
+    const wall = g.createLinearGradient(0, 0, 380, 600);
+    wall.addColorStop(0, "#f0c987");
+    wall.addColorStop(0.55, "#d99a55");
+    wall.addColorStop(1, "#a8623a");
+    g.fillStyle = wall;
+    g.fillRect(8, 34, 364, 566);
+    g.fillStyle = "#fbe3b4";
+    g.fillRect(0, 14, 380, 30);
+    g.fillRect(0, 312, 380, 13);
+    g.fillStyle = "#8a4a30";
+    g.fillRect(0, 44, 380, 8);
+    g.fill(new Path2D("M196 600 V404 C196 352 236 330 274 330 C312 330 352 352 352 404 V600Z"));
+    g.fillStyle = "#3b1a22";
+    g.fill(new Path2D("M208 600 V408 C208 364 242 344 274 344 C306 344 340 364 340 408 V600Z"));
+  }, { x: 716, y: 286, w: 380, h: 600, part: SCENERY, z: -1.1, step: 7, size: 15, sway: 0.05 });
+
+  // 0: Mini at her window
+  letterize(s, mini, { x: 742, y: 330, w: MINI[0], h: MINI[1], part: 0, z: 0.1, step: 4.3, size: 9.6, sway: 0.12, outline: "#2a1014", fine: true });
+  for (let i = 0; i < 34; i++) s.add({ x: 772 + s.soft() * 18, y: 472 + s.soft() * 34, z: 0.8, size: s.range(15, 25), rot: s.soft() * 0.4, color: ramp("#fff3c4", "#ffd873")(s.r()), part: 0, flow: [-70, -46], speed: 0.34, sway: 0.4, glow: 0.25 });
+
+  // 1: Rahmat, and a stream of raisins and almonds from his hand to hers
+  letterize(s, rahmat, { x: 1096, y: 316, w: RAHMAT[0], h: RAHMAT[1], part: 1, z: 0.7, step: 4.5, size: 10.2, sway: 0.1, outline: "#24100f", fine: true });
+  strand(s, curve([1112, 592], [1040, 470], [930, 500], [872, 612]), { part: 1, c: ramp("#6b2a4a", "#a5483f", "#e2a55a", "#f6d9a0"), n: 210, size: [13, 23], z: 0.9, width: () => 17, flow: 54, speed: 0.3 });
+
+  // 2: eight bars, one for every year
+  const iron = ramp("#1b2130", "#39445c", "#6d7b96");
+  for (let i = 0; i < 8; i++) {
+    const x = 1444 + i * 31;
+    strand(s, (t) => [x + Math.sin(t * 9 + i) * 1.4, 362 + t * 532], { part: 2, c: iron, n: 92, size: [14, 19], z: 0.45, width: () => 5.5 });
+    strand(s, (t) => [x - 4, 366 + t * 524], { part: 2, c: ramp("#93a2bd", "#c4cfe2"), n: 52, size: [6, 9], z: 0.5, width: () => 1.2 });
+  }
+  for (const y of [362, 628, 894]) strand(s, (t) => [1424 + t * 258, y], { part: 2, c: iron, n: 62, size: [17, 23], z: 0.55, width: () => 8 });
+
+  // 3: the wedding. Marigolds along the cornice, small lamps, and the bride in the doorway
+  letterize(s, bride, { x: 902, y: 566, w: BRIDE[0], h: BRIDE[1], part: 3, z: 0.2, step: 4.1, size: 9.4, sway: 0.1, outline: "#3a0a18", fine: true });
+  const marigold = ramp("#d9650f", "#f59a1b", "#ffc93c", "#ffe58a");
+  for (let k = 0; k < 5; k++) strand(s, curve([722 + k * 74, 322], [740 + k * 74, 386], [778 + k * 74, 386], [796 + k * 74, 322]), { part: 3, c: marigold, n: 74, size: [15, 23], z: 0.25, width: () => 8 });
+  for (let k = 0; k < 6; k++) {
+    strand(s, (t) => [722 + k * 74 + Math.sin(t * 3 + k) * 2, 324 + t * (k % 2 ? 92 : 62)], { part: 3, c: marigold, n: 30, size: [13, 19], z: 0.3, width: () => 5 });
+    disc(s, 722 + k * 74, 302, 11, ramp("#fff8d8", "#ffd45a", "#f08a24"), 3, 0.35, { size: 10, glow: 0.7 });
+  }
+
+  // 4: the print of his daughter's hand, on its folded paper, high as a moon over his head
+  const [px, py, pw, ph] = [1150, 34, 232, 262];
+  disc(s, px + pw / 2, py + ph / 2, 196, ramp("#fff1c4", "#f6d28a", "#d9823b"), 4, -1.4, { size: 15, alpha: 0.34, gap: 17, glow: 0.3 });
+  for (const [z, gap, size] of [[-0.7, 10, 27], [-0.5, 13, 19]])
+    for (let v = 0; v < ph; v += gap)
+      for (let u = 0; u < pw; u += gap) {
+        const crease = Math.min(Math.abs(u - pw / 2), Math.abs(v - ph / 2)) < 6 ? 0.34 : 0;
+        const torn = Math.min(u, v, pw - u, ph - v) < 9 && s.r() < 0.4;
+        if (!torn) s.add({ x: px + u + v * 0.06 + s.soft() * 3, y: py + v - u * 0.07 + s.soft() * 3, z, size: s.range(size * 0.9, size * 1.12), rot: -0.07 + s.soft() * 0.3, color: ramp("#b99c66", "#e4d2a4", "#f7ebcb", "#fff7e2")(0.7 - crease + s.soft() * 0.12), part: 4, sway: 0.05 });
+      }
+  letterize(s, hand("#1b1718", "#4d4240", 0.82), { x: px + 16, y: py + 2, w: HAND[0] * 0.82, h: HAND[1] * 0.82, part: 4, z: -0.2, step: 3.3, size: 8, sway: 0.06, fine: true });
+
+  // 5: the mountains, the road home, and someone small waiting with a light
+  letterize(s, (g) => {
+    const rock = g.createLinearGradient(0, 40, 0, 330);
+    rock.addColorStop(0, "#c9a0b8");
+    rock.addColorStop(0.5, "#7d5a86");
+    rock.addColorStop(1, "#43305c");
+    g.fillStyle = rock;
+    g.fill(new Path2D("M0 330 L64 214 L108 250 L196 96 L258 190 L318 128 L404 26 L486 170 L540 118 L620 250 V330Z"));
+    g.fillStyle = "#fff6ec";
+    for (const p of ["M196 96 L160 160 L184 150 L200 172 L216 148 L234 154Z", "M404 26 L346 98 L374 88 L396 118 L420 86 L446 100Z", "M540 118 L512 144 L534 142 L548 160 L568 158Z", "M318 128 L300 150 L320 148 L334 160 L332 146Z"]) g.fill(new Path2D(p));
+  }, { x: 1400, y: 524, w: 620, h: 330, part: 5, z: -0.9, step: 5.6, size: 13, sway: 0.05, outline: m.sky[0] });
+  strand(s, curve([1286, 960], [1520, 900], [1500, 866], [1716, 838]), { part: 5, c: ramp("#ffe9b0", "#f6c76a", "#fff8e0"), n: 330, size: [12, 20], z: 0.35, width: (t) => 22 * (1 - t) + 4, flow: 70, speed: 0.3, glow: 0.2 });
+  letterize(s, (g) => {
+    g.fillStyle = "#e9c48c";
+    g.fillRect(20, 46, 96, 64);
+    g.fillStyle = "#8c5a3a";
+    g.fillRect(12, 36, 112, 14);
+    g.fillStyle = "#ffdf7a";
+    g.fillRect(56, 66, 26, 44);
+    g.fillStyle = "#c23a55";
+    g.fill(new Path2D("M146 112 L160 68 L174 112Z"));
+    g.fillStyle = "#3a2018";
+    g.beginPath();
+    g.arc(160, 60, 11, 0, 7);
+    g.fill();
+  }, { x: 1700, y: 736, w: 190, h: 116, part: 5, z: 0.4, step: 3.4, size: 8.2, sway: 0.08, outline: "#2a1430", fine: true });
+  disc(s, 1884, 802, 15, ramp("#fffbe0", "#ffd45a", "#f6a13a"), 5, 0.5, { size: 9, glow: 0.8 });
+  return s;
+}
+
 const pictures = new Map<string, HTMLCanvasElement>();
 /** Scenes are painted in one go, so a drawing has to be opened before its world is. */
 export async function openPicture(world: World): Promise<void> {
@@ -616,7 +712,7 @@ function pageScene(world: World): Sheet {
 }
 
 export function worldScene(world: World): Buffers {
-  const sheet = world.scene === "river" ? riverScene() : world.scene === "leaf" ? leafScene() : world.scene === "rain" ? rainScene() : pageScene(world);
+  const sheet = world.scene === "river" ? riverScene() : world.scene === "leaf" ? leafScene() : world.scene === "rain" ? rainScene() : world.scene === "kabuli" ? kabuliScene() : pageScene(world);
   return sheet.toBuffers();
 }
 
@@ -680,6 +776,9 @@ export function skyScene(worlds: World[]): Buffers {
       for (let i = 0; i < 520; i++) s.add({ x: s.range(800, 1120), y: s.range(470, 730), z: 0, size: s.range(11, 19), rot: 1.5, color: i % 6 ? bone(s.range(0.3, 1)) : gold(s.r()), part: p, flow: [0, 110], speed: 0.5, sway: 0 });
       for (let r = 0; r < 9; r++) for (let x = -250; x < 250; x += 11) if (Math.abs(x) < 255 - r * 22) s.add({ x: 960 + x, y: 742 + r * 11 + Math.sin(x * 0.04 + r) * 6, z: 0.1, size: s.range(12, 20), color: Math.sin(x * 0.04 + r) < -0.6 ? gold(0.8) : bone(0.75 - r * 0.09), part: p, flow: [40, 0], speed: 0.14 });
       dust(90, 400);
+    } else if (w.scene === "kabuli") {
+      letterize(s, hand("#f6ecd0", "#a9b2d6", 1.4), { x: 960 - 182, y: 470 - 214, w: 364, h: 420, part: p, z: -0.4, step: 4.6, size: 12.5, sway: 0.25 });
+      dust(230, 390);
     } else if (pictures.has(w.id)) {
       const image = pictures.get(w.id)!;
       const fit = Math.min(500 / image.width, 430 / image.height);

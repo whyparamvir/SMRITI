@@ -20,7 +20,7 @@ export const toLang = (code: string | null | undefined): Lang =>
   LANG_CODES.find((c) => c === code) ?? "en-IN";
 
 /** Who is speaking. The narrator reads; the others ask about what you forgot. */
-export const VOICES = ["narrator", "monkey", "crocodile", "leaf", "drop"] as const;
+export const VOICES = ["narrator", "monkey", "crocodile", "leaf", "drop", "rahmat"] as const;
 export type Voice = (typeof VOICES)[number];
 
 export type Verdict = "remembered" | "missing" | "wrong";
@@ -32,6 +32,8 @@ export type Beat = {
   passage: string;
   /** What Prism checks the retelling against. In English, where Prism is surest. */
   fact: string;
+  /** The same fact shaped as the answer to `question`, where a one-word reply would not match it. */
+  reply?: string;
   /** What a character asks when this part is missed. */
   question: string;
   asker: Voice;
@@ -41,7 +43,7 @@ export type Beat = {
   box?: [number, number, number, number];
 };
 
-export type SceneId = "river" | "leaf" | "rain" | "page";
+export type SceneId = "river" | "kabuli" | "leaf" | "rain" | "page";
 export type Mood = "dusk" | "leaf" | "monsoon" | "desert" | "night";
 
 export type World = {

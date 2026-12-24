@@ -4,6 +4,7 @@ import { ownWords, reduce, START, type Game } from "@/lib/game";
 import { allow, MAX_REQUESTS } from "@/lib/limits";
 import { dueText, loadMemories, remember, vitality } from "@/lib/review";
 import type { Score } from "@/lib/types";
+import { TOLD } from "@/lib/translations";
 import { WORLDS } from "@/lib/worlds";
 
 const { decide, chat, translate } = vi.hoisted(() => ({ decide: vi.fn(), chat: vi.fn(), translate: vi.fn() }));
@@ -181,6 +182,20 @@ describe("limits", () => {
 });
 
 describe("content", () => {
+  it("tells every built-in world in full, in Hindi, Punjabi, Gujarati and Tamil", () => {
+    const script: Record<string, RegExp> = { "hi-IN": /[\u0900-\u097f]/, "pa-IN": /[\u0a00-\u0a7f]/, "gu-IN": /[\u0a80-\u0aff]/, "ta-IN": /[\u0b80-\u0bff]/ };
+    expect(Object.keys(TOLD).sort()).toEqual(Object.keys(script).sort());
+    for (const [lang, worlds] of Object.entries(TOLD))
+      for (const w of WORLDS) {
+        expect(Object.keys(worlds[w.id].beats)).toEqual(w.beats.map((b) => b.id));
+        for (const line of [worlds[w.id].title, ...Object.values(worlds[w.id].beats).flat()]) {
+          expect(line).toMatch(script[lang]);
+          // One script throughout: a stray letter from another is a typing slip.
+          for (const [other, letters] of Object.entries(script)) if (other !== lang) expect(line.replace(/[\u0964\u0965]/g, "")).not.toMatch(letters);
+          expect(line.length).toBeLessThanOrEqual(700);
+        }
+      }
+  });
   it("every world has unique, route-safe beat ids", () => {
     for (const w of WORLDS) {
       expect(new Set(w.beats.map((b) => b.id)).size).toBe(w.beats.length);

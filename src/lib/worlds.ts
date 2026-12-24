@@ -1,6 +1,6 @@
 import type { World } from "./types";
 
-/** The three built-in worlds. Original text, written for a reader of about ten. */
+/** The four built-in worlds, in our own words: two old stories and two pieces of science. */
 export const WORLDS: World[] = [
   {
     id: "monkey",
@@ -47,16 +47,76 @@ export const WORLDS: World[] = [
         passage:
           "There, the crocodile told him the truth. The monkey thought quickly. “My heart? But I left it in the tree! Take me back and I’ll fetch it.”",
         fact: "The monkey said he had left his heart in the tree.",
+        reply: "The monkey said it was his heart that he had left behind.",
         question: "What did I say I had left behind?",
         asker: "monkey",
       },
       {
         id: "escape",
         passage:
-          "At the bank, the monkey leapt into the branches. “A heart never leaves its body,” he called. “But a friend who lies loses his friend.”",
+          "Back at the riverbank, the monkey leapt into the branches. “A heart never leaves its body,” he called. “But a friend who lies loses his friend.”",
         fact: "The monkey escaped into the tree and the friendship ended.",
         question: "Why do I swim alone now?",
         asker: "crocodile",
+      },
+    ],
+  },
+  {
+    id: "kabuli",
+    title: "The Kabuliwala",
+    subtitle: "After Rabindranath Tagore, 1892",
+    scene: "kabuli",
+    mood: "desert",
+    kind: "story",
+    note: "Retold in a few lines. Tagore’s own story is free to read, and worth every page.",
+    beats: [
+      {
+        id: "mini",
+        passage:
+          "Mini is five and never stops talking. From her window in Calcutta she calls out to Rahmat, a tall fruit-seller from Kabul.",
+        fact: "A little girl called Mini talked to the fruit-seller from Kabul.",
+        question: "Who used to call to me from the window?",
+        asker: "rahmat",
+      },
+      {
+        id: "nuts",
+        passage:
+          "He fills her small hands with raisins and almonds, and will not take money. Every day they share the same old jokes, and laugh as if they were new.",
+        fact: "He put raisins and almonds in the girl's hands.",
+        question: "What did I put in her hands?",
+        asker: "rahmat",
+      },
+      {
+        id: "prison",
+        passage:
+          "Then a man cheats Rahmat, and in his anger Rahmat stabs him. He is led away in handcuffs. Eight years go by in prison.",
+        fact: "He was in prison for eight years.",
+        question: "Where was I for eight years?",
+        asker: "rahmat",
+      },
+      {
+        id: "wedding",
+        passage:
+          "The day he is freed, he goes straight to Mini. But it is her wedding day. She stands before him, a bride, and does not know him.",
+        fact: "When he came back, Mini no longer knew him.",
+        question: "What happened when I went back to see her?",
+        asker: "rahmat",
+      },
+      {
+        id: "hand",
+        passage:
+          "From inside his shirt he takes an old scrap of paper. On it, in lampblack, is the print of a very small hand. He has a daughter too, far away in Kabul.",
+        fact: "He kept a paper with the print of his own daughter's hand.",
+        question: "What did I carry next to my heart?",
+        asker: "rahmat",
+      },
+      {
+        id: "home",
+        passage:
+          "Mini’s father gives him the money that was meant for the wedding lights. “Go home to your daughter,” he says. There are fewer lamps that evening, and more light.",
+        fact: "Mini's father gave him money to go home to his daughter.",
+        question: "How was I able to go home?",
+        asker: "rahmat",
       },
     ],
   },
@@ -90,7 +150,7 @@ export const WORLDS: World[] = [
         passage:
           "Inside is a green substance called chlorophyll. It captures the energy of sunlight.",
         fact: "The green substance in the leaf (chlorophyll) captures sunlight.",
-        question: "What catches the sunlight?",
+        question: "Which part of me catches the sunlight?",
         asker: "leaf",
       },
       {
@@ -98,6 +158,7 @@ export const WORLDS: World[] = [
         passage:
           "With that energy, the leaf turns water and carbon dioxide into sugar. The sugar is the plant’s food.",
         fact: "The leaf makes sugar, which is the plant's food.",
+        reply: "The food the leaf makes is sugar.",
         question: "What food do I make?",
         asker: "leaf",
       },

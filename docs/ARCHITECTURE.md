@@ -10,13 +10,16 @@ flowchart LR
     rules["Game rules<br/>lib/game.ts"]
     stage["Stage: Three.js and shaders<br/>engine/stage.ts"]
     ear["Ear: microphone<br/>engine/ear.ts"]
-    sound["Sound: voices and music<br/>engine/sound.ts"]
-    store[("Local storage<br/>review dates, pasted pages")]
+    sound["Sound: voices and effects<br/>engine/sound.ts"]
+    teller["Teller: told stories, voice samples<br/>engine/teller.ts"]
+    store[("Kept in this browser<br/>review dates, worlds, recordings, lent voice")]
     ui <--> director
     director --> rules
     director --> stage
     director <--> ear
     director --> sound
+    director <--> teller
+    teller --> ear
     director <--> store
   end
 
@@ -26,22 +29,42 @@ flowchart LR
     guard --> client
   end
 
-  director -->|"six API routes: listen, recall, answer,<br/>speak, translate, world"| guard
+  director -->|"nine API routes: listen, recall, answer, speak,<br/>translate, world, look, voice, voice/speak"| guard
   client --> saaras["Saaras v4"]
   client --> prism["Sarvam Prism"]
   client --> llm["Sarvam 105B"]
   client --> bulbul["Bulbul v3"]
   client --> translate["Sarvam Translate"]
+  client --> vision["Sarvam Vision"]
+  client --> clone["Instant Voice Cloning"]
+  client --> gemma["Gemma 4, on Sarvam"]
 ```
 
 ## One visit, step by step
 
 1. **Read.** The director opens a world and asks the stage to build one part for each passage. English lines for the built-in worlds play from `public/voice`. Any other line is spoken through `/api/speak`.
 2. **Forget.** The rules mark every part as lost, and the stage takes the picture apart.
-3. **Remember.** The ear records in pieces of up to 26 seconds. About every three seconds, what has been said so far in the current piece goes to `/api/listen`, and the text heard so far goes to `/api/recall`. A part that is recognised returns at once.
+3. **Remember.** The ear records in pieces of up to 27 seconds, and after 17 it waits for a breath, so that no word is cut in two. About every three seconds, what has been said so far in the current piece goes to `/api/listen`, and the text heard so far goes to `/api/recall`. A part that is recognised returns at once.
 4. **Judge.** When the reader stops, the full text is scored once more. Only this final score can mark a part as wrong.
 5. **Ask.** Wrong parts are asked about first, then missing ones. Each answer goes to `/api/answer`. After two misses the world tells the reader.
 6. **Keep.** The finished world gets a review date from `lib/review.ts`, saved in the browser.
+
+## Making a world
+
+| It starts as | What happens |
+|---|---|
+| A story told aloud | `teller.ts` records it and asks Saaras for the time of every word. The 105B cuts the text into parts. `lib/clips.ts` lines each part up with those times, so it can be played from the recording. |
+| A photo or a camera picture | `/api/look` asks Sarvam Vision for words and Gemma 4 for a drawing at the same time. A page of words wins. The reader checks them first. |
+| A drawing | Gemma 4 returns one line for each thing: a box, a sentence and a question. `scenes.ts` lifts the crayon off the paper and gives every letter to the smallest box around it. |
+| A PDF | `lib/files.ts` cuts out at most three pages in the browser, and only those are sent to Sarvam Vision. |
+| A Word file | `lib/page-text.ts` unzips it and reads its text in the browser. |
+
+## Lending a voice
+
+1. The owner reads one line aloud, up to 15 seconds. The browser turns it into a WAV.
+2. `/api/voice` has Saaras write it down, and Prism decides two things: does this person say it is their own voice, and do they agree to lend it?
+3. Only then does the server sign a permit over that exact recording. It is an HMAC, so nothing has to be stored.
+4. `/api/voice/speak` checks the permit against the sample before every line. Without one, there is no voice.
 
 ## Decisions worth knowing
 
@@ -60,6 +83,8 @@ flowchart LR
 | No microphone, or permission refused | A line asking them to type instead |
 | Sarvam refuses the key, has no credit, or is rate limited | A line saying the listeners are resting. Reading still works |
 | Translation fails | The world opens in English |
+| A lent voice cannot be reached | The storyteller reads that line instead |
+| A file cannot be opened, or nothing is seen in a picture | A line saying what does work |
 | A voice fails to load | The words are on the page, so nothing stops |
-| Local storage is blocked | The world lasts for this visit only |
+| The browser keeps nothing | The world lasts for this visit only |
 | No WebGL | A line suggesting Chrome or Edge with hardware acceleration |

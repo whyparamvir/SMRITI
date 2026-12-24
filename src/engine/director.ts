@@ -7,6 +7,7 @@ import { readMemories, remember, vitality, writeMemories, type Memories } from "
 import type { Beat, Lang, Score, Voice, World } from "@/lib/types";
 import { CannotOpen, openFile, type Opened } from "@/lib/files";
 import { PAGE_MIN } from "@/lib/page-limits";
+import { TOLD } from "@/lib/translations";
 import { vault } from "@/lib/vault";
 import { WORLDS } from "@/lib/worlds";
 import { Ear } from "./ear";
@@ -58,7 +59,8 @@ export type View = {
 const LENT_KEY = "voice:mine";
 const TELLER_KEY = "smriti.teller.v1";
 const PAGES_KEY = "smriti.pages.v1";
-const PAGES_MAX = 5;
+/** The sky holds eight worlds, and four are built in. */
+const PAGES_MAX = 4;
 
 const SAY: Record<string, string> = {
   offline: "The connection dropped. Check it, then try again.",
@@ -492,6 +494,8 @@ export class Director {
     const own: Lines = Object.fromEntries(world.beats.map((b) => [b.id, { passage: b.passage, question: b.question }]));
     const lang = this.speaksIn(world);
     if (world.madeByAI || lang === "en-IN") return own;
+    const told = TOLD[lang]?.[world.id];
+    if (told) return Object.fromEntries(world.beats.map((b) => [b.id, { passage: told.beats[b.id][0], question: told.beats[b.id][1] }]));
     const key = `${world.id}|${lang}`;
     const known = this.local.get(key);
     if (known) return known;
@@ -737,7 +741,7 @@ export class Director {
     let event: Event;
     if (before.phase === "ask") {
       const beat = world.beats.find((b) => b.id === before.asking)!;
-      const score = await answer(beat.question, text, { id: beat.id, text: beat.fact }).catch((e) => {
+      const score = await answer(beat.question, text, { id: beat.id, text: beat.reply ?? beat.fact }).catch((e) => {
         if (saved) return saved[beat.id];
         throw e;
       });
