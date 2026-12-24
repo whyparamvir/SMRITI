@@ -1,0 +1,382 @@
+{
+  "about": "60 retellings written by an AI (Claude) and labelled by the same AI before any scoring was run. Not checked by native speakers.",
+  "labelRule": "Label only what the text says. remembered = the main point of the fact is told, even if a detail is dropped. wrong = the text says something that cannot be true together with the fact. missing = neither. After a self-correction, the last version counts.",
+  "mainPoints": {
+    "monkey": {
+      "tree": "the monkey lived in a (fruit) tree",
+      "friends": "the monkey and the crocodile became friends (sharing fruit is a detail)",
+      "wife": "the crocodile's wife wanted the monkey's heart",
+      "crossing": "the crocodile carried the monkey into the river on his back",
+      "trick": "the monkey said his heart was in the tree",
+      "escape": "the monkey got away from the crocodile, and they did not stay friends"
+    },
+    "leaf": {
+      "water": "roots take in water",
+      "carbon": "the leaf takes in carbon dioxide",
+      "light": "chlorophyll, or the green stuff, catches the sunlight (sunlight alone is not enough)",
+      "sugar": "the plant makes sugar (the ingredients are a detail)",
+      "oxygen": "oxygen is given out"
+    },
+    "rain": {
+      "vapour": "the sun or its heat turns water into vapour that goes up",
+      "cloud": "vapour cools and becomes the drops or clouds",
+      "fall": "rain, snow or hail falls",
+      "river": "the rainwater flows in rivers or soaks into the ground",
+      "return": "the water goes back to the sea"
+    }
+  },
+  "items": [
+    {
+      "id": "en-01", "lang": "en", "world": "monkey", "type": "complete", "split": "tune",
+      "text": "So there was this monkey in a jamun tree near the river, he lived there, and he used to throw jamuns to a crocodile and they became friends. But the croc's wife, she said bring me his heart, I want to eat it. So he took the monkey on his back into the water and then told him. And the monkey was like, oh but I left my heart on the tree! So they went back and he just jumped up the tree and said we're not friends anymore.",
+      "labels": { "tree": "remembered", "friends": "remembered", "wife": "remembered", "crossing": "remembered", "trick": "remembered", "escape": "remembered" }
+    },
+    {
+      "id": "en-02", "lang": "en", "world": "monkey", "type": "wrong", "split": "tune",
+      "text": "The monkey lived in a tree and he became friends with the crocodile, he gave him jamuns. Then the monkey fell in the river and he was drowning and the crocodile saved him, he brought him out. And they stayed best friends forever.",
+      "labels": { "tree": "remembered", "friends": "remembered", "wife": "missing", "crossing": "wrong", "trick": "missing", "escape": "wrong" }
+    },
+    {
+      "id": "en-03", "lang": "en", "world": "leaf", "type": "partial", "split": "tune",
+      "text": "Um, the roots drink water from the ground and it goes up. And the leaf makes sugar, that's its food. I forgot the gas one.",
+      "labels": { "water": "remembered", "carbon": "missing", "light": "missing", "sugar": "remembered", "oxygen": "missing" }
+    },
+    {
+      "id": "en-04", "lang": "en", "world": "leaf", "type": "wrong", "split": "tune",
+      "text": "Leaves breathe in oxygen from the air and then they give out carbon dioxide, and the green thing, chlorophyll, catches the sunlight.",
+      "labels": { "water": "missing", "carbon": "wrong", "light": "remembered", "sugar": "missing", "oxygen": "wrong" }
+    },
+    {
+      "id": "en-05", "lang": "en", "world": "rain", "type": "vague", "split": "tune",
+      "text": "Yeah I read it, it was nice. It was about rain and all.",
+      "labels": { "vapour": "missing", "cloud": "missing", "fall": "missing", "river": "missing", "return": "missing" }
+    },
+    {
+      "id": "en-06", "lang": "en", "world": "rain", "type": "partial", "split": "tune",
+      "text": "The sun heats up the sea and the water goes up like a gas, you can't see it. Then it becomes clouds because it's cold up there. That's all I remember.",
+      "labels": { "vapour": "remembered", "cloud": "remembered", "fall": "missing", "river": "missing", "return": "missing" }
+    },
+    {
+      "id": "en-07", "lang": "en", "world": "monkey", "type": "partial", "split": "test",
+      "text": "There was a crocodile and a monkey and they were friends because the monkey gave him fruit. Then the wife wanted his heart... and then I don't remember what happened.",
+      "labels": { "tree": "missing", "friends": "remembered", "wife": "remembered", "crossing": "missing", "trick": "missing", "escape": "missing" }
+    },
+    {
+      "id": "en-08", "lang": "en", "world": "monkey", "type": "wrong", "split": "test",
+      "text": "A monkey lived in a jamun tree and he gave the crocodile jamuns so they were friends. Then the crocodile himself wanted to eat the monkey's heart, his wife said no, don't do it. But he took the monkey on his back into the river anyway. The monkey said my heart is in the tree, so they went back and he climbed up and never talked to the crocodile again.",
+      "labels": { "tree": "remembered", "friends": "remembered", "wife": "wrong", "crossing": "remembered", "trick": "remembered", "escape": "remembered" }
+    },
+    {
+      "id": "en-09", "lang": "en", "world": "leaf", "type": "vague", "split": "test",
+      "text": "It's about leaves. I liked it, the picture was good, um, I don't really remember.",
+      "labels": { "water": "missing", "carbon": "missing", "light": "missing", "sugar": "missing", "oxygen": "missing" }
+    },
+    {
+      "id": "en-10", "lang": "en", "world": "leaf", "type": "partial", "split": "test",
+      "text": "The leaf has tiny holes and carbon dioxide goes in. And it gives out oxygen that we breathe.",
+      "labels": { "water": "missing", "carbon": "remembered", "light": "missing", "sugar": "missing", "oxygen": "remembered" }
+    },
+    {
+      "id": "en-11", "lang": "en", "world": "rain", "type": "complete", "split": "test",
+      "text": "OK so it goes round and round. Rain falls, some goes in the ground and some goes in the river, and the river goes to the sea. Then the sun heats the sea and water turns into vapour and goes up, and up there it gets cold and turns into little drops, and that's the cloud. And then it rains again.",
+      "labels": { "vapour": "remembered", "cloud": "remembered", "fall": "remembered", "river": "remembered", "return": "remembered" }
+    },
+    {
+      "id": "en-12", "lang": "en", "world": "rain", "type": "wrong", "split": "test",
+      "text": "The sun makes the water cold so it turns into ice and goes up, and clouds are made of smoke. Then it rains and the water goes in the river.",
+      "labels": { "vapour": "wrong", "cloud": "wrong", "fall": "remembered", "river": "remembered", "return": "missing" }
+    },
+
+    {
+      "id": "hi-01", "lang": "hi", "world": "monkey", "type": "vague", "split": "tune",
+      "text": "हाँ पढ़ ली कहानी, अच्छी थी। बंदर वाली थी, मज़ा आया।",
+      "gloss": "Yes, read the story, it was good. The monkey one, it was fun.",
+      "labels": { "tree": "missing", "friends": "missing", "wife": "missing", "crossing": "missing", "trick": "missing", "escape": "missing" }
+    },
+    {
+      "id": "hi-02", "lang": "hi", "world": "monkey", "type": "partial", "split": "tune",
+      "text": "एक बंदर था, वो नदी के किनारे जामुन के पेड़ पे रहता था। मगरमच्छ से उसकी दोस्ती हो गई, वो उसको जामुन खिलाता था। फिर... फिर मगरमच्छ उसको पीठ पे बैठा के नदी में ले गया। आगे याद नहीं।",
+      "gloss": "There was a monkey, he lived in a jamun tree by the river. He became friends with the crocodile, he fed him jamuns. Then... then the crocodile sat him on his back and took him into the river. Don't remember the rest.",
+      "labels": { "tree": "remembered", "friends": "remembered", "wife": "missing", "crossing": "remembered", "trick": "missing", "escape": "missing" }
+    },
+    {
+      "id": "hi-03", "lang": "hi", "world": "leaf", "type": "complete", "split": "tune",
+      "text": "जड़ें मिट्टी से पानी पीती हैं, वो ऊपर पत्ते तक जाता है। पत्ते में छोटे छोटे छेद होते हैं, उनसे हवा की carbon dioxide अंदर आती है। और वो हरा वाला, क्या कहते हैं, chlorophyll, वो धूप पकड़ता है। फिर पानी और carbon dioxide से शक्कर बनती है, और oxygen बाहर निकल जाती है।",
+      "gloss": "Roots drink water from the soil, it goes up to the leaf. The leaf has tiny holes, carbon dioxide from the air comes in through them. And the green one, what's it called, chlorophyll, catches the sunlight. Then sugar is made from water and carbon dioxide, and oxygen goes out.",
+      "labels": { "water": "remembered", "carbon": "remembered", "light": "remembered", "sugar": "remembered", "oxygen": "remembered" }
+    },
+    {
+      "id": "hi-04", "lang": "hi", "world": "leaf", "type": "wrong", "split": "tune",
+      "text": "पत्ता oxygen लेता है और carbon dioxide छोड़ता है, हम जैसे साँस लेते हैं वैसे ही। और जड़ें पानी लेती हैं ज़मीन से।",
+      "gloss": "The leaf takes oxygen and lets out carbon dioxide, just like we breathe. And roots take water from the ground.",
+      "labels": { "water": "remembered", "carbon": "wrong", "light": "missing", "sugar": "missing", "oxygen": "wrong" }
+    },
+    {
+      "id": "hi-05", "lang": "hi", "world": "rain", "type": "partial", "split": "tune",
+      "text": "बादल से बारिश गिरती है, कभी कभी बर्फ भी। फिर पानी नदी में जाता है और थोड़ा ज़मीन में चला जाता है।",
+      "gloss": "Rain falls from clouds, sometimes snow too. Then the water goes in the river and a little goes into the ground.",
+      "labels": { "vapour": "missing", "cloud": "missing", "fall": "remembered", "river": "remembered", "return": "missing" }
+    },
+    {
+      "id": "hi-06", "lang": "hi", "world": "rain", "type": "wrong", "split": "tune",
+      "text": "बारिश ना, ज़मीन से ऊपर आसमान में जाती है, नीचे नहीं गिरती। और बादल जो हैं वो धुएँ से बनते हैं।",
+      "gloss": "Rain, you know, goes from the ground up into the sky, it doesn't fall down. And clouds, they are made from smoke.",
+      "labels": { "vapour": "missing", "cloud": "wrong", "fall": "wrong", "river": "missing", "return": "missing" }
+    },
+    {
+      "id": "hi-07", "lang": "hi", "world": "monkey", "type": "complete", "split": "test",
+      "text": "बंदर जामुन के पेड़ पे रहता था नदी किनारे। मगर आया तो उसको जामुन दिए, दोस्त बन गए दोनों। फिर मगर की बीवी बोली मुझे बंदर का दिल खाना है, ले आओ। तो मगर उसको पीठ पे बिठा के बीच नदी में ले गया। बंदर बड़ा smart था, बोला अरे दिल तो मैं पेड़ पे ही छोड़ आया! वापस आए तो झट से पेड़ पे चढ़ गया और बोला अब तू मेरा दोस्त नहीं।",
+      "gloss": "The monkey lived in a jamun tree by the river. The crocodile came, he gave him jamuns, they both became friends. Then the crocodile's wife said I want to eat the monkey's heart, bring it. So the crocodile sat him on his back and took him mid-river. The monkey was very smart, said oh, I left my heart on the tree! They came back and he quickly climbed the tree and said you're not my friend now.",
+      "labels": { "tree": "remembered", "friends": "remembered", "wife": "remembered", "crossing": "remembered", "trick": "remembered", "escape": "remembered" }
+    },
+    {
+      "id": "hi-08", "lang": "hi", "world": "monkey", "type": "wrong", "split": "test",
+      "text": "मगरमच्छ को ना, बंदर का दिल खाना था, उसकी बीवी ने नहीं बोला था, उसने खुद सोचा था। फिर नदी में बंदर बोला कि मेरा दिल तो गुफा में रखा है। और फिर मगरमच्छ ने बंदर को खा लिया।",
+      "gloss": "The crocodile, you know, wanted to eat the monkey's heart, his wife hadn't said it, he thought of it himself. Then in the river the monkey said my heart is kept in a cave. And then the crocodile ate the monkey.",
+      "labels": { "tree": "missing", "friends": "missing", "wife": "wrong", "crossing": "missing", "trick": "wrong", "escape": "wrong" }
+    },
+    {
+      "id": "hi-09", "lang": "hi", "world": "leaf", "type": "partial", "split": "test",
+      "text": "वो जो हरा रंग होता है ना पत्ते में, वो सूरज की रोशनी पकड़ता है। फिर उससे पत्ता चीनी बनाता है, वही पौधे का खाना है।",
+      "gloss": "That green colour in the leaf, it catches the sun's light. Then the leaf makes sugar with it, that's the plant's food.",
+      "labels": { "water": "missing", "carbon": "missing", "light": "remembered", "sugar": "remembered", "oxygen": "missing" }
+    },
+    {
+      "id": "hi-10", "lang": "hi", "world": "leaf", "type": "wrong", "split": "test",
+      "text": "जड़ें पानी नहीं लेतीं, वो बस पौधे को पकड़ के रखती हैं। और chlorophyll धूप को रोकता है, अंदर नहीं आने देता। फिर पत्ता oxygen छोड़ता है हवा में।",
+      "gloss": "Roots don't take water, they just hold the plant. And chlorophyll blocks the sunlight, doesn't let it in. Then the leaf lets oxygen out into the air.",
+      "labels": { "water": "wrong", "carbon": "missing", "light": "wrong", "sugar": "missing", "oxygen": "remembered" }
+    },
+    {
+      "id": "hi-11", "lang": "hi", "world": "rain", "type": "vague", "split": "test",
+      "text": "पढ़ा था, पानी के बारे में था। ठीक था, थोड़ा boring।",
+      "gloss": "I read it, it was about water. It was okay, a bit boring.",
+      "labels": { "vapour": "missing", "cloud": "missing", "fall": "missing", "river": "missing", "return": "missing" }
+    },
+    {
+      "id": "hi-12", "lang": "hi", "world": "rain", "type": "partial", "split": "test",
+      "text": "सूरज की गर्मी से समुंदर का पानी बर्फ... नहीं नहीं, भाप बन के ऊपर उड़ जाता है। फिर बारिश होती है। और नदी से पानी वापस समुंदर में पहुँच जाता है, फिर से शुरू।",
+      "gloss": "From the sun's heat the sea water becomes ice... no no, vapour and flies up. Then it rains. And by the river the water gets back to the sea, starts again.",
+      "labels": { "vapour": "remembered", "cloud": "missing", "fall": "remembered", "river": "remembered", "return": "remembered" }
+    },
+
+    {
+      "id": "ta-01", "lang": "ta", "world": "monkey", "type": "partial", "split": "tune",
+      "text": "ஒரு குரங்கு நாவல் மரத்துல இருந்துச்சு, ஆத்துப் பக்கத்துல. முதலைக்கு பழம் போட்டுச்சு, ரெண்டு பேரும் friends ஆயிட்டாங்க. அப்புறம் முதலையோட மனைவி குரங்கோட இதயம் வேணும்னு கேட்டா.",
+      "gloss": "A monkey lived in a jamun tree, next to the river. It threw fruit to the crocodile, they both became friends. Then the crocodile's wife asked for the monkey's heart.",
+      "labels": { "tree": "remembered", "friends": "remembered", "wife": "remembered", "crossing": "missing", "trick": "missing", "escape": "missing" }
+    },
+    {
+      "id": "ta-02", "lang": "ta", "world": "monkey", "type": "wrong", "split": "tune",
+      "text": "குரங்கு பழம் குடுத்துச்சு, அதனால முதலை friend ஆயிடுச்சு. அப்புறம் குரங்கு ஆத்துல தவறி விழுந்துடுச்சு, முதலை தான் அத காப்பாத்துச்சு. கடைசி வரைக்கும் ரெண்டு பேரும் friends-ஆவே இருந்தாங்க.",
+      "gloss": "The monkey gave fruit, so the crocodile became a friend. Then the monkey slipped and fell in the river, it was the crocodile who saved it. They both stayed friends till the very end.",
+      "labels": { "tree": "missing", "friends": "remembered", "wife": "missing", "crossing": "wrong", "trick": "missing", "escape": "wrong" }
+    },
+    {
+      "id": "ta-03", "lang": "ta", "world": "leaf", "type": "vague", "split": "tune",
+      "text": "இலை பத்தி படிச்சேன். நல்லா இருந்துச்சு, ஆனா ஞாபகம் இல்ல.",
+      "gloss": "I read about a leaf. It was good, but I don't remember.",
+      "labels": { "water": "missing", "carbon": "missing", "light": "missing", "sugar": "missing", "oxygen": "missing" }
+    },
+    {
+      "id": "ta-04", "lang": "ta", "world": "leaf", "type": "partial", "split": "tune",
+      "text": "வேர் மண்ணுல இருந்து தண்ணி குடிக்கும், அது மேல இலைக்கு போகும். இலை oxygen வெளிய விடும், அத தான் நாம சுவாசிக்கிறோம்.",
+      "gloss": "The root drinks water from the soil, it goes up to the leaf. The leaf lets out oxygen, that is what we breathe.",
+      "labels": { "water": "remembered", "carbon": "missing", "light": "missing", "sugar": "missing", "oxygen": "remembered" }
+    },
+    {
+      "id": "ta-05", "lang": "ta", "world": "rain", "type": "complete", "split": "tune",
+      "text": "வெயில்ல கடல் தண்ணி சூடாகி ஆவியா மேல போகும். மேல குளிரா இருக்கும், அதனால சின்ன சின்ன துளியா மாறி மேகம் ஆகும். அப்புறம் மழையா விழும். கொஞ்சம் ஆத்துல ஓடும், கொஞ்சம் மண்ணுக்குள்ள போகும். ஆறு மறுபடியும் கடலுக்கே போகும், திரும்ப முதல்ல இருந்து.",
+      "gloss": "In the sun the sea water heats and goes up as vapour. It's cold up there, so it turns into tiny drops and becomes cloud. Then it falls as rain. Some runs in the river, some goes into the soil. The river goes back to the sea, and from the start again.",
+      "labels": { "vapour": "remembered", "cloud": "remembered", "fall": "remembered", "river": "remembered", "return": "remembered" }
+    },
+    {
+      "id": "ta-06", "lang": "ta", "world": "rain", "type": "wrong", "split": "tune",
+      "text": "மேகத்துல இருந்து மழை விழும். ஆனா அந்த தண்ணி திரும்ப கடலுக்கு போகவே போகாது, ஒரே ஒரு தடவை தான், அவ்ளோ தான், முடிஞ்சுது.",
+      "gloss": "Rain falls from the clouds. But that water never goes back to the sea, it's only one time, that's it, finished.",
+      "labels": { "vapour": "missing", "cloud": "missing", "fall": "remembered", "river": "missing", "return": "wrong" }
+    },
+    {
+      "id": "ta-07", "lang": "ta", "world": "monkey", "type": "vague", "split": "test",
+      "text": "கதை சூப்பர். குரங்கு, முதலை எல்லாம் வரும். எனக்கு பிடிச்சுது.",
+      "gloss": "Super story. There's a monkey, a crocodile and all. I liked it.",
+      "labels": { "tree": "missing", "friends": "missing", "wife": "missing", "crossing": "missing", "trick": "missing", "escape": "missing" }
+    },
+    {
+      "id": "ta-08", "lang": "ta", "world": "monkey", "type": "partial", "split": "test",
+      "text": "குரங்கு சொல்லுச்சு, என் இதயத்த மரத்துலயே வச்சுட்டு வந்துட்டேன்னு. அப்புறம் கரைக்கு வந்ததும் மரத்து மேல தாவிடுச்சு, இனிமே உன்ன நம்பவே மாட்டேன்னு சொல்லிடுச்சு.",
+      "gloss": "The monkey said, I came leaving my heart in the tree. Then once they reached the bank it leapt up the tree and said I'll never trust you again.",
+      "labels": { "tree": "missing", "friends": "missing", "wife": "missing", "crossing": "missing", "trick": "remembered", "escape": "remembered" }
+    },
+    {
+      "id": "ta-09", "lang": "ta", "world": "leaf", "type": "complete", "split": "test",
+      "text": "வேர் மண்ணுல இருந்து தண்ணிய உறிஞ்சும், தண்டு வழியா இலைக்கு வரும். இலை காத்துல இருந்து carbon dioxide எடுத்துக்கும். பச்சையா இருக்குமே chlorophyll, அது சூரிய ஒளிய பிடிக்கும். அந்த சக்திய வச்சு தண்ணியும் carbon dioxide-உம் சேர்த்து சர்க்கரை பண்ணும். மிச்சம் இருக்குற oxygen வெளிய போயிடும்.",
+      "gloss": "The root sucks water from the soil, it comes through the stem to the leaf. The leaf takes carbon dioxide from the air. That green stuff chlorophyll catches sunlight. With that energy it joins water and carbon dioxide and makes sugar. The leftover oxygen goes out.",
+      "labels": { "water": "remembered", "carbon": "remembered", "light": "remembered", "sugar": "remembered", "oxygen": "remembered" }
+    },
+    {
+      "id": "ta-10", "lang": "ta", "world": "leaf", "type": "wrong", "split": "test",
+      "text": "இலை காத்துல இருந்து oxygen எடுத்து, அந்த oxygen-ல தான் சர்க்கரை செய்யும். அப்புறம் carbon dioxide-அ வெளிய விடும். சூரிய ஒளிய chlorophyll பிடிக்கும்.",
+      "gloss": "The leaf takes oxygen from the air, and makes sugar from that oxygen. Then it lets out carbon dioxide. Chlorophyll catches the sunlight.",
+      "labels": { "water": "missing", "carbon": "wrong", "light": "remembered", "sugar": "wrong", "oxygen": "wrong" }
+    },
+    {
+      "id": "ta-11", "lang": "ta", "world": "rain", "type": "partial", "split": "test",
+      "text": "மேகம் எப்படி வரும்னா, ஆவி குளிர்ந்து சின்ன துளியா ஆகும், அது தான் மேகம். அப்புறம் மழை, சில சமயம் ஆலங்கட்டி கூட விழும்.",
+      "gloss": "How clouds come is, vapour cools and becomes small drops, that is the cloud. Then rain, sometimes even hail falls.",
+      "labels": { "vapour": "missing", "cloud": "remembered", "fall": "remembered", "river": "missing", "return": "missing" }
+    },
+    {
+      "id": "ta-12", "lang": "ta", "world": "rain", "type": "wrong", "split": "test",
+      "text": "சூரியன் இல்ல, நிலா தான் கடல் தண்ணிய மேல இழுக்கும். அப்புறம் மழை பெய்யும், அந்த தண்ணி ஆத்துல ஓடும், திரும்ப கடலுக்கு போகும்.",
+      "gloss": "Not the sun, it's the moon that pulls the sea water up. Then it rains, that water runs in the river, goes back to the sea.",
+      "labels": { "vapour": "wrong", "cloud": "missing", "fall": "remembered", "river": "remembered", "return": "remembered" }
+    },
+
+    {
+      "id": "pa-01", "lang": "pa", "world": "monkey", "type": "complete", "split": "tune",
+      "text": "ਇੱਕ ਬਾਂਦਰ ਸੀ, ਨਦੀ ਦੇ ਕੰਢੇ ਜਾਮਣ ਦੇ ਰੁੱਖ 'ਤੇ ਰਹਿੰਦਾ ਸੀ। ਮਗਰਮੱਛ ਨੂੰ ਜਾਮਣਾਂ ਦਿੰਦਾ ਸੀ, ਦੋਵੇਂ ਯਾਰ ਬਣ ਗਏ। ਫਿਰ ਮਗਰਮੱਛ ਦੀ ਵਹੁਟੀ ਕਹਿੰਦੀ ਮੈਨੂੰ ਬਾਂਦਰ ਦਾ ਦਿਲ ਖਾਣਾ। ਮਗਰਮੱਛ ਉਹਨੂੰ ਪਿੱਠ 'ਤੇ ਬਿਠਾ ਕੇ ਪਾਣੀ ਵਿੱਚ ਲੈ ਗਿਆ। ਬਾਂਦਰ ਕਹਿੰਦਾ ਦਿਲ ਤਾਂ ਮੈਂ ਰੁੱਖ 'ਤੇ ਛੱਡ ਆਇਆ! ਵਾਪਸ ਆਏ ਤੇ ਬਾਂਦਰ ਛਾਲ ਮਾਰ ਕੇ ਰੁੱਖ 'ਤੇ ਚੜ੍ਹ ਗਿਆ, ਯਾਰੀ ਖਤਮ।",
+      "gloss": "There was a monkey, lived in a jamun tree on the river bank. He gave the crocodile jamuns, the two became pals. Then the crocodile's wife says I want to eat the monkey's heart. The crocodile sat him on his back and took him into the water. The monkey says I left my heart on the tree! They came back and the monkey leapt up the tree, friendship over.",
+      "labels": { "tree": "remembered", "friends": "remembered", "wife": "remembered", "crossing": "remembered", "trick": "remembered", "escape": "remembered" }
+    },
+    {
+      "id": "pa-02", "lang": "pa", "world": "monkey", "type": "wrong", "split": "tune",
+      "text": "ਬਾਂਦਰ ਗੁਫ਼ਾ ਵਿੱਚ ਰਹਿੰਦਾ ਸੀ। ਮਗਰਮੱਛ ਦੀ ਵਹੁਟੀ ਨੇ ਬਾਂਦਰ ਦਾ ਦਿਲ ਮੰਗਿਆ। ਫਿਰ ਬਾਂਦਰ ਆਪ ਹੀ ਤੈਰ ਕੇ ਨਦੀ ਦੇ ਵਿਚਕਾਰ ਗਿਆ।",
+      "gloss": "The monkey lived in a cave. The crocodile's wife asked for the monkey's heart. Then the monkey swam to the middle of the river by himself.",
+      "labels": { "tree": "wrong", "friends": "missing", "wife": "remembered", "crossing": "wrong", "trick": "missing", "escape": "missing" }
+    },
+    {
+      "id": "pa-03", "lang": "pa", "world": "leaf", "type": "partial", "split": "tune",
+      "text": "ਪੱਤਾ ਹਵਾ ਵਿੱਚੋਂ carbon dioxide ਲੈਂਦਾ ਹੈ। ਤੇ ਉਹ ਹਰੀ ਚੀਜ਼, chlorophyll, ਧੁੱਪ ਫੜਦੀ ਹੈ। ਬਾਕੀ ਯਾਦ ਨਹੀਂ।",
+      "gloss": "The leaf takes carbon dioxide from the air. And that green thing, chlorophyll, catches the sunlight. Don't remember the rest.",
+      "labels": { "water": "missing", "carbon": "remembered", "light": "remembered", "sugar": "missing", "oxygen": "missing" }
+    },
+    {
+      "id": "pa-04", "lang": "pa", "world": "leaf", "type": "wrong", "split": "tune",
+      "text": "ਪੌਦਾ ਖੰਡ ਮਿੱਟੀ ਵਿੱਚੋਂ ਲੈਂਦਾ ਹੈ, ਆਪ ਨਹੀਂ ਬਣਾਉਂਦਾ। ਜੜ੍ਹਾਂ ਪਾਣੀ ਵੀ ਪੀਂਦੀਆਂ ਨੇ। ਤੇ ਪੱਤੇ ਹਵਾ ਵਿੱਚ ਕੁਝ ਨਹੀਂ ਛੱਡਦੇ।",
+      "gloss": "The plant takes sugar from the soil, it doesn't make it itself. The roots drink water too. And leaves let nothing out into the air.",
+      "labels": { "water": "remembered", "carbon": "missing", "light": "missing", "sugar": "wrong", "oxygen": "wrong" }
+    },
+    {
+      "id": "pa-05", "lang": "pa", "world": "rain", "type": "vague", "split": "tune",
+      "text": "ਹਾਂ ਜੀ ਪੜ੍ਹ ਲਿਆ, ਵਧੀਆ ਸੀ।",
+      "gloss": "Yes, read it, it was nice.",
+      "labels": { "vapour": "missing", "cloud": "missing", "fall": "missing", "river": "missing", "return": "missing" }
+    },
+    {
+      "id": "pa-06", "lang": "pa", "world": "rain", "type": "partial", "split": "tune",
+      "text": "ਮੀਂਹ ਪੈਂਦਾ ਹੈ ਤੇ ਪਾਣੀ ਨਦੀਆਂ ਵਿੱਚ ਵਗਦਾ ਹੈ। ਨਦੀ ਸਮੁੰਦਰ ਵਿੱਚ ਜਾਂਦੀ ਹੈ ਤੇ ਫਿਰ ਸਭ ਕੁਝ ਦੁਬਾਰਾ ਹੁੰਦਾ ਹੈ।",
+      "gloss": "It rains and the water flows in rivers. The river goes to the sea and then everything happens again.",
+      "labels": { "vapour": "missing", "cloud": "missing", "fall": "remembered", "river": "remembered", "return": "remembered" }
+    },
+    {
+      "id": "pa-07", "lang": "pa", "world": "monkey", "type": "partial", "split": "test",
+      "text": "ਮਗਰਮੱਛ ਬਾਂਦਰ ਨੂੰ ਪਿੱਠ 'ਤੇ ਬਿਠਾ ਕੇ ਡੂੰਘੇ ਪਾਣੀ ਵਿੱਚ ਲੈ ਗਿਆ। ਬਾਂਦਰ ਨੇ ਕਿਹਾ ਮੇਰਾ ਦਿਲ ਤਾਂ ਰੁੱਖ 'ਤੇ ਰਹਿ ਗਿਆ। ਫਿਰ ਪਤਾ ਨਹੀਂ ਕੀ ਹੋਇਆ।",
+      "gloss": "The crocodile sat the monkey on his back and took him into deep water. The monkey said my heart got left on the tree. Then I don't know what happened.",
+      "labels": { "tree": "missing", "friends": "missing", "wife": "missing", "crossing": "remembered", "trick": "remembered", "escape": "missing" }
+    },
+    {
+      "id": "pa-08", "lang": "pa", "world": "monkey", "type": "wrong", "split": "test",
+      "text": "ਬਾਂਦਰ ਤੇ ਮਗਰਮੱਛ ਸ਼ੁਰੂ ਤੋਂ ਦੁਸ਼ਮਣ ਸੀ, ਕਦੇ ਦੋਸਤ ਨਹੀਂ ਬਣੇ। ਬਾਂਦਰ ਨੇ ਕਿਹਾ ਮੇਰਾ ਦਿਲ ਰੁੱਖ 'ਤੇ ਹੈ। ਪਰ ਮਗਰਮੱਛ ਨੇ ਬਾਂਦਰ ਨੂੰ ਖਾ ਲਿਆ।",
+      "gloss": "The monkey and the crocodile were enemies from the start, never became friends. The monkey said my heart is on the tree. But the crocodile ate the monkey.",
+      "labels": { "tree": "missing", "friends": "wrong", "wife": "missing", "crossing": "missing", "trick": "remembered", "escape": "wrong" }
+    },
+    {
+      "id": "pa-09", "lang": "pa", "world": "leaf", "type": "vague", "split": "test",
+      "text": "ਪੱਤੇ ਬਾਰੇ ਸੀ... ਮੈਨੂੰ ਚੰਗਾ ਲੱਗਿਆ, ਪਰ ਯਾਦ ਨਹੀਂ ਆ ਰਿਹਾ ਹੁਣ।",
+      "gloss": "It was about a leaf... I liked it, but I can't remember now.",
+      "labels": { "water": "missing", "carbon": "missing", "light": "missing", "sugar": "missing", "oxygen": "missing" }
+    },
+    {
+      "id": "pa-10", "lang": "pa", "world": "leaf", "type": "partial", "split": "test",
+      "text": "ਪੱਤਾ ਧੁੱਪ ਨਾਲ ਖੰਡ ਬਣਾਉਂਦਾ ਹੈ, ਉਹੀ ਉਹਦਾ ਖਾਣਾ ਹੈ। ਤੇ oxygen ਛੱਡਦਾ ਹੈ।",
+      "gloss": "The leaf makes sugar with sunlight, that is its food. And it lets out oxygen.",
+      "labels": { "water": "missing", "carbon": "missing", "light": "missing", "sugar": "remembered", "oxygen": "remembered" }
+    },
+    {
+      "id": "pa-11", "lang": "pa", "world": "rain", "type": "complete", "split": "test",
+      "text": "ਸੂਰਜ ਸਮੁੰਦਰ ਦਾ ਪਾਣੀ ਗਰਮ ਕਰਦਾ ਹੈ ਤੇ ਉਹ ਭਾਫ਼ ਬਣ ਕੇ ਉੱਪਰ ਜਾਂਦਾ ਹੈ। ਉੱਪਰ ਠੰਢ ਹੁੰਦੀ ਹੈ, ਭਾਫ਼ ਨਿੱਕੀਆਂ ਬੂੰਦਾਂ ਬਣ ਜਾਂਦੀ ਹੈ, ਬੱਦਲ ਬਣ ਗਏ। ਫਿਰ ਮੀਂਹ ਪੈਂਦਾ, ਕਦੇ ਗੜੇ ਵੀ। ਪਾਣੀ ਨਦੀਆਂ ਵਿੱਚ ਜਾਂ ਜ਼ਮੀਨ ਅੰਦਰ ਚਲਾ ਜਾਂਦਾ, ਤੇ ਫਿਰ ਸਮੁੰਦਰ ਵਿੱਚ ਵਾਪਸ। ਚੱਕਰ ਚੱਲਦਾ ਰਹਿੰਦਾ।",
+      "gloss": "The sun heats the sea water and it becomes vapour and goes up. It's cold up there, the vapour becomes tiny drops, clouds are made. Then it rains, sometimes hail too. The water goes in rivers or into the ground, and then back in the sea. The cycle keeps going.",
+      "labels": { "vapour": "remembered", "cloud": "remembered", "fall": "remembered", "river": "remembered", "return": "remembered" }
+    },
+    {
+      "id": "pa-12", "lang": "pa", "world": "rain", "type": "wrong", "split": "test",
+      "text": "ਬੱਦਲ ਰੂੰ ਦੇ ਬਣੇ ਹੁੰਦੇ ਨੇ, ਉਹਨਾਂ ਵਿੱਚੋਂ ਮੀਂਹ ਡਿੱਗਦਾ ਹੈ। ਮੀਂਹ ਦਾ ਪਾਣੀ ਪਹਾੜਾਂ ਉੱਤੇ ਚੜ੍ਹ ਜਾਂਦਾ ਹੈ, ਨਾ ਨਦੀ ਵਿੱਚ ਜਾਂਦਾ ਨਾ ਜ਼ਮੀਨ ਵਿੱਚ।",
+      "gloss": "Clouds are made of cotton, rain falls out of them. The rainwater climbs up the mountains, it goes neither in the river nor in the ground.",
+      "labels": { "vapour": "missing", "cloud": "wrong", "fall": "remembered", "river": "wrong", "return": "missing" }
+    },
+
+    {
+      "id": "bn-01", "lang": "bn", "world": "monkey", "type": "vague", "split": "tune",
+      "text": "গল্পটা ভালো ছিল। একটা কুমির আর একটা বাঁদর ছিল, এই তো।",
+      "gloss": "The story was good. There was a crocodile and a monkey, that's it.",
+      "labels": { "tree": "missing", "friends": "missing", "wife": "missing", "crossing": "missing", "trick": "missing", "escape": "missing" }
+    },
+    {
+      "id": "bn-02", "lang": "bn", "world": "monkey", "type": "partial", "split": "tune",
+      "text": "কুমিরের বউ বলল বাঁদরের হৃদয় খাবে। তারপর কুমির ওকে পিঠে করে নদীতে নিয়ে গেল। বাঁদর বলল, হৃদয় তো গাছে ফেলে এসেছি।",
+      "gloss": "The crocodile's wife said she would eat the monkey's heart. Then the crocodile took him into the river on his back. The monkey said, I left my heart in the tree.",
+      "labels": { "tree": "missing", "friends": "missing", "wife": "remembered", "crossing": "remembered", "trick": "remembered", "escape": "missing" }
+    },
+    {
+      "id": "bn-03", "lang": "bn", "world": "leaf", "type": "complete", "split": "tune",
+      "text": "শিকড় মাটি থেকে জল টানে, সেটা পাতায় ওঠে। পাতা বাতাস থেকে carbon dioxide নেয়। সবুজ জিনিসটা, chlorophyll, রোদ ধরে। তারপর জল আর carbon dioxide দিয়ে চিনি বানায়, ওটাই গাছের খাবার। আর oxygen ছেড়ে দেয়, যেটা আমরা নিই।",
+      "gloss": "The root pulls water from the soil, it goes up to the leaf. The leaf takes carbon dioxide from the air. The green thing, chlorophyll, catches the sun. Then it makes sugar with water and carbon dioxide, that's the plant's food. And it lets go oxygen, which we take.",
+      "labels": { "water": "remembered", "carbon": "remembered", "light": "remembered", "sugar": "remembered", "oxygen": "remembered" }
+    },
+    {
+      "id": "bn-04", "lang": "bn", "world": "leaf", "type": "wrong", "split": "tune",
+      "text": "শিকড় মাটি থেকে oxygen নেয়, জল না। আর chlorophyll রোদ ধরে। পাতা বাতাস থেকে carbon dioxide নেয়।",
+      "gloss": "The root takes oxygen from the soil, not water. And chlorophyll catches the sun. The leaf takes carbon dioxide from the air.",
+      "labels": { "water": "wrong", "carbon": "remembered", "light": "remembered", "sugar": "missing", "oxygen": "missing" }
+    },
+    {
+      "id": "bn-05", "lang": "bn", "world": "rain", "type": "partial", "split": "tune",
+      "text": "জলটা রোদে গরম হয়ে বরফ, না না, বাষ্প হয়ে উপরে উঠে যায়। তারপর... মেঘ থেকে বৃষ্টি পড়ে।",
+      "gloss": "The water gets hot in the sun and becomes ice, no no, vapour and goes up. Then... rain falls from the clouds.",
+      "labels": { "vapour": "remembered", "cloud": "missing", "fall": "remembered", "river": "missing", "return": "missing" }
+    },
+    {
+      "id": "bn-06", "lang": "bn", "world": "rain", "type": "wrong", "split": "tune",
+      "text": "সূর্য জলকে বরফ করে দেয়। বাষ্প গরম হলে মেঘ হয়। মেঘ থেকে বৃষ্টি পড়ে, তারপর নদীতে যায়।",
+      "gloss": "The sun turns water into ice. When vapour gets hot it becomes cloud. Rain falls from the cloud, then goes into the river.",
+      "labels": { "vapour": "wrong", "cloud": "wrong", "fall": "remembered", "river": "remembered", "return": "missing" }
+    },
+    {
+      "id": "bn-07", "lang": "bn", "world": "monkey", "type": "complete", "split": "test",
+      "text": "নদীর ধারে জাম গাছে একটা বাঁদর থাকত। কুমিরকে জাম খাওয়াত, দুজনে বন্ধু হয়ে গেল। কুমিরের বউ বলল, ওর হৃদয়টা এনে দাও, খাব। তো কুমির ওকে পিঠে বসিয়ে মাঝনদীতে নিয়ে গেল। বাঁদরটা চালাক, বলল আরে আমার হৃদয় তো গাছে রেখে এসেছি! ফিরে এসেই লাফ দিয়ে গাছে উঠে গেল, আর বলল তোর সঙ্গে আর বন্ধুত্ব নেই।",
+      "gloss": "A monkey lived in a jamun tree by the river. He fed the crocodile jamuns, the two became friends. The crocodile's wife said, bring me his heart, I'll eat it. So the crocodile sat him on his back and took him mid-river. The monkey was clever, said oh, I left my heart in the tree! As soon as they came back he jumped up the tree and said no more friendship with you.",
+      "labels": { "tree": "remembered", "friends": "remembered", "wife": "remembered", "crossing": "remembered", "trick": "remembered", "escape": "remembered" }
+    },
+    {
+      "id": "bn-08", "lang": "bn", "world": "monkey", "type": "wrong", "split": "test",
+      "text": "বাঁদর ফল দিত, তাই কুমিরের সঙ্গে বন্ধুত্ব হল। কুমিরের বউ শুধু আরও ফল চেয়েছিল, হৃদয়-টিদয় কিছু চায়নি। শেষে ওরা সারাজীবন বন্ধুই রইল।",
+      "gloss": "The monkey gave fruit, so he became friends with the crocodile. The crocodile's wife only wanted more fruit, she didn't want any heart or anything. In the end they stayed friends all their lives.",
+      "labels": { "tree": "missing", "friends": "remembered", "wife": "wrong", "crossing": "missing", "trick": "missing", "escape": "wrong" }
+    },
+    {
+      "id": "bn-09", "lang": "bn", "world": "leaf", "type": "partial", "split": "test",
+      "text": "পাতায় ছোট ছোট ফুটো আছে, ওখান দিয়ে carbon dioxide ঢোকে। আর শিকড় দিয়ে জল আসে।",
+      "gloss": "The leaf has tiny holes, carbon dioxide gets in through there. And water comes through the roots.",
+      "labels": { "water": "remembered", "carbon": "remembered", "light": "missing", "sugar": "missing", "oxygen": "missing" }
+    },
+    {
+      "id": "bn-10", "lang": "bn", "world": "leaf", "type": "wrong", "split": "test",
+      "text": "পাতা রোদ দিয়ে নুন বানায়, চিনি না, নুনটাই গাছের খাবার। আর পাতা carbon dioxide ছাড়ে, oxygen টেনে নেয়।",
+      "gloss": "The leaf makes salt with sunlight, not sugar, salt is the plant's food. And the leaf lets out carbon dioxide, pulls in oxygen.",
+      "labels": { "water": "missing", "carbon": "wrong", "light": "missing", "sugar": "wrong", "oxygen": "wrong" }
+    },
+    {
+      "id": "bn-11", "lang": "bn", "world": "rain", "type": "vague", "split": "test",
+      "text": "পড়েছি তো! বৃষ্টি নিয়ে। ভালোই লাগল, ছবিগুলো সুন্দর।",
+      "gloss": "I did read it! About rain. I quite liked it, the pictures are pretty.",
+      "labels": { "vapour": "missing", "cloud": "missing", "fall": "missing", "river": "missing", "return": "missing" }
+    },
+    {
+      "id": "bn-12", "lang": "bn", "world": "rain", "type": "partial", "split": "test",
+      "text": "উপরে খুব ঠান্ডা, তাই বাষ্প জমে ছোট ছোট ফোঁটা হয়, সেটাই মেঘ। তারপর বৃষ্টি পড়ে, কিছুটা জল মাটির ভেতরে ঢুকে যায়।",
+      "gloss": "It's very cold up there, so vapour condenses into tiny drops, that's the cloud. Then rain falls, some of the water goes into the soil.",
+      "labels": { "vapour": "missing", "cloud": "remembered", "fall": "remembered", "river": "remembered", "return": "missing" }
+    }
+  ]
+}

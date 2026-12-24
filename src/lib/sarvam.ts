@@ -1,6 +1,5 @@
 import "server-only";
-import type { z } from "zod";
-import { toJSONSchema } from "zod";
+import { SPEAKERS } from "./speakers";
 import type { Lang, Voice } from "./types";
 
 /** The only file that talks to Sarvam. The key never leaves the server. */
@@ -71,39 +70,24 @@ export async function decide(state: unknown, questions: Record<string, string>):
   );
 }
 
-/** Sarvam 105B, held to a schema. Tries once more if the reply does not fit it. */
-export async function chatJson<T>(o: { system: string; user: string; name: string; schema: z.ZodType<T> }): Promise<T> {
-  const schema = toJSONSchema(o.schema) as Record<string, unknown>;
-  delete schema.$schema;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const r = (await post("/v2/chat/completions", {
-      model: "sarvam-105b",
-      reasoning_effort: null,
-      max_tokens: 4000,
-      messages: [
-        { role: "system", content: o.system },
-        { role: "user", content: o.user },
-      ],
-      response_format: { type: "json_schema", json_schema: { name: o.name, strict: true, schema } },
-    })) as { choices?: { message?: { content?: string | null } }[] };
-    try {
-      const parsed = o.schema.safeParse(JSON.parse(r.choices?.[0]?.message?.content ?? ""));
-      if (parsed.success) return parsed.data;
-    } catch {
-      // Not JSON. Fall through and ask again.
-    }
-  }
-  throw new SarvamError("Sarvam 105B did not return a usable world", 502);
+/**
+ * Sarvam 105B, in its conversational form. It answers without a hidden reasoning
+ * phase, so a page becomes a world in about a second instead of twenty.
+ */
+export async function chat(system: string, user: string): Promise<string> {
+  const r = (await post("/v2/chat/completions", {
+    model: "sarvam-105b-conversations",
+    temperature: 0.1,
+    max_tokens: 1500,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+  })) as { choices?: { message?: { content?: string | null } }[] };
+  return r.choices?.[0]?.message?.content ?? "";
 }
 
-/** Bulbul speakers. One voice per character, across all eleven languages. */
-export const SPEAKERS: Record<Voice, { speaker: string; pace: number; pitch: number }> = {
-  narrator: { speaker: "ishita", pace: 0.92, pitch: 0 },
-  monkey: { speaker: "aayan", pace: 1.06, pitch: 0.12 },
-  crocodile: { speaker: "ratan", pace: 0.88, pitch: -0.12 },
-  leaf: { speaker: "shreya", pace: 0.96, pitch: 0.06 },
-  drop: { speaker: "kavya", pace: 1.02, pitch: 0.12 },
-};
+export { SPEAKERS };
 
 export const MAX_SPOKEN = 700;
 

@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-import { chatJson, decide, MAX_SPOKEN, SarvamError, speak, transcribe, translate } from "@/lib/sarvam";
+import { chat, decide, MAX_SPOKEN, SarvamError, speak, transcribe, translate } from "@/lib/sarvam";
 
 const KEY = "sk-secret-test-key";
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
@@ -46,20 +45,12 @@ describe("Sarvam client", () => {
     await expect(decide("text", { a: "Is it?" })).rejects.toBeInstanceOf(SarvamError);
   });
 
-  it("holds Sarvam 105B to the schema and asks again once", async () => {
-    fetchMock.mockResolvedValueOnce(reply(null)).mockResolvedValueOnce(reply('{"n":2}'));
-    const r = await chatJson({ system: "s", user: "u", name: "n", schema: z.object({ n: z.number() }) });
-    expect(r).toEqual({ n: 2 });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    const body = JSON.parse(sent().body);
-    expect(body.model).toBe("sarvam-105b");
-    expect(body.response_format.json_schema).toMatchObject({ strict: true, schema: { additionalProperties: false } });
-  });
-
-  it("gives up after the second unusable reply", async () => {
-    fetchMock.mockImplementation(async () => reply("not json"));
-    await expect(chatJson({ system: "s", user: "u", name: "n", schema: z.object({ n: z.number() }) })).rejects.toThrow();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+  it("asks the conversational 105B, which does not spend the reply on hidden reasoning", async () => {
+    fetchMock.mockResolvedValueOnce(reply("TITLE: x")).mockResolvedValueOnce(reply(null));
+    expect(await chat("s", "u")).toBe("TITLE: x");
+    expect(sent().url).toBe("https://api.sarvam.ai/v2/chat/completions");
+    expect(JSON.parse(sent().body).model).toBe("sarvam-105b-conversations");
+    expect(await chat("s", "u")).toBe("");
   });
 
   it("speaks with Bulbul and refuses long text without calling it", async () => {

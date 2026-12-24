@@ -4,12 +4,12 @@ import { FORMULA } from "./glyphs";
 import { hex, letterize, ramp, SCENERY, Sheet, type Buffers, type Ramp, type RGB } from "./paint";
 
 /** Sky and ground colours, shared by the letters and the painted background. */
-export const MOODS: Record<Mood, { sky: [string, string, string, string]; ground: [string, string]; accent: string; sun: string }> = {
-  dusk: { sky: ["#2b1440", "#6d2549", "#c04f30", "#f0a83c"], ground: ["#1d7f86", "#0a2f47"], accent: "#f7cf7a", sun: "#ffd873" },
-  leaf: { sky: ["#062b26", "#0d4a37", "#1f7345", "#7fae3f"], ground: ["#5b3a1f", "#21140f"], accent: "#f4d35e", sun: "#fff0a0" },
-  monsoon: { sky: ["#222f3d", "#3d5061", "#6f8492", "#eda24a"], ground: ["#2f7288", "#0d2c40"], accent: "#ffcf87", sun: "#ffc766" },
-  desert: { sky: ["#3a1a2e", "#8a3b2c", "#d9823b", "#f6d28a"], ground: ["#b06a34", "#4a2320"], accent: "#ffe2a0", sun: "#fff1c4" },
-  night: { sky: ["#0a0f2e", "#1b2360", "#44408c", "#c98a8f"], ground: ["#28356e", "#0c1030"], accent: "#f0cf74", sun: "#f4ecd8" },
+export const MOODS: Record<Mood, { sky: [string, string, string, string]; ground: [string, string]; accent: string; sun: string; horizon: number }> = {
+  dusk: { sky: ["#2b1440", "#6d2549", "#c04f30", "#f0a83c"], ground: ["#1d7f86", "#0a2f47"], accent: "#f7cf7a", sun: "#ffd873", horizon: 806 },
+  leaf: { sky: ["#062b26", "#0d4a37", "#1f7345", "#7fae3f"], ground: ["#5b3a1f", "#21140f"], accent: "#f4d35e", sun: "#fff0a0", horizon: 1400 },
+  monsoon: { sky: ["#222f3d", "#3d5061", "#6f8492", "#eda24a"], ground: ["#2f7288", "#0d2c40"], accent: "#ffcf87", sun: "#ffc766", horizon: 846 },
+  desert: { sky: ["#3a1a2e", "#8a3b2c", "#d9823b", "#f6d28a"], ground: ["#b06a34", "#4a2320"], accent: "#ffe2a0", sun: "#fff1c4", horizon: 838 },
+  night: { sky: ["#0a0f2e", "#1b2360", "#44408c", "#c98a8f"], ground: ["#28356e", "#0c1030"], accent: "#f0cf74", sun: "#f4ecd8", horizon: 838 },
 };
 
 type Tip = { x: number; y: number };
@@ -219,41 +219,43 @@ function riverScene(): Sheet {
   const t = tree(s, 1390, 822, 225, 84, 128, 470, 250);
   canopy(s, t.tips, ramp("#0a2c30", "#0f4a41"), 9, 76, [20, 32], 0, -2.6, 0.96);
   bark(s, t.bark, ramp("#2a1022", "#6e2c2c", "#c9713a", "#f7ca74"), 0, -1.6);
-  canopy(s, t.tips, ramp("#0c3a38", "#1d6b4a", "#5d9a3c", "#c3c04a", "#f8e58a"), 22, 60, [13, 22], 0, -1.4);
+  canopy(s, t.tips, ramp("#0c3a38", "#1d6b4a", "#5d9a3c", "#c3c04a", "#f8e58a"), 19, 60, [13, 22], 0, -1.4);
   for (let i = 0; i < 58; i++) {
     const p = t.pickTip();
     fruit(s, p.x + s.soft() * 34, p.y + s.range(8, 46), 0, -0.55);
   }
 
+  // As in the old miniatures, one picture holds the whole story, so the friends appear more than once.
+  const night = "#26101f";
   // 1: friends. A monkey on the bank, fruit in the air, a crocodile below.
-  letterize(s, monkey("throw"), { x: 1010, y: 604, w: MONKEY[0], h: MONKEY[1], part: 1, z: 0.4, step: 4.1, size: 9.4, sway: 0.12, flip: true });
+  letterize(s, monkey("throw"), { x: 1056, y: 588, w: MONKEY[0], h: MONKEY[1], part: 1, z: 0.4, step: 4.3, size: 9.4, sway: 0.1, flip: true, outline: night, fine: true });
   for (let i = 0; i < 6; i++) {
-    const [x, y] = curve([1020, 690], [930, 600], [868, 800])(0.12 + i * 0.16);
+    const [x, y] = curve([1076, 676], [970, 600], [936, 800])(0.1 + i * 0.16);
     fruit(s, x, y, 1, 0.6, 2);
   }
-  letterize(s, crocodile(), { x: 700, y: 792, w: CROC[0] * 0.86, h: CROC[1], part: 1, z: 0.5, step: 4.3, size: 10, sway: 0.2, flip: true });
+  letterize(s, crocodile(), { x: 868, y: 786, w: CROC[0], h: CROC[1], part: 1, z: 0.5, step: 4.6, size: 10, sway: 0.16, outline: night, fine: true });
 
   // 2: the wife, and the heart she dreams of
-  letterize(s, crocodile("#d8a24e", "#a3553c", "#4d2338"), { x: 1500, y: 846, w: CROC[0], h: CROC[1], part: 2, z: 0.9, step: 4.5, size: 10.4, sway: 0.2 });
-  letterize(s, heart(), { x: 1690, y: 668, w: 140, h: 130, part: 2, z: 1.1, step: 4.4, size: 11, sway: 0.5, glow: 0.25 });
-  for (let i = 0; i < 3; i++) disc(s, 1676 + i * 20, 850 - i * 22, 5 + i * 4, ramp("#ffe9b0", "#f0a040"), 2, 1.1, { size: 9 });
+  letterize(s, crocodile("#f0b45c", "#b75a3f", "#5a2440"), { x: 1452, y: 838, w: CROC[0], h: CROC[1], part: 2, z: 0.9, step: 4.6, size: 10, sway: 0.16, outline: night, fine: true });
+  letterize(s, heart(), { x: 1690, y: 654, w: 140, h: 130, part: 2, z: 1.1, step: 4.4, size: 11, sway: 0.5, outline: night });
+  for (let i = 0; i < 3; i++) disc(s, 1672 + i * 24, 846 - i * 24, 6 + i * 4, ramp("#ffe9b0", "#f0a040"), 2, 1.1, { size: 9 });
 
   // 3: the crossing, close to us
-  letterize(s, crocodile(), { x: 960, y: 918, w: CROC[0], h: CROC[1], part: 3, z: 2.2, step: 4.3, size: 10, sway: 0.2, flip: true });
-  letterize(s, monkey("ride"), { x: 1108, y: 744, w: MONKEY[0], h: MONKEY[1], part: 3, z: 2.35, step: 4.1, size: 9.4, sway: 0.12 });
-  for (let i = 0; i < 260; i++) {
-    const x = s.range(950, 1450);
-    s.add({ x, y: 1052 + s.soft() * 16 + Math.abs(x - 1200) * 0.03, z: 2.5, size: s.range(14, 24), color: ramp("#f7e6b0", "#7fd0c4")(s.r()), alpha: 0.9, part: 3, flow: [-90, 0], speed: 0.2, sway: 0.5 });
+  letterize(s, crocodile(), { x: 590, y: 868, w: CROC[0], h: CROC[1], part: 3, z: 2.2, step: 4.6, size: 10, sway: 0.16, outline: night, fine: true });
+  letterize(s, monkey("ride"), { x: 812, y: 712, w: MONKEY[0], h: MONKEY[1], part: 3, z: 2.35, step: 4.3, size: 9.4, sway: 0.1, outline: night, fine: true });
+  for (let i = 0; i < 300; i++) {
+    const x = s.range(560, 1160);
+    s.add({ x, y: 1040 + s.soft() * 15 + Math.abs(x - 860) * 0.02, z: 2.5, size: s.range(14, 24), color: ramp("#f7e6b0", "#7fd0c4")(s.r()), alpha: 0.92, part: 3, flow: [90, 0], speed: 0.2, sway: 0.5 });
   }
 
   // 4: the trick. A golden heart hangs in the tree, tied to the monkey by a thread of words.
-  letterize(s, heart("#fff6c8", "#ffc93c", "#d9761a"), { x: 1262, y: 236, w: 140, h: 130, part: 4, z: 1.3, step: 4, size: 11, sway: 0.4, glow: 0.45 });
-  strand(s, curve([1242, 770], [1180, 560], [1420, 520], [1332, 366]), { part: 4, c: ramp("#ffe28a", "#ffb52e", "#fff6cf"), n: 130, size: [12, 19], z: 1.5, width: () => 5, flow: 46, speed: 0.5, glow: 0.35 });
+  letterize(s, heart("#fff0b0", "#ffb52e", "#b9480f"), { x: 1262, y: 250, w: 140, h: 130, part: 4, z: 1.3, step: 4, size: 11, sway: 0.4, glow: 0.1, outline: "#5a1f10" });
+  strand(s, curve([1002, 776], [1010, 470], [1120, 560], [1312, 384]), { part: 4, c: ramp("#ffe28a", "#ffb52e", "#fff6cf"), n: 150, size: [12, 19], z: 1.5, width: () => 4, flow: 46, speed: 0.5, glow: 0.2 });
 
   // 5: the leap, and the crocodile alone
-  letterize(s, monkey("leap"), { x: 1608, y: 398, w: MONKEY[0], h: MONKEY[1], part: 5, z: 1.2, step: 4.1, size: 9.4, sway: 0.2, flip: true });
-  strand(s, curve([1560, 806], [1840, 800], [1796, 600]), { part: 5, c: ramp("#ffe9b0", "#f7cf7a"), n: 60, size: [10, 16], z: 1, width: () => 8, alpha: 0.7 });
-  letterize(s, crocodile("#8fa7a0", "#4b7078", "#1d3f52"), { x: 1540, y: 962, w: CROC[0] * 0.8, h: CROC[1] * 0.92, part: 5, z: 2.4, step: 4.4, size: 10, sway: 0.2, flip: true });
+  letterize(s, monkey("leap"), { x: 1600, y: 392, w: MONKEY[0], h: MONKEY[1], part: 5, z: 1.2, step: 4.3, size: 9.4, sway: 0.16, flip: true, outline: night, fine: true });
+  strand(s, curve([1500, 806], [1840, 800], [1780, 610]), { part: 5, c: ramp("#ffe9b0", "#f7cf7a"), n: 60, size: [10, 16], z: 1, width: () => 6, alpha: 0.7 });
+  letterize(s, crocodile("#a8c4bf", "#4f7d8b", "#1f465c"), { x: 1240, y: 946, w: CROC[0], h: CROC[1], part: 5, z: 2.4, step: 4.6, size: 10, sway: 0.16, flip: true, outline: night, fine: true });
   return s;
 }
 
@@ -358,7 +360,7 @@ function leafScene(): Sheet {
 
   // 3: sugar
   const [cx, cy] = mid(0.5);
-  letterize(s, sugar, { x: cx - 100, y: cy - 115, w: 200, h: 230, part: 3, z: 1.4, step: 4.2, size: 11, sway: 0.15, glow: 0.3 });
+  letterize(s, sugar, { x: cx - 100, y: cy - 115, w: 200, h: 230, part: 3, z: 1.4, step: 4.2, size: 11, sway: 0.15, glow: 0.1, outline: "#5a2a08", fine: true });
   for (const [t, d] of [[0.3, 0.2], [0.68, -0.25], [0.72, 0.4], [0.38, -0.32]] as const) {
     const [x, y] = on(t, d);
     letterize(s, (g) => (g.scale(0.42, 0.42), sugar(g)), { x: x - 42, y: y - 48, w: 84, h: 97, part: 3, z: 1.2, step: 4, size: 9, sway: 0.4, glow: 0.3 });
@@ -383,12 +385,12 @@ function rainScene(): Sheet {
     return Math.min(...peaks.map(([px, py, k]) => py + Math.abs(x - px) * k)) + Math.sin(x * 0.06 + l) * 7 + Math.sin(x * 0.021) * 10;
   };
   for (const l of [0, 1])
-    for (let x = 1080; x < 2000; x += 11) {
+    for (let x = 1080; x < 2000; x += 9) {
       const h = ridge(x, l) + l * 60;
       if (h > 880) continue;
-      for (let y = h; y < 900; y += 15) {
+      for (let y = h; y < 960; y += 12) {
         const lit = ridge(x + 14, l) > ridge(x - 14, l) ? 0 : 0.28;
-        s.add({ x: x + s.soft() * 5, y, z: -3.4 + l, size: s.range(15, 23), rot: (lit ? 0.7 : -0.7) + s.soft() * 0.3, color: y - h < 46 ? ramp("#f3f1ea", "#b9c4cb")(s.r() + lit) : ramp("#8d9aa0", "#4a6068", "#22363f")((y - h) / 420 + lit + s.soft() * 0.1), alpha: 0.96, part: SCENERY });
+        s.add({ x: x + s.soft() * 5, y, z: -3.4 + l, size: s.range(19, 27), rot: (lit ? 0.7 : -0.7) + s.soft() * 0.3, color: !l && y - h < 90 - (h - 330) * 0.4 ? ramp("#f3f1ea", "#b9c4cb")(s.r() * 0.6 + lit) : ramp("#8d9aa0", "#4a6068", "#22363f")((y - h) / 420 + lit + s.soft() * 0.1), alpha: 0.96, part: SCENERY });
       }
     }
 
@@ -418,8 +420,8 @@ function rainScene(): Sheet {
   // 3: the river down the mountain, and water in the ground
   const bed = curve([1600, 560], [1420, 640], [1660, 760], [1260, 800], [1190, 890]);
   strand(s, bed, { part: 3, c: ramp("#f2fdff", "#6ccbe6", "#2a86ad"), n: 760, size: [13, 23], z: 0.6, width: (t) => 9 + t * 34, flow: 84, speed: 0.42 });
-  for (let i = 0; i < 520; i++) {
-    const x = s.range(1290, 1960);
+  for (let i = 0; i < 1300; i++) {
+    const x = s.range(1200, 1960);
     const y = 905 + Math.pow(s.r(), 0.7) * 180;
     s.add({ x: x + (y - 900) * 0.6, y, z: 0.9, size: s.range(14, 24), rot: s.soft() * 0.4, color: ramp("#a6793f", "#5c4027", "#2a1c17")((y - 905) / 170 + s.soft() * 0.2), part: 3 });
   }
@@ -429,7 +431,7 @@ function rainScene(): Sheet {
   strand(s, (t) => {
     const a = -t * Math.PI * 2 + 2.4;
     return [1200 + Math.cos(a) * 450, 560 - Math.sin(a) * 398];
-  }, { part: 4, c: ramp("#fff6cf", "#ffd06a", "#f0a03a"), n: 620, size: [13, 24], z: 1.7, width: () => 11, flow: 90, speed: 0.36, glow: 0.45 });
+  }, { part: 4, c: ramp("#ffe9b0", "#f3bd58", "#d98a34"), n: 430, size: [12, 21], z: 1.7, width: () => 7, flow: 90, speed: 0.36, glow: 0.12, alpha: 0.9 });
   for (let i = 0; i < 260; i++) s.add({ x: s.range(900, 1290), y: s.range(880, 960), z: 1.6, size: s.range(14, 24), color: ramp("#ffffff", "#ffe2a8")(s.r()), alpha: 0.9, part: 4, flow: [-120, 14], speed: 0.24, sway: 0.4, glow: 0.2 });
   return s;
 }

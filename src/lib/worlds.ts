@@ -73,7 +73,7 @@ export const WORLDS: World[] = [
         id: "water",
         passage:
           "Under the ground, thin roots drink water from the soil. The water climbs up the stem and into the leaf.",
-        fact: "Roots absorb water from the soil and it travels up to the leaves.",
+        fact: "Roots take in water from the soil.",
         question: "What do my roots drink?",
         asker: "leaf",
       },
@@ -89,7 +89,7 @@ export const WORLDS: World[] = [
         id: "light",
         passage:
           "Inside is a green substance called chlorophyll. It captures the energy of sunlight.",
-        fact: "Chlorophyll captures sunlight.",
+        fact: "The green substance in the leaf (chlorophyll) captures sunlight.",
         question: "What catches the sunlight?",
         asker: "leaf",
       },
@@ -97,7 +97,7 @@ export const WORLDS: World[] = [
         id: "sugar",
         passage:
           "With that energy, the leaf turns water and carbon dioxide into sugar. The sugar is the plant’s food.",
-        fact: "The plant uses the energy to make sugar from water and carbon dioxide.",
+        fact: "The leaf makes sugar, which is the plant's food.",
         question: "What food do I make?",
         asker: "leaf",
       },
@@ -139,14 +139,14 @@ export const WORLDS: World[] = [
         id: "fall",
         passage:
           "The drops join and grow heavy, until they fall as rain, snow or hail. This is precipitation.",
-        fact: "Water falls from clouds as rain, snow or hail.",
+        fact: "Rain falls from the clouds.",
         question: "How did I come down?",
         asker: "drop",
       },
       {
         id: "river",
         passage: "Some water flows down in streams and rivers. Some soaks into the ground.",
-        fact: "Rainwater flows in rivers or soaks into the ground.",
+        fact: "After it rains, the water goes into rivers or the ground.",
         question: "Where did I go after I landed?",
         asker: "drop",
       },

@@ -24,47 +24,52 @@ const down = (g: CanvasRenderingContext2D, y0: number, y1: number, ...c: string[
   return q;
 };
 
-/** 480 x 160, facing left. */
-export const CROC: P = [480, 160];
+/** 540 x 200, facing left, jaws open, tail out of the water. */
+export const CROC: P = [540, 200];
 export const crocodile =
-  (top = "#b9c45c", mid = "#5d8a4a", low = "#1f4a44"): Draw =>
+  (top = "#c9d267", mid = "#5d9150", low = "#1c4f4a"): Draw =>
   (g) => {
-    limb(g, [[205, 112], [188, 138], [168, 146]], 20, low);
-    limb(g, [[325, 108], [342, 134], [366, 144]], 20, low);
-    g.fillStyle = mid;
-    for (let i = 0; i < 17; i++) {
-      const x = 186 + i * 17;
-      const y = 50 + Math.max(0, i - 7) * 3.4;
-      const h = i < 3 ? 9 : 17 - i * 0.5;
+    limb(g, [[232, 150], [210, 176], [184, 184]], 22, low);
+    limb(g, [[368, 146], [392, 172], [420, 180]], 22, low);
+    // Lower jaw and the mouth behind it
+    g.fillStyle = "#7d1a2c";
+    g.fill(new Path2D("M176 88 L22 96 L30 132 L176 142Z"));
+    g.fillStyle = down(g, 112, 160, mid, low);
+    g.fill(new Path2D("M188 122 C130 130 70 126 26 122 C12 122 10 138 26 143 C80 154 140 160 196 158Z"));
+    // Ridges stand clear of the back
+    for (let i = 0; i < 15; i++) {
+      const x = 214 + i * 18;
+      const y = 74 + Math.max(0, i - 5) * 2.6;
+      const h = 27 - Math.abs(i - 5) * 1.1;
       g.beginPath();
-      g.moveTo(x - 10, y + 8);
-      g.lineTo(x + 3, y - h);
-      g.lineTo(x + 12, y + 8);
+      g.moveTo(x - 12, y + 12);
+      g.lineTo(x + 4, y - h);
+      g.lineTo(x + 14, y + 12);
+      g.fillStyle = i % 2 ? mid : top;
       g.fill();
     }
     const body = new Path2D(
-      "M476 104 C440 74 398 66 352 60 C300 46 246 42 206 50 C190 34 156 34 146 54 C108 62 60 72 24 76 C6 78 4 94 18 98 C58 106 108 110 150 112 C200 132 282 134 334 118 C384 108 436 112 476 104Z",
+      "M534 22 C528 74 500 108 452 98 C404 84 340 66 262 70 C246 66 232 58 222 50 C204 30 170 32 160 56 C120 70 70 78 28 78 C8 74 -2 92 14 104 C70 110 128 108 178 104 C184 140 214 166 262 168 C340 172 420 164 470 140 C516 116 538 70 534 22Z",
     );
-    g.fillStyle = down(g, 40, 130, top, mid, low);
+    g.fillStyle = down(g, 40, 168, top, mid, low);
     g.fill(body);
     g.save();
     g.clip(body);
-    oval(g, 240, 132, 130, 18, "#e6d694");
-    for (let i = 0; i < 26; i++) oval(g, 196 + (i % 13) * 20, 68 + Math.floor(i / 13) * 20 + (i % 2) * 6, 6, 4, i % 3 ? low : top);
+    oval(g, 300, 172, 150, 22, "#f1e2a4");
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 13; i++) oval(g, 222 + i * 22 + (r % 2) * 11, 92 + r * 20, 7, 5, (i + r) % 3 ? low : top);
     g.restore();
-    limb(g, [[16, 90], [80, 96], [148, 92]], 4, "#12302d");
-    g.fillStyle = "#fff6dc";
-    for (let i = 0; i < 9; i++) {
-      g.beginPath();
-      g.moveTo(26 + i * 12, 91);
-      g.lineTo(31 + i * 12, 101);
-      g.lineTo(36 + i * 12, 91);
-      g.fill();
+    g.fillStyle = "#fffbe8";
+    for (let i = 0; i < 8; i++) {
+      const x = 30 + i * 17;
+      g.fill(new Path2D(`M${x} 100 L${x + 6} 116 L${x + 12} 101Z`));
+      g.fill(new Path2D(`M${x + 5} 127 L${x + 11} 112 L${x + 17} 128Z`));
     }
-    oval(g, 26, 76, 8, 6, mid);
-    oval(g, 168, 46, 17, 15, top);
-    oval(g, 166, 46, 9.5, 9.5, "#ffe27a");
-    oval(g, 164, 46, 3.6, 8, "#160d10");
+    oval(g, 24, 80, 11, 8, mid);
+    oval(g, 22, 79, 4, 3, "#10231f");
+    oval(g, 190, 52, 23, 21, top);
+    oval(g, 187, 52, 15, 15, "#ffe873");
+    oval(g, 184, 52, 5.5, 13, "#12080c");
+    oval(g, 180, 46, 3, 3, "#ffffff");
   };
 
 export type Pose = "throw" | "ride" | "leap";
@@ -102,11 +107,13 @@ export const monkey =
     oval(g, 101, 70, 17, 18, skin);
     oval(g, 128, 70, 16, 18, skin);
     oval(g, 117, 90, 24, 17, skin);
-    oval(g, 103, 69, 7, 8, "#1a0c12");
-    oval(g, 130, 69, 7, 8, "#1a0c12");
-    oval(g, 105, 66, 2.6, 2.6, "#ffffff");
-    oval(g, 132, 66, 2.6, 2.6, "#ffffff");
-    limb(g, [[106, 95], [118, 103], [131, 94]], 3.6, dark);
+    for (const x of [101, 130]) {
+      oval(g, x, 68, 11, 12, "#ffffff");
+      oval(g, x + 2, 69, 7, 8.5, "#1a0c12");
+      oval(g, x + 4, 65, 2.8, 2.8, "#ffffff");
+    }
+    oval(g, 118, 84, 5, 3.4, dark);
+    limb(g, [[103, 94], [118, 106], [134, 93]], 4.4, "#8f2f2c");
     if (pose === "throw") {
       limb(g, [[106, 126], [160, 142], [188, 104]], 17, fur);
       oval(g, 190, 98, 11, 11, skin);

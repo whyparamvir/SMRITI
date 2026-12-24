@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildWorld, sentences, type Plan } from "@/lib/anypage";
+import type { Plan } from "@/lib/anypage";
 import { ownWords, reduce, START, type Game } from "@/lib/game";
 import { allow, MAX_REQUESTS } from "@/lib/limits";
 import { dueText, loadMemories, remember, vitality } from "@/lib/review";
 import type { Score } from "@/lib/types";
 import { WORLDS } from "@/lib/worlds";
 
-const decide = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/sarvam", () => ({ decide, chatJson: vi.fn() }));
+const { decide, chat, translate } = vi.hoisted(() => ({ decide: vi.fn(), chat: vi.fn(), translate: vi.fn() }));
+vi.mock("@/lib/sarvam", () => ({ decide, chat, translate }));
+const { buildWorld, readPlan, sentences, worldFromPage } = await import("@/lib/anypage");
 const { scoreAnswer, scoreRetelling, verdict } = await import("@/lib/recall");
 
 const yes: Score = { known: 0.9, wrong: 0, verdict: "remembered" };
@@ -20,9 +21,9 @@ const at = (phase: "recall") => reduce(START, { type: "OPEN", world, recall: pha
 
 describe("scoring", () => {
   it("never calls a contradicted fact remembered", () => {
-    expect(verdict(0.99, 0.85)).toBe("wrong");
-    expect(verdict(0.4, 0.84)).toBe("remembered");
-    expect(verdict(0.39, 0.1)).toBe("missing");
+    expect(verdict(0.99, 0.9)).toBe("wrong");
+    expect(verdict(0.3, 0.89)).toBe("remembered");
+    expect(verdict(0.29, 0.1)).toBe("missing");
   });
   it("asks two questions for each fact in one call", async () => {
     decide.mockResolvedValueOnce({ a_known: 0.9, a_wrong: 0.1, b_known: 0.1, b_wrong: 0.9 });
@@ -100,7 +101,7 @@ describe("any page", () => {
   });
   const lines = ["One.", "Two.", "Three.", "Four."];
   const beat = (lastSentence: number, emoji = ["🌳"]) => ({ lastSentence, fact: "F", question: "Q?", emoji });
-  const plan = (beats: Plan["beats"], suitable = true): Plan => ({ suitable, title: "T", mood: "dusk", kind: "story", beats });
+  const plan = (beats: Plan["beats"]): Plan => ({ title: "T", mood: "dusk", kind: "story", beats });
   it("uses the reader's own sentences, all of them, once each", () => {
     const w = buildWorld("p", lines, plan([beat(1), beat(3)]))!;
     expect(w.beats.map((b) => b.passage)).toEqual(["One.", "Two. Three. Four."]);
@@ -111,9 +112,35 @@ describe("any page", () => {
     expect(w.beats.map((b) => b.passage)).toEqual(["One. Two.", "Three. Four."]);
     expect(w.beats[1].emoji).toEqual(["📖"]);
   });
-  it("refuses unsuitable or tiny pages", () => {
-    expect(buildWorld("p", lines, plan([beat(1), beat(4)], false))).toBeNull();
+  it("refuses a page with only one thing to remember", () => {
     expect(buildWorld("p", lines, plan([beat(4)]))).toBeNull();
+  });
+  it("reads the writer's lines even when the columns wander", () => {
+    const p = readPlan("TITLE: **The Old City**\nMOOD: Desert\nKIND: science\n\n1 | copied sentence | A city stood here | What stood here? | 🏙️ 🌊\n3 | It had wells | What did it have? | 💧 | 🏺\nnonsense\n5 | only a fact | 🐂");
+    expect(p).toMatchObject({ mood: "desert", kind: "science" });
+    expect(p.title).toContain("The Old City");
+    expect(p.beats).toEqual([
+      { lastSentence: 1, fact: "A city stood here", question: "What stood here?", emoji: ["🏙️", "🌊"] },
+      { lastSentence: 3, fact: "It had wells", question: "What did it have?", emoji: ["💧", "🏺"] },
+    ]);
+    expect(readPlan("")).toMatchObject({ mood: "night", beats: [] });
+  });
+  it("untangles facts and questions written in the wrong language", async () => {
+    chat.mockResolvedValueOnce("TITLE: T\nMOOD: leaf\nKIND: story\n1 | बंदर पेड़ पर था | कौन था? | 🐒\n2 | It rained | What happened? | 🌧️");
+    decide.mockResolvedValueOnce({ sense: 0.9, harm: 0 });
+    translate.mockImplementation(async (_, to) => (to === "en-IN" ? "The monkey was in the tree" : "क्या हुआ?"));
+    const w = await worldFromPage("p", "बंदर पेड़ पर था। बारिश हुई।");
+    expect(w?.beats.map((b) => b.fact)).toEqual(["The monkey was in the tree", "It rained"]);
+    expect(w?.beats.map((b) => b.question)).toEqual(["कौन था?", "क्या हुआ?"]);
+  });
+  it("lets Prism, not the writer, turn a page away", async () => {
+    chat.mockResolvedValue("TITLE: T\nMOOD: leaf\nKIND: story\n1 | Fact one | Question one? | 🌳\n4 | Fact two | Question two? | 🐒");
+    decide.mockResolvedValueOnce({ sense: 0.9, harm: 0.02 });
+    expect((await worldFromPage("p", lines.join(" ")))?.beats).toHaveLength(2);
+    decide.mockResolvedValueOnce({ sense: 0.1, harm: 0.02 });
+    expect(await worldFromPage("p", lines.join(" "))).toBeNull();
+    decide.mockResolvedValueOnce({ sense: 0.9, harm: 0.8 });
+    expect(await worldFromPage("p", lines.join(" "))).toBeNull();
   });
 });
 

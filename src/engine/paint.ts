@@ -128,6 +128,10 @@ export function letterize(
     glow?: number;
     alpha?: number;
     flip?: boolean;
+    /** A dark contour, as in miniature painting, so figures read against any ground. */
+    outline?: string;
+    /** Adds small letters where the drawing has fine detail, such as eyes and teeth. */
+    fine?: boolean;
     color?: (c: RGB, u: number, v: number) => RGB;
   },
 ) {
@@ -143,6 +147,19 @@ export function letterize(
     g.scale(-1, 1);
   }
   draw(g);
+  if (o.outline) {
+    const inner = document.createElement("canvas");
+    inner.width = W;
+    inner.height = H;
+    inner.getContext("2d")!.drawImage(canvas, 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < 14; i++) g.drawImage(inner, Math.cos((i / 7) * Math.PI) * 4.5, Math.sin((i / 7) * Math.PI) * 4.5);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = o.outline;
+    g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = "source-over";
+    g.drawImage(inner, 0, 0);
+  }
   const px = g.getImageData(0, 0, W, H).data;
   const small = document.createElement("canvas");
   small.width = Math.max(4, Math.round(W / 8));
@@ -180,5 +197,19 @@ export function letterize(
         sway: o.sway,
         glow: o.glow,
       });
+    }
+  if (!o.fine) return;
+  const lum = (x: number, y: number) => {
+    const i = (Math.max(0, Math.min(W - 1, x)) + Math.max(0, Math.min(H - 1, y)) * W) * 4;
+    return (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) * (px[i + 3] / 255);
+  };
+  for (let y = 1; y < H; y += 2.7)
+    for (let x = 1; x < W; x += 2.7) {
+      const u = Math.round(x);
+      const v = Math.round(y);
+      const i = (Math.min(W - 1, u) + Math.min(H - 1, v) * W) * 4;
+      if (px[i + 3] < 160) continue;
+      if (Math.abs(lum(u + 3, v) - lum(u - 3, v)) + Math.abs(lum(u, v + 3) - lum(u, v - 3)) < 58) continue;
+      s.add({ x: o.x + u, y: o.y + v, z: (o.z ?? 0) + 0.02, size: s.range(5.2, 7.4), rot: s.soft() * 0.6, color: [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255], part: o.part, sway: o.sway });
     }
 }

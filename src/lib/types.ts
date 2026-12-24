@@ -28,7 +28,7 @@ export type Beat = {
   id: string;
   /** What the reader reads. */
   passage: string;
-  /** What Prism checks the retelling against. Always English. */
+  /** What Prism checks the retelling against. In English, where Prism is surest. */
   fact: string;
   /** What a character asks when this part is missed. */
   question: string;
