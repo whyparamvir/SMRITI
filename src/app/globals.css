@@ -49,7 +49,7 @@ canvas {
   height: 100%;
 }
 section,
-.paste {
+form.make {
   position: absolute;
   animation: rise 1.4s 0.15s both cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -175,7 +175,8 @@ button:disabled {
   pointer-events: none;
 }
 .sky button,
-.sky label {
+.sky label,
+.teller {
   pointer-events: auto;
 }
 .world {
@@ -232,33 +233,111 @@ option {
   background: var(--bone);
 }
 
-.paste {
+.make {
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  width: min(46rem, 80vw);
+  width: min(52rem, 82vw);
   display: grid;
-  gap: 1.1rem;
+  gap: 1.3rem;
+  font-size: 1.2rem;
+  line-height: 1.5;
 }
-.stage[data-screen="paste"] canvas {
-  filter: brightness(0.4);
+.stage[data-screen="make"] canvas,
+.stage[data-screen="lend"] canvas {
+  filter: brightness(0.36);
+}
+.stage canvas {
   transition: filter 1s;
 }
-.paste label {
+.make h2 {
   font-family: var(--display);
-  font-size: 2.6rem;
+  font-size: clamp(2.4rem, 3.6vw, 3.4rem);
+  line-height: 1.1;
 }
-.paste textarea {
-  height: 40vh;
+.ways {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 2.4rem;
+  align-items: center;
+}
+.tell {
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+}
+.tell .orb {
+  flex: none;
+}
+.tell p {
+  font-size: 1.4rem;
+  line-height: 1.35;
+}
+.make small {
+  display: block;
+  font-size: 1rem;
+  opacity: 0.78;
+}
+.make small button {
+  font-size: 1rem;
+}
+.bring {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+.make textarea {
+  height: 30vh;
   resize: none;
   padding: 1rem 0;
   font-size: 1.35rem;
   line-height: 1.65;
   border-block: 1px solid rgb(233 185 73 / 0.55);
+  transition: border-color 0.4s, background 0.4s;
 }
-.paste textarea:focus-visible {
+.make textarea:focus-visible {
   outline: 0;
   border-color: var(--gold);
+}
+.make[data-over] textarea {
+  border-color: var(--gold);
+  background: rgb(233 185 73 / 0.12);
+}
+.start {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.start input {
+  width: 4.5ch;
+  text-align: center;
+  border-bottom: 1px solid var(--gold);
+}
+.camera video {
+  width: 100%;
+  max-height: 54vh;
+  object-fit: cover;
+  background: #050817;
+}
+.lend {
+  width: min(44rem, 80vw);
+}
+.lend blockquote {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.5;
+  color: #fff6dc;
+}
+.teller {
+  font-size: 1.12rem;
+}
+.teller button[aria-pressed="true"] {
+  background-image: linear-gradient(var(--gold), var(--gold));
+  background-size: 100% 2px;
+}
+.teller .back {
+  margin-left: 1.6rem;
+  opacity: 0.78;
 }
 ::placeholder {
   color: inherit;
@@ -328,6 +407,14 @@ option {
 .remember h2 {
   font-size: clamp(1.9rem, 2.9vw, 2.9rem);
   line-height: 1.28;
+}
+/* The river, once it is back, runs under the words. They keep a sheet of paper of their own. */
+.remember::before {
+  content: "";
+  position: absolute;
+  inset: -9rem -9rem -9rem -14rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(238 229 207 / 0.95) 45%, rgb(238 229 207 / 0) 100%);
 }
 .ask-from {
   font-style: italic;

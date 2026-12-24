@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Director, type View } from "@/engine/director";
 import type { Fonts } from "@/engine/glyphs";
-import { PAGE_MAX, PAGE_MIN } from "@/lib/page-limits";
 import { ownWords } from "@/lib/game";
 import { dueText, vitality } from "@/lib/review";
 import { LANGS, type Lang } from "@/lib/types";
+import { Lend, Make } from "./Make";
 import { Remember } from "./Remember";
 
 const WIDE = "(min-width: 900px)";
@@ -49,10 +49,15 @@ function Laptop({ fonts }: { fonts: Fonts }) {
       if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select")) return;
       const s = director.snapshot();
       if (e.key === "Escape" && s.screen === "world") void director.leave();
-      else if (e.key === "Escape" && s.screen === "paste") director.closePaste();
+      else if (e.key === "Escape" && s.screen === "make") director.closeMake();
+      else if (e.key === "Escape" && s.screen === "lend") director.closeLend();
       else if (s.screen === "sky" && e.key === "ArrowRight") director.turn(1);
       else if (s.screen === "sky" && e.key === "ArrowLeft") director.turn(-1);
-      else if (s.screen === "world" && s.game.phase === "read" && !s.demo && e.key === "ArrowRight") void director.next();
+      else if (s.screen === "world" && s.game.phase === "read" && !s.demo && !s.auto && e.key === "ArrowRight") void director.next();
+      else if (s.screen === "world" && s.auto && e.key === " ") {
+        e.preventDefault();
+        director.hold();
+      }
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -75,8 +80,10 @@ function Laptop({ fonts }: { fonts: Fonts }) {
           <Corner v={v} d={director} />
           {v.screen === "title" && <Title d={director} />}
           {v.screen === "sky" && <Sky v={v} d={director} />}
-          {v.screen === "paste" && <Paste v={v} d={director} />}
+          {v.screen === "make" && <Make v={v} d={director} />}
+          {v.screen === "lend" && <Lend v={v} d={director} />}
           {v.screen === "world" && phase === "read" && <Read v={v} d={director} />}
+          {v.screen === "world" && phase === "heard" && <Heard v={v} d={director} />}
           {v.screen === "world" && phase === "forget" && <Vanish v={v} />}
           {v.screen === "world" && ["recall", "ask", "told"].includes(phase) && <Remember v={v} d={director} />}
           {v.screen === "world" && phase === "alive" && <Alive v={v} d={director} />}
@@ -149,6 +156,14 @@ function Sky({ v, d }: { v: View; d: Director }) {
           <button className={memory ? "" : "main"} disabled={v.moving} onClick={() => void d.open("read")}>
             {memory ? "Read again" : "Read it"}
           </button>
+          <button disabled={v.moving} onClick={() => void d.open("listen")}>
+            Just listen
+          </button>
+          {world.madeByAI && (
+            <button disabled={v.moving} onClick={() => void d.removeWorld(world.id)}>
+              Let it go
+            </button>
+          )}
         </div>
         {v.notice && (
           <p className="notice" role="status">
@@ -167,47 +182,26 @@ function Sky({ v, d }: { v: View; d: Director }) {
             ))}
           </select>
         </label>
-        <button onClick={d.openPaste}>Bring your own page</button>
+        <span className="teller">
+          Told by{" "}
+          <button aria-pressed={v.teller === "bulbul"} onClick={() => d.setTeller("bulbul")}>
+            the storyteller
+          </button>{" "}
+          or{" "}
+          <button aria-pressed={v.teller === "mine"} onClick={() => d.setTeller("mine")}>
+            your own voice
+          </button>
+          {v.lent && (
+            <button className="back" onClick={() => void d.takeBackVoice()}>
+              Take my voice back
+            </button>
+          )}
+        </span>
+        <button className="new" onClick={d.openMake}>
+          Make your own world
+        </button>
       </div>
     </section>
-  );
-}
-
-function Paste({ v, d }: { v: View; d: Director }) {
-  const [text, setText] = useState("");
-  const n = text.trim().length;
-  return (
-    <form
-      className="paste"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void d.makePage(text.trim());
-      }}
-    >
-      <label htmlFor="page">Bring a page from any book</label>
-      <textarea
-        id="page"
-        autoFocus
-        value={text}
-        maxLength={PAGE_MAX}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Type or paste a paragraph: a story, history, science. Any Indian language, or English."
-      />
-      <p className="quiet">{n > 0 && n < PAGE_MIN ? "A little more, please. Three or four sentences make a good world." : "Your page is sent to Sarvam AI to build the world. It is kept only in this browser."}</p>
-      {v.notice && (
-        <p className="notice" role="alert">
-          {v.notice}
-        </p>
-      )}
-      <div className="row">
-        <button className="main" disabled={n < PAGE_MIN || v.thinking}>
-          {v.thinking ? "Building your world" : "Make it a world"}
-        </button>
-        <button type="button" onClick={d.closePaste}>
-          Not now
-        </button>
-      </div>
-    </form>
   );
 }
 
@@ -233,22 +227,52 @@ function Read({ v, d }: { v: View; d: Director }) {
       <h2>{world.title}</h2>
       <p className="passage" ref={page} key={beat.id}>
         {words.map((w, i) => (
-          <span key={i} style={{ animationDelay: `${i * (v.demo ? 45 : 85)}ms` }}>
+          <span key={i} style={{ animationDelay: `${i * 85}ms` }}>
             {w}{" "}
           </span>
         ))}
       </p>
-      {!v.demo && (
-        <button className="main" disabled={v.moving} onClick={() => void d.next()}>
-          {last ? "Close the book" : "Turn the page"}
+      {v.demo && !v.skipped && (
+        <button disabled={v.moving} onClick={d.skipAhead}>
+          Skip ahead
         </button>
       )}
+      {!v.demo &&
+        (v.auto ? (
+          <button className="main" onClick={d.hold}>
+            {v.held ? "Go on" : "Wait a moment"}
+          </button>
+        ) : (
+          <button className="main" disabled={v.moving} onClick={() => void d.next()}>
+            {last ? "Close the book" : "Turn the page"}
+          </button>
+        ))}
       <Marks v={v} />
       {(v.notice || world.madeByAI) && (
         <p className="notice" role="status">
           {v.notice || world.note}
         </p>
       )}
+    </section>
+  );
+}
+
+/** The story is over and nothing was asked. The world stays whole for as long as the listener likes. */
+function Heard({ v, d }: { v: View; d: Director }) {
+  const world = v.game.world!;
+  return (
+    <section className="alive heard-out">
+      <h2>{world.title}</h2>
+      <p>{v.lines[world.beats[world.beats.length - 1].id]?.passage}</p>
+      {world.note && <p className="quiet">{world.note}</p>}
+      <div className="row">
+        <button className="main" disabled={v.moving} onClick={() => void d.again()}>
+          Hear it again
+        </button>
+        <button disabled={v.moving} onClick={() => void d.next()}>
+          Now remember it
+        </button>
+      </div>
     </section>
   );
 }

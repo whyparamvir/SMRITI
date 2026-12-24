@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Director, View } from "@/engine/director";
+import { Orb } from "./Orb";
 
 const HOLD_MS = 350;
 
@@ -61,7 +62,6 @@ export function Remember({ v, d }: { v: View; d: Director }) {
 
 function Voice({ v, d }: { v: View; d: Director }) {
   const [text, setText] = useState("");
-  const pressed = useRef(0);
   const busy = v.moving || v.thinking;
 
   // The space bar speaks too: hold it, or tap once to start and once to stop.
@@ -90,29 +90,7 @@ function Voice({ v, d }: { v: View; d: Director }) {
 
   return (
     <div className="voice">
-      <button
-        className="orb"
-        data-on={v.listening ? "" : undefined}
-        disabled={busy && !v.listening}
-        aria-label={v.listening ? "Stop speaking" : "Speak"}
-        onPointerDown={(e) => {
-          if (e.button || v.listening) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          pressed.current = performance.now();
-          void d.listen();
-        }}
-        onPointerUp={() => {
-          const held = performance.now() - pressed.current;
-          if (pressed.current && held < HOLD_MS) return void (pressed.current = 0);
-          pressed.current = 0;
-          void d.finish();
-        }}
-        onKeyDown={(e) => {
-          if ((e.key !== "Enter" && e.key !== " ") || e.repeat) return;
-          e.preventDefault();
-          void (v.listening ? d.finish() : d.listen());
-        }}
-      />
+      <Orb on={v.listening} disabled={busy} start={() => void d.listen()} stop={() => void d.finish()} label="Speak" />
       <p className="quiet">{v.listening ? "Tap again when you have finished" : "Hold to speak, in any Indian language or English"}</p>
       <form
         onSubmit={(e) => {

@@ -1,18 +1,10 @@
 import { langOf } from "./language";
+import { sentences } from "./page-text";
 import { chat, decide, translate } from "./sarvam";
 import { LANGS, type Beat, type Mood, type World } from "./types";
 
 export { PAGE_MAX, PAGE_MIN } from "./page-limits";
-
-/** Splits on sentence ends, including the Devanagari danda, and keeps closing quotes with their sentence. */
-export function sentences(page: string): string[] {
-  return page
-    .replace(/\s+/g, " ")
-    .trim()
-    .split(/(?<=[.!?।॥…]["'”’)\]]*)\s+(?=\S)/u)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
+export { sentences };
 
 const MOODS: Mood[] = ["dusk", "leaf", "monsoon", "desert", "night"];
 

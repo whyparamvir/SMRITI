@@ -4,11 +4,10 @@ import type { Cue } from "./stage";
 const SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3];
 const SA = 138.59;
 
-/** Every sound except the voices is made here, live. No recordings. */
+/** Every sound except the voices is made here, live, and only when something happens. Between events it is quiet. */
 export class Sound {
   private ctx: AudioContext | null = null;
   private out!: GainNode;
-  private drone!: GainNode;
   private room!: ConvolverNode;
   private hiss!: AudioBuffer;
   private now: { source: AudioBufferSourceNode; done: () => void } | null = null;
@@ -36,32 +35,6 @@ export class Sound {
     const wet = c.createGain();
     wet.gain.value = 0.5;
     this.room.connect(wet).connect(this.out);
-
-    this.drone = c.createGain();
-    this.drone.gain.value = 0;
-    this.drone.gain.linearRampToValueAtTime(0.09, c.currentTime + 5);
-    const low = c.createBiquadFilter();
-    low.type = "lowpass";
-    low.frequency.value = 420;
-    const lfo = c.createOscillator();
-    const depth = c.createGain();
-    lfo.frequency.value = 0.06;
-    depth.gain.value = 190;
-    lfo.connect(depth).connect(low.frequency);
-    lfo.start();
-    for (const [ratio, level, cents] of [[0.5, 0.6, 0], [1, 0.4, 4], [1, 0.4, -5], [1.5, 0.2, 2], [2, 0.12, -3]]) {
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.type = "sawtooth";
-      o.frequency.value = SA * ratio;
-      o.detune.value = cents;
-      g.gain.value = level;
-      o.connect(g).connect(low);
-      o.start();
-    }
-    low.connect(this.drone);
-    this.drone.connect(this.out);
-    this.drone.connect(this.room);
   }
 
   mute(on: boolean) {
@@ -121,8 +94,6 @@ export class Sound {
       this.wind(6, 1800, 220, 0.13);
       for (let i = 0; i < 9; i++) this.pluck(12 - i, 0.4 + i * 0.5, 0.04, 2.8);
     } else if (cue === "hush") {
-      this.drone.gain.cancelScheduledValues(t);
-      this.drone.gain.setTargetAtTime(0.004, t, 0.09);
       this.wind(1.7, 260, 3600, 0.06);
     } else if (cue === "land") {
       const o = c.createOscillator();
@@ -136,7 +107,6 @@ export class Sound {
       o.stop(t + 1.4);
       this.wind(0.5, 900, 160, 0.2);
       [0, 3, 5, 7, 10].forEach((n, i) => this.pluck(n, i * 0.035, 0.085, 3.4));
-      this.drone.gain.setTargetAtTime(0.1, t + 0.2, 0.7);
     } else if (cue === "break") {
       for (const f of [SA, SA * 1.06, SA * 1.41]) {
         const o = c.createOscillator();
@@ -156,8 +126,8 @@ export class Sound {
     else [0, 2, 3, 5, 7, 8, 10, 12, 13, 15].forEach((n, i) => this.pluck(n, 0.2 + i * 0.2, 0.075, 4));
   }
 
-  /** Plays one voice at a time, with the music lowered beneath it. Resolves when it ends or is cut off. */
-  async say(data: ArrayBuffer): Promise<void> {
+  /** Plays one voice at a time. Resolves when it ends or is cut off. */
+  async say(data: ArrayBuffer, stretch?: { from: number; to: number }): Promise<void> {
     this.hush();
     const c = this.ctx;
     if (!c) return;
@@ -172,17 +142,21 @@ export class Sound {
     const send = c.createGain();
     send.gain.value = 0.12;
     g.connect(send).connect(this.room);
-    this.drone.gain.setTargetAtTime(0.045, c.currentTime, 0.3);
     await new Promise<void>((resolve) => {
       const done = () => {
         if (this.now?.source === source) this.now = null;
-        this.drone.gain.setTargetAtTime(0.09, c.currentTime, 0.8);
         resolve();
       };
       this.now = { source, done };
       source.onended = done;
-      source.start();
+      if (stretch) source.start(0, stretch.from, Math.max(0.05, stretch.to - stretch.from));
+      else source.start();
     });
+  }
+
+  /** Holds everything where it is, voice included, until it is let go. */
+  hold(on: boolean) {
+    void (on ? this.ctx?.suspend() : this.ctx?.resume());
   }
 
   /** Stops the voice that is speaking, if any. */

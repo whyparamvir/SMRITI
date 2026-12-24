@@ -2,7 +2,8 @@ import type { Score, World } from "./types";
 
 /** unread: still to come. whole: standing. lost: a hole. wrong: broken by a wrong memory. */
 export type Part = "unread" | "whole" | "lost" | "wrong";
-export type Phase = "sky" | "read" | "forget" | "recall" | "ask" | "told" | "alive";
+/** heard: listened to the end, nothing asked. */
+export type Phase = "sky" | "read" | "heard" | "forget" | "recall" | "ask" | "told" | "alive";
 
 export type Game = {
   phase: Phase;
@@ -20,6 +21,7 @@ export type Game = {
 export type Event =
   | { type: "OPEN"; world: World; recall?: boolean }
   | { type: "NEXT" }
+  | { type: "END" }
   | { type: "GONE" }
   | { type: "SCORES"; scores: Record<string, Score>; final: boolean }
   | { type: "ANSWER"; score: Score }
@@ -48,11 +50,14 @@ export function reduce(g: Game, e: Event): Game {
         ? { ...START, phase: "recall", world: e.world, parts: all(e.world, "lost") }
         : { ...START, phase: "read", world: e.world, parts: { ...all(e.world, "unread"), [e.world.beats[0].id]: "whole" } };
     case "NEXT": {
+      if (g.phase === "heard" && g.world) return { ...g, phase: "forget", parts: all(g.world, "lost") };
       if (g.phase !== "read" || !g.world) return g;
       const step = g.step + 1;
       if (step >= g.world.beats.length) return { ...g, phase: "forget", parts: all(g.world, "lost") };
       return { ...g, step, parts: { ...g.parts, [g.world.beats[step].id]: "whole" } };
     }
+    case "END":
+      return g.phase === "read" && g.world && g.step === g.world.beats.length - 1 ? { ...g, phase: "heard" } : g;
     case "GONE":
       return g.phase === "forget" ? { ...g, phase: "recall" } : g;
     case "SCORES": {

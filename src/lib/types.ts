@@ -1,3 +1,5 @@
+import type { Clip } from "./clips";
+
 export const LANGS = [
   { code: "en-IN", name: "English", own: "English" },
   { code: "hi-IN", name: "Hindi", own: "हिन्दी" },
@@ -35,6 +37,8 @@ export type Beat = {
   asker: Voice;
   /** Silhouettes to paint, for worlds made from a pasted page. */
   emoji?: string[];
+  /** Where this thing is in the reader's drawing: left, top, right, bottom, from 0 to 1. */
+  box?: [number, number, number, number];
 };
 
 export type SceneId = "river" | "leaf" | "rain" | "page";
@@ -51,4 +55,10 @@ export type World = {
   /** Shown when the world is complete. */
   note?: string;
   madeByAI?: boolean;
+  /** The reader's own drawing, as a small data URL. It is painted in letters and never leaves this browser again. */
+  picture?: string;
+  /** Where the sheet of paper lies in that picture, from 0 to 1. */
+  paper?: [number, number, number, number];
+  /** Where each part can be heard in the teller's own recording, kept in this browser. */
+  clips?: Record<string, Clip[]>;
 };

@@ -1,4 +1,5 @@
 import type { Lang, Score, Voice, World } from "./types";
+import { vault } from "./vault";
 
 export class ApiFailure extends Error {
   constructor(readonly code: string) {
@@ -19,8 +20,10 @@ async function call(path: string, body: FormData | object, signal?: AbortSignal)
   throw new ApiFailure(error ?? "try_again");
 }
 
-export async function listen(audio: Blob): Promise<{ text: string; lang: string | null }> {
+export type Heard = { text: string; lang: string | null; words?: { text: string; start: number; end: number }[] };
+export async function listen(audio: Blob, timed = false): Promise<Heard> {
   const form = new FormData();
+  if (timed) form.append("timed", "1");
   form.append("audio", audio, "speech");
   return (await call("listen", form)).json();
 }
@@ -38,10 +41,31 @@ export async function makeWorld(page: string): Promise<World> {
   return (await (await call("world", { page })).json()).world;
 }
 
+/** A voice its owner has lent, with the server's signature that they agreed. */
+export type Lent = { sample: Blob; permit: string };
+export async function lend(sample: Blob): Promise<Lent> {
+  const form = new FormData();
+  form.append("audio", sample, "voice.wav");
+  return { sample, permit: (await (await call("voice", form)).json()).permit };
+}
+
+/** Shows Sarvam a page or a drawing. Words come back to be checked; a drawing comes back as a world. */
+export type Seen = { world: World } | { text: string; cut: boolean };
+export async function look(file: Blob, lang: Lang): Promise<Seen> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("lang", lang);
+  return (await call("look", form)).json();
+}
+
 const voices = new Map<string, Promise<ArrayBuffer>>();
-/** Built-in lines are recorded files. Everything else is spoken by Bulbul on request, once. */
-export function voice(text: string, lang: Lang, who: Voice, file?: string): Promise<ArrayBuffer> {
-  const key = `${lang}|${who}|${text}`;
+/**
+ * Built-in lines are recorded files. Everything else is spoken on request, by Bulbul or in a lent
+ * voice, and then kept in this browser, so a story can be heard again and again at no cost.
+ */
+export function voice(text: string, lang: Lang, who: Voice, o: { file?: string; lent?: Lent } = {}): Promise<ArrayBuffer> {
+  const { file, lent } = o;
+  const key = `said:${lent ? lent.permit.slice(-16) : who}|${lang}|${text}`;
   let v = voices.get(key);
   if (!v) {
     v = (async () => {
@@ -49,7 +73,20 @@ export function voice(text: string, lang: Lang, who: Voice, file?: string): Prom
         const r = await fetch(file).catch(() => null);
         if (r?.ok) return r.arrayBuffer();
       }
-      return (await call("speak", { text: text.slice(0, 700), lang, voice: who })).arrayBuffer();
+      const kept = await vault.get<ArrayBuffer>(key);
+      if (kept) return kept;
+      let res: Response;
+      if (lent) {
+        const form = new FormData();
+        form.append("audio", lent.sample, "voice.wav");
+        form.append("permit", lent.permit);
+        form.append("lang", lang);
+        form.append("text", text.slice(0, 700));
+        res = await call("voice/speak", form);
+      } else res = await call("speak", { text: text.slice(0, 700), lang, voice: who });
+      const data = await res.arrayBuffer();
+      void vault.put(key, data).catch(() => {});
+      return data;
     })();
     voices.set(key, v);
     v.catch(() => voices.delete(key));

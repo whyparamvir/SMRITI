@@ -87,6 +87,15 @@ describe("the game", () => {
     expect(g.asking).toBe(ids[5]);
     expect(reduce(g, { type: "ANSWER", score: yes }).phase).toBe("alive");
   });
+  it("can simply be listened to, and remembered afterwards", () => {
+    let g: Game = reduce(START, { type: "OPEN", world });
+    expect(reduce(g, { type: "END" })).toBe(g);
+    for (let i = 1; i < ids.length; i++) g = reduce(g, { type: "NEXT" });
+    g = reduce(g, { type: "END" });
+    expect(g.phase).toBe("heard");
+    expect(Object.values(g.parts).every((p) => p === "whole")).toBe(true);
+    expect(reduce(g, { type: "NEXT" }).phase).toBe("forget");
+  });
   it("ignores events that arrive late", () => {
     const g = reduce(START, { type: "OPEN", world });
     expect(reduce(g, { type: "SCORES", final: true, scores: {} })).toBe(g);

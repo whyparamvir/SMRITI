@@ -20,16 +20,16 @@ export class SarvamError extends Error {
   }
 }
 
-async function post(path: string, body: FormData | object): Promise<unknown> {
+async function call(path: string, body?: FormData | object): Promise<unknown> {
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key) throw new SarvamError("SARVAM_API_KEY is not set", 401);
   const form = body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(BASE + path, {
-      method: "POST",
-      headers: { "api-subscription-key": key, ...(form ? {} : { "content-type": "application/json" }) },
-      body: form ? body : JSON.stringify(body),
+      method: body ? "POST" : "GET",
+      headers: { "api-subscription-key": key, ...(form || !body ? {} : { "content-type": "application/json" }) },
+      body: form ? body : body && JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
@@ -39,8 +39,11 @@ async function post(path: string, body: FormData | object): Promise<unknown> {
   return res.json();
 }
 
+const post = (path: string, body: FormData | object) => call(path, body);
+
 /** Saaras: speech in any supported language to text. */
-export async function transcribe(audio: Blob): Promise<{ text: string; lang: string | null }> {
+export type Word = { text: string; start: number; end: number };
+export async function transcribe(audio: Blob, timed = false): Promise<{ text: string; lang: string | null; words?: Word[] }> {
   const type = audio.type.split(";")[0];
   const ext = type.includes("mp4") ? "mp4" : type.includes("mpeg") ? "mp3" : type.includes("wav") ? "wav" : "webm";
   const form = new FormData();
@@ -48,8 +51,9 @@ export async function transcribe(audio: Blob): Promise<{ text: string; lang: str
   form.append("model", "saaras:v4");
   form.append("mode", "transcribe");
   form.append("language_code", "unknown");
-  const r = (await post("/speech-to-text", form)) as { transcript?: string; language_code?: string | null };
-  return { text: (r.transcript ?? "").trim(), lang: r.language_code ?? null };
+  if (timed) form.append("timestamp_granularity", "word");
+  const r = (await post("/speech-to-text", form)) as { transcript?: string; language_code?: string | null; words?: Word[] };
+  return { text: (r.transcript ?? "").trim(), lang: r.language_code ?? null, ...(timed ? { words: r.words ?? [] } : {}) };
 }
 
 /** Prism: the probability that each statement about `state` is true. */
@@ -87,6 +91,61 @@ export async function chat(system: string, user: string): Promise<string> {
   return r.choices?.[0]?.message?.content ?? "";
 }
 
+/**
+ * Sarvam Vision, through Document AI: the words on a photographed page or in a PDF,
+ * printed or handwritten, in reading order. A picture without words gives an empty string.
+ */
+export async function readPages(file: Blob): Promise<string> {
+  const pdf = file.type === "application/pdf";
+  const form = new FormData();
+  form.append("file", file, pdf ? "page.pdf" : "page.jpg");
+  form.append("output_format", "json");
+  form.append("content_type", "mixed");
+  if (pdf) form.append("digital_text", "true");
+  const { job_id } = (await post("/doc-ai/v1/job/parse", form)) as { job_id?: string };
+  if (!job_id) throw new SarvamError("Document AI gave no job", 502);
+  const job = `/doc-ai/v1/job/${encodeURIComponent(job_id)}`;
+  for (const end = Date.now() + READ_MS; ; ) {
+    await new Promise((r) => setTimeout(r, 600));
+    const { status = "" } = (await call(`${job}/status`)) as { status?: string };
+    if (/completed$/.test(status)) break;
+    if (/failed|rejected/.test(status)) throw new SarvamError(`Document AI could not read the file: ${status}`, 400);
+    if (Date.now() > end) throw new SarvamError("Document AI is still reading", 504);
+  }
+  type Block = { text?: string; layout_tag?: string; reading_order?: number };
+  const r = (await call(`${job}/results`)) as { documents?: { pages?: { blocks?: Block[] }[] }[] };
+  return (r.documents ?? [])
+    .flatMap((d) => d.pages ?? [])
+    .flatMap((p) => [...(p.blocks ?? [])].sort((a, b) => (a.reading_order ?? 0) - (b.reading_order ?? 0)))
+    .filter((b) => b.text && !NOT_STORY.test(b.layout_tag ?? ""))
+    .map((b) => b.text!.trim())
+    .join("\n\n");
+}
+const READ_MS = 45_000;
+/** Page furniture and pictures, which are no part of what is being read. */
+const NOT_STORY = /header|footer|page|image|figure|chart|table|formula|footnote/i;
+
+/** Gemma 4, served by Sarvam. Sarvam Vision reads words; a drawing without words needs a model that sees things. */
+export async function see(picture: Blob, instructions: string): Promise<string> {
+  const data = Buffer.from(await picture.arrayBuffer()).toString("base64");
+  const r = (await post("/v2/chat/completions", {
+    model: "gemma4",
+    temperature: 0.3,
+    max_tokens: 900,
+    reasoning_effort: "none",
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "image_url", image_url: { url: `data:${picture.type};base64,${data}` } },
+          { type: "text", text: instructions },
+        ],
+      },
+    ],
+  })) as { choices?: { message?: { content?: string | null } }[] };
+  return r.choices?.[0]?.message?.content ?? "";
+}
+
 export { SPEAKERS };
 
 export const MAX_SPOKEN = 700;
@@ -103,6 +162,25 @@ export async function speak(text: string, lang: Lang, voice: Voice): Promise<Buf
   })) as { audios?: string[] };
   if (!r.audios?.[0]) throw new SarvamError("Bulbul returned no audio", 502);
   return Buffer.from(r.audios[0], "base64");
+}
+
+/**
+ * Speaks in the voice of a short sample. The sample is sent with each request and never saved
+ * as a voice at Sarvam. Callers must have checked its owner's permit first.
+ */
+export async function speakAs(text: string, lang: Lang, sample: Uint8Array): Promise<Buffer> {
+  if (!text.trim() || text.length > MAX_SPOKEN) throw new SarvamError("Text is empty or too long to speak", 400);
+  const form = new FormData();
+  form.append("ref_audio", new Blob([new Uint8Array(sample)], { type: "audio/wav" }), "voice.wav");
+  form.append("text", text);
+  form.append("language_code", lang);
+  form.append("output_audio_codec", "mp3");
+  form.append("speech_sample_rate", "24000");
+  form.append("remove_background_noise", "true");
+  const r = (await post("/voices/clone", form)) as { audio?: string; audio_b64?: string };
+  const audio = r.audio_b64 ?? r.audio;
+  if (!audio) throw new SarvamError("Voice cloning returned no audio", 502);
+  return Buffer.from(audio, "base64");
 }
 
 export async function translate(text: string, to: Lang, from: Lang | "auto" = "en-IN"): Promise<string> {

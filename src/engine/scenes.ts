@@ -1,7 +1,7 @@
 import type { Mood, World } from "@/lib/types";
 import { book, cloud, CROC, crocodile, emojiFigure, heart, MONKEY, monkey, stoma, sugar } from "./figures";
 import { FORMULA } from "./glyphs";
-import { hex, letterize, ramp, SCENERY, Sheet, type Buffers, type Ramp, type RGB } from "./paint";
+import { hex, letterize, ramp, SCENERY, Sheet, type Buffers, type Draw, type Ramp, type RGB } from "./paint";
 
 /** Sky and ground colours, shared by the letters and the painted background. */
 export const MOODS: Record<Mood, { sky: [string, string, string, string]; ground: [string, string]; accent: string; sun: string; horizon: number }> = {
@@ -436,8 +436,150 @@ function rainScene(): Sheet {
   return s;
 }
 
+const pictures = new Map<string, HTMLCanvasElement>();
+/** Scenes are painted in one go, so a drawing has to be opened before its world is. */
+export async function openPicture(world: World): Promise<void> {
+  if (!world.picture || pictures.has(world.id)) return;
+  const image = new Image();
+  image.src = world.picture;
+  try {
+    await image.decode();
+    // Only the sheet itself is kept, a little inside its edges, without the table or the hands around it.
+    const [x0, y0, x1, y1] = world.paper ?? [0, 0, 1, 1];
+    const inset = x1 - x0 < 0.985 || y1 - y0 < 0.985 ? 0.012 : 0;
+    const sheet = document.createElement("canvas");
+    sheet.width = Math.round((x1 - x0 - inset * 2) * image.width);
+    sheet.height = Math.round((y1 - y0 - inset * 2) * image.height);
+    sheet.getContext("2d")!.drawImage(image, -(x0 + inset) * image.width, -(y0 + inset) * image.height);
+    pictures.set(world.id, sheet);
+  } catch {
+    // The world is still told, with a plain sign in place of the drawing.
+  }
+}
+
+type Ink = { w: number; h: number; paint: (keep: (x: number, y: number) => boolean) => Draw };
+/**
+ * Lifts the drawing off its paper. The paper is whatever is brightest nearby, so shadows
+ * and lamplight in a photo do not count as ink.
+ */
+function liftInk(image: HTMLCanvasElement, w: number, h: number): Ink {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext("2d", { willReadFrequently: true })!;
+  g.drawImage(image, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h);
+  const d = px.data;
+  const cell = 40;
+  const cw = Math.ceil(w / cell);
+  const ch = Math.ceil(h / cell);
+  const brightest = Array.from({ length: cw * ch }, (_, n) => {
+    const seen: [number, number][] = [];
+    for (let y = (Math.floor(n / cw) * cell) | 0; y < Math.min(h, (Math.floor(n / cw) + 1) * cell); y += 4)
+      for (let x = (n % cw) * cell; x < Math.min(w, ((n % cw) + 1) * cell); x += 4) {
+        const i = (x + y * w) * 4;
+        seen.push([Math.min(d[i], d[i + 1], d[i + 2]), i]);
+      }
+    const i = seen.sort((a, b) => b[0] - a[0])[Math.floor(seen.length * 0.12)][1];
+    return [d[i], d[i + 1], d[i + 2]];
+  });
+  const paper = brightest.map((_, n) => {
+    let best = brightest[n];
+    for (let b = -3; b <= 3; b++)
+      for (let a = -3; a <= 3; a++) {
+        const [x, y] = [(n % cw) + a, Math.floor(n / cw) + b];
+        const c = x >= 0 && y >= 0 && x < cw && y < ch ? brightest[x + y * cw] : best;
+        if (Math.min(...c) > Math.min(...best)) best = c;
+      }
+    return best;
+  });
+  const ink = new Uint8Array(w * h);
+  let inked = 0;
+  for (let i = 0; i < w * h; i++) {
+    const c = paper[Math.floor((i % w) / cell) + Math.floor(Math.floor(i / w) / cell) * cw];
+    let far = 0;
+    for (let k = 0; k < 3; k++) {
+      const v = Math.min(1, d[i * 4 + k] / Math.max(60, c[k]));
+      far = Math.max(far, 1 - v);
+      d[i * 4 + k] = v * 255;
+    }
+    // A camera greys the crayons. This gives them their colour back.
+    const grey = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
+    for (let k = 0; k < 3; k++) d[i * 4 + k] = grey + (d[i * 4 + k] - grey) * 1.22;
+    if (far > 0.15) ink[i] = 1;
+    inked += ink[i];
+  }
+  // A sheet painted to its edges has no paper left to lift it from.
+  if (inked > w * h * 0.75) ink.fill(1);
+  return {
+    w,
+    h,
+    paint: (keep) => (to) => {
+      const out = new ImageData(new Uint8ClampedArray(d), w, h);
+      for (let i = 0; i < w * h; i++) out.data[i * 4 + 3] = ink[i] && keep(i % w, Math.floor(i / w)) ? 255 : 0;
+      to.putImageData(out, 0, 0);
+    },
+  };
+}
+
+/** The reader's drawing on its sheet of paper. Each thing in it belongs to one memory; the rest stays as a hint. */
+function drawingScene(world: World, image: HTMLCanvasElement): Sheet {
+  const s = new Sheet([...world.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+  skyLetters(s, world.mood, -40, 1120);
+  const fit = Math.min(1080 / image.width, 830 / image.height);
+  const w = Math.round(image.width * fit);
+  const h = Math.round(image.height * fit);
+  const [left, top] = [1270 - w / 2, 536 - h / 2];
+  const edge = 26;
+  const sheet = ramp("#d3c19a", "#e6d8b8", "#eee2c8", "#f3e9d3");
+  // Two close layers make a calm, whole sheet. The writing in it only shows from near.
+  for (const [z, gap, size] of [[-1.3, 11, 30], [-1.1, 14, 21]])
+    for (let y = -edge; y < h + edge; y += gap)
+      for (let x = -edge; x < w + edge; x += gap) {
+        const rim = Math.min(x + edge, y + edge, w + edge - x, h + edge - y) / 60;
+        if (rim < 0.16 && s.r() < 0.4) continue;
+        s.add({ x: left + x + s.soft() * 4, y: top + y + s.soft() * 4, z, size: s.range(size * 0.9, size * 1.15), rot: s.soft() * 0.35, color: sheet(0.3 + Math.min(1, rim) * 0.5 + s.soft() * 0.1), part: SCENERY, sway: 0.04 });
+      }
+  const ink = liftInk(image, w, h);
+  // A thing inside another, like a cat in a rocket, is the smaller box, and the smaller box wins.
+  const [px0, py0, px1, py1] = world.paper ?? [0, 0, 1, 1];
+  const onSheet = (b: number[]) => b.map((v, i) => (i % 2 ? (v - py0) / (py1 - py0) : (v - px0) / (px1 - px0)));
+  const owner = (x: number, y: number) => {
+    let who = SCENERY;
+    let least = Infinity;
+    world.beats.forEach((b, i) => {
+      if (!b.box) return;
+      const [x0, y0, x1, y1] = onSheet(b.box);
+      const size = (x1 - x0) * (y1 - y0);
+      if (size < least && x > (x0 - 0.012) * w && x < (x1 + 0.012) * w && y > (y0 - 0.012) * h && y < (y1 + 0.012) * h) [who, least] = [i, size];
+    });
+    return who;
+  };
+  // The rim of a photo often shows the edge of the paper. That is not part of the drawing.
+  const rim = 0.03 * Math.min(w, h);
+  const within = (x: number, y: number) => x > rim && y > rim && x < w - rim && y < h - rim;
+  const owners = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) owners[i] = owner(i % w, Math.floor(i / w));
+  for (const part of [SCENERY, ...world.beats.keys()])
+    letterize(s, ink.paint((x, y) => owners[x + y * w] === part && (part !== SCENERY || within(x, y))), {
+      x: left,
+      y: top,
+      w,
+      h,
+      part,
+      z: part === SCENERY ? -0.5 : 0.3 + part * 0.05,
+      step: 4.4,
+      size: 11,
+      sway: part === SCENERY ? 0.05 : 0.2,
+      fine: true,
+    });
+  return s;
+}
+
 /** Any page: the pictures of each beat, strung along one thread. */
 function pageScene(world: World): Sheet {
+  const drawn = pictures.get(world.id);
+  if (drawn) return drawingScene(world, drawn);
   const s = new Sheet([...world.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
   const m = MOODS[world.mood];
   skyLetters(s, world.mood, -40, 820);
@@ -538,6 +680,13 @@ export function skyScene(worlds: World[]): Buffers {
       for (let i = 0; i < 520; i++) s.add({ x: s.range(800, 1120), y: s.range(470, 730), z: 0, size: s.range(11, 19), rot: 1.5, color: i % 6 ? bone(s.range(0.3, 1)) : gold(s.r()), part: p, flow: [0, 110], speed: 0.5, sway: 0 });
       for (let r = 0; r < 9; r++) for (let x = -250; x < 250; x += 11) if (Math.abs(x) < 255 - r * 22) s.add({ x: 960 + x, y: 742 + r * 11 + Math.sin(x * 0.04 + r) * 6, z: 0.1, size: s.range(12, 20), color: Math.sin(x * 0.04 + r) < -0.6 ? gold(0.8) : bone(0.75 - r * 0.09), part: p, flow: [40, 0], speed: 0.14 });
       dust(90, 400);
+    } else if (pictures.has(w.id)) {
+      const image = pictures.get(w.id)!;
+      const fit = Math.min(500 / image.width, 430 / image.height);
+      const [iw, ih] = [Math.round(image.width * fit), Math.round(image.height * fit)];
+      for (let y = -14; y < ih + 14; y += 11) for (let x = -14; x < iw + 14; x += 11) s.add({ x: 960 - iw / 2 + x + s.soft() * 4, y: 470 - ih / 2 + y + s.soft() * 4, z: -0.7, size: s.range(15, 20), rot: s.soft() * 0.3, color: ramp("#cbbf9f", "#f3ead4", "#fffaf0")(0.55 + s.soft() * 0.3), part: p });
+      letterize(s, liftInk(image, iw, ih).paint(() => true), { x: 960 - iw / 2, y: 470 - ih / 2, w: iw, h: ih, part: p, z: 0, step: 3.8, size: 9.4, sway: 0.2, fine: true });
+      dust(120, 400);
     } else {
       letterize(s, book("#fffaf0", "#d9a93f", "#5b6db1"), { x: 780, y: 540, w: 360, h: 252, part: p, z: -0.4, step: 4.6, size: 12, sway: 0.1 });
       letterize(s, emojiFigure(w.beats[0].emoji?.[0] ?? "📖", 300), { x: 810, y: 232, w: 300, h: 300, part: p, z: 0.1, step: 4.8, size: 12, sway: 0.4, color: byLight });
