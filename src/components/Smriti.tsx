@@ -280,7 +280,7 @@ function Alive({ v, d }: { v: View; d: Director }) {
       <h2>{own > 0 ? "It lives, because you remember." : "It lives again. Next time, from memory."}</h2>
       <p>
         {own === total ? `You brought back all ${total} parts yourself.` : `You brought back ${own} of ${total} parts yourself.`}{" "}
-        {!v.demo && dueText(v.memories[world.id], v.now)}
+        {!v.demo && `${dueText(v.memories[world.id], v.now)}.`}
       </p>
       {world.note && <p className="quiet">{world.note}</p>}
       <div className="row">

@@ -423,7 +423,7 @@ function rainScene(): Sheet {
   for (let i = 0; i < 1300; i++) {
     const x = s.range(1200, 1960);
     const y = 905 + Math.pow(s.r(), 0.7) * 180;
-    s.add({ x: x + (y - 900) * 0.6, y, z: 0.9, size: s.range(14, 24), rot: s.soft() * 0.4, color: ramp("#a6793f", "#5c4027", "#2a1c17")((y - 905) / 170 + s.soft() * 0.2), part: 3 });
+    s.add({ x: x + (y - 900) * 0.6, y, z: 0.9, size: s.range(19, 30), rot: s.soft() * 0.4, color: ramp("#a6793f", "#5c4027", "#2a1c17")((y - 905) / 170 + s.soft() * 0.2), part: 3 });
   }
   for (let i = 0; i < 150; i++) s.add({ x: s.range(1400, 1920), y: s.range(900, 1060), z: 1.1, size: s.range(12, 20), rot: 1.5, color: ramp("#c9f2ff", "#4fb4dc")(s.r()), part: 3, flow: [0, 70], speed: 0.4, glow: 0.3 });
 
@@ -441,7 +441,13 @@ function pageScene(world: World): Sheet {
   const s = new Sheet([...world.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
   const m = MOODS[world.mood];
   skyLetters(s, world.mood, -40, 820);
-  disc(s, 1660, 210, 92, ramp("#ffffff", m.sun, m.sky[3]), SCENERY, -5, { size: 14 });
+  disc(s, 1270, 104, 66, ramp("#ffffff", m.sun, m.sky[3]), SCENERY, -5, { size: 13 });
+  // Every emoji brings its own colours. Pulling them toward the page's palette makes one painting of them.
+  const tones = ramp(m.sky[0], m.sky[2], m.accent, "#fffaf0");
+  const settle = (c: RGB): RGB => {
+    const t = tones(0.06 + (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) * 0.98);
+    return [0, 1, 2].map((i) => c[i] * 0.42 + t[i] * 0.58) as RGB;
+  };
   const land = ramp(m.accent, m.ground[0], m.ground[1]);
   for (let r = 0; r < 20; r++) {
     const t = r / 19;
@@ -461,8 +467,8 @@ function pageScene(world: World): Sheet {
     const [main, side] = b.emoji ?? ["📖"];
     if (i) strand(s, curve(spots[i - 1], [(spots[i - 1][0] + x) / 2, spots[i - 1][1]], [(spots[i - 1][0] + x) / 2, y], [x, y]), { part: i, c: ramp(m.accent, "#ffffff", m.sun), n: 110, size: [11, 18], z: -0.6, width: () => 5, flow: 40, speed: 0.4, glow: 0.35 });
     disc(s, x, y, big * 0.6, ramp(m.sky[2], m.sky[1], m.accent), i, -0.4, { size: 14, alpha: 0.5, gap: 15 });
-    letterize(s, emojiFigure(main, big), { x: x - big / 2, y: y - big / 2, w: big, h: big, part: i, z: 0.6, step: 4.6, size: 11, sway: 0.25 });
-    if (side) letterize(s, emojiFigure(side, big * 0.52), { x: x + big * 0.18, y: y + big * 0.12, w: big * 0.52, h: big * 0.52, part: i, z: 1, step: 3.8, size: 9, sway: 0.3 });
+    letterize(s, emojiFigure(main, big), { x: x - big / 2, y: y - big / 2, w: big, h: big, part: i, z: 0.6, step: 4.6, size: 10.5, sway: 0.25, color: settle, outline: m.sky[0] });
+    if (side) letterize(s, emojiFigure(side, big * 0.52), { x: x + big * 0.18, y: y + big * 0.12, w: big * 0.52, h: big * 0.52, part: i, z: 1, step: 3.8, size: 8.6, sway: 0.3, color: settle, outline: m.sky[0] });
   });
   return s;
 }
@@ -477,7 +483,7 @@ export function skyScene(worlds: World[]): Buffers {
   const s = new Sheet(23);
   const bone = ramp("#5b6db1", "#a9b2d6", "#efe6cf", "#fffaf0");
   const gold = ramp("#8a5d1c", "#d9a93f", "#ffe9a6");
-  const byLight = (c: RGB): RGB => bone(0.1 + (c[0] * 0.35 + c[1] * 0.45 + c[2] * 0.2) * 1.05);
+  const byLight = (c: RGB): RGB => bone((c[0] * 0.35 + c[1] * 0.45 + c[2] * 0.2 - 0.2) * 1.3);
   for (let i = 0; i < 2600; i++) s.add({ x: s.range(-900, 2820), y: s.range(-500, 1580), z: -9 + s.r() * 7, size: s.range(5, 15), rot: s.r() * 6, color: ramp("#5168b4", "#8fa3dd", "#dfe4f7")(s.r()), alpha: s.range(0.1, 0.62), part: SCENERY, sway: 1 });
   worlds.slice(0, SCENERY).forEach((w, p) => {
     disc(s, 960, 470, 372, ramp("#3a4f97", "#2c3f84", "#93a4da"), p, -1.6, { size: 16, alpha: 0.42, gap: 16 });
@@ -505,7 +511,7 @@ export function skyScene(worlds: World[]): Buffers {
       }
       for (let i = 0; i < 9; i++) {
         const x = 960 + (i - 4) * 52;
-        strand(s, curve([x, 800], [x + (i - 4) * 8, 860], [x + (i - 4) * 26, 900 + s.r() * 50]), { part: p, c: ramp("#cbb98f", "#6d5a3c"), n: 26, size: [9, 14], z: -0.5, width: (t2) => 5 * (1 - t2) });
+        strand(s, curve([x, 800], [x + (i - 4) * 6, 830], [x + (i - 4) * 18, 846 + s.r() * 26]), { part: p, c: ramp("#cbb98f", "#6d5a3c"), n: 26, size: [9, 14], z: -0.5, width: (t2) => 5 * (1 - t2) });
       }
     } else if (w.scene === "leaf") {
       const mid = curve([790, 820], [880, 620], [980, 420], [1160, 150]);

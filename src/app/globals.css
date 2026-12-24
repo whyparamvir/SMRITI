@@ -124,6 +124,7 @@ button:disabled {
 }
 .tag {
   font-style: italic;
+  margin: 0 auto 0 2rem;
 }
 .waking,
 .failed {
@@ -390,23 +391,23 @@ option {
   white-space: nowrap;
 }
 
+/* The left of the sheet, blank until now, has just filled with colour: the last words belong there. */
 .alive {
-  left: 50%;
-  bottom: 7vh;
-  translate: -50% 0;
-  width: min(54rem, 80vw);
-  text-align: center;
+  left: 5vw;
+  top: 42%;
+  translate: 0 -50%;
+  width: min(31rem, 29vw);
   display: grid;
-  gap: 0.8rem;
-  justify-items: center;
+  gap: 1.2rem;
+  justify-items: start;
   font-size: 1.2rem;
   line-height: 1.5;
   animation-delay: 2.4s;
 }
 .alive h2 {
   font-family: var(--display);
-  font-size: clamp(2.2rem, 4vw, 4rem);
-  line-height: 1.15;
+  font-size: clamp(2.4rem, 3.9vw, 4rem);
+  line-height: 1.12;
 }
 
 .phone {

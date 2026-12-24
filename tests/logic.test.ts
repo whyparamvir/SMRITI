@@ -116,7 +116,7 @@ describe("any page", () => {
     expect(buildWorld("p", lines, plan([beat(4)]))).toBeNull();
   });
   it("reads the writer's lines even when the columns wander", () => {
-    const p = readPlan("TITLE: **The Old City**\nMOOD: Desert\nKIND: science\n\n1 | copied sentence | A city stood here | What stood here? | 🏙️ 🌊\n3 | It had wells | What did it have? | 💧 | 🏺\nnonsense\n5 | only a fact | 🐂");
+    const p = readPlan("TITLE: **The Old City**\nMOOD: Desert\nKIND: science\n\n1 | copied sentence | A city stood here | What stood here? | 🏙️ 🌊\n3 | It had wells | What did it have? | 💧 | 🏺 ❓ 📈 😀\nnonsense\n5 | only a fact | 🐂");
     expect(p).toMatchObject({ mood: "desert", kind: "science" });
     expect(p.title).toContain("The Old City");
     expect(p.beats).toEqual([

@@ -23,7 +23,10 @@ export type Plan = {
   beats: { lastSentence: number; fact: string; question: string; emoji: string[] }[];
 };
 
-const isPicture = (s: string) => /\p{Extended_Pictographic}/u.test(s) && !/\p{Regional_Indicator}|[\p{L}\p{N}]/u.test(s);
+/** Signs that name an idea, not a thing that can be painted. */
+const SIGNS = new Set([..."❓❔❗❕‼⁉✅❌✔❎⭕➕➖✨💫⭐🌟💥💯🔢🔤🔡📈📉📊🔝🆕🔁🔄🔀➡⬅⬆⬇♻💡🏁⏱⏰"]);
+const isPicture = (s: string) =>
+  /\p{Extended_Pictographic}/u.test(s) && !/\p{Regional_Indicator}|[\p{L}\p{N}]|[\u{1F600}-\u{1F64F}]/u.test(s) && !SIGNS.has([...s][0]);
 const pictures = (s: string) => [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].map((g) => g.segment).filter(isPicture);
 
 /**
@@ -99,7 +102,7 @@ last sentence number | fact | question | emoji
 - last sentence number: the last sentence that belongs to this beat. Every sentence belongs to exactly one beat, and the final beat ends with the final sentence.
 - fact: the one thing to remember, in ONE short sentence, in plain ENGLISH. One claim only: no lists, and no "and" joining two facts. Explain any technical term in brackets.
 - question: a short, open question in ${language.toUpperCase()} whose answer is that fact. It asks what, where, why, who or how. Never a yes/no question, and never one that contains its own answer.
-- emoji: 1 or 2 emoji showing different physical things from the beat, such as an animal, plant, building, tool, person or weather. Never symbols, arrows, flags or faces.
+- emoji: 1 or 2 emoji showing different physical things from the beat, such as an animal, plant, building, tool, person or weather. Choose single objects, not whole scenes. Never symbols, arrows, flags or faces.
 
 Write nothing else.`;
 

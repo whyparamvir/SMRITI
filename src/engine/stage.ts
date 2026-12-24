@@ -146,9 +146,9 @@ export class Stage {
       const d = p - i;
       const shown = p < count && Math.abs(d) < 3 && !(this.hero && d);
       const goal = new THREE.Vector4(
-        d !== 0 ? Math.sign(d) * (5.4 + Math.abs(d) * 2.4) : this.hero ? 3.1 : 0,
+        d !== 0 ? Math.sign(d) * (2.6 + Math.abs(d) * 7.4) : this.hero ? 3.1 : 0,
         d !== 0 ? 1.5 : this.hero ? 0.1 : 1.12,
-        d !== 0 ? -5 - Math.abs(d) * 3 : 0,
+        d !== 0 ? -4 - Math.abs(d) * 2 : 0,
         !shown ? 0.0001 : d !== 0 ? 0.7 : this.hero ? 0.98 : 0.8,
       );
       if (now) place.copy(goal);
