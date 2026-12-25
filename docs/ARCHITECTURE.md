@@ -1,12 +1,12 @@
 # Architecture
 
-SMRITI is one Next.js app. The browser paints the world and runs the game. The server has twelve small routes. Their job is to talk to Sarvam, and one of them also fetches free books. There is no database.
+SMRITI is one Next.js app. The browser paints the world and runs the game. The server has thirteen small routes. Their job is to talk to Sarvam, and one of them also fetches free books. There is no database.
 
 ```mermaid
 flowchart LR
   subgraph browser[Browser]
     ui["React screens<br/>components/"]
-    director["Director<br/>engine/: keeper, maker, library, speaker,<br/>margin, pages, director"]
+    director["Director<br/>engine/: keeper, maker, library, speaker,<br/>margin, talk, pages, director"]
     rules["Game rules<br/>lib/game.ts"]
     stage["Stage: Three.js and shaders<br/>engine/stage.ts"]
     ear["Ear: microphone<br/>engine/ear.ts"]
@@ -35,7 +35,7 @@ flowchart LR
     librarian --> client
   end
 
-  director -->|"twelve API routes: listen, recall, answer, speak,<br/>translate, world, look, library, note, note/turn,<br/>voice, voice/speak"| guard
+  director -->|"thirteen API routes: listen, recall, answer, speak,<br/>translate, world, look, library, note, note/turn,<br/>talk, voice, voice/speak"| guard
   client --> saaras["Saaras v4"]
   client --> prism["Sarvam Prism"]
   client --> llm["Sarvam 105B"]
@@ -46,6 +46,10 @@ flowchart LR
   client --> dictate["Sarvam Dictate"]
   client --> gemma["Gemma 4, on Sarvam"]
   librarian --> agent["Sarvam Managed Agent"]
+  guard --> talk["Talk<br/>lib/talk.ts, holds the agents' key"]
+  talk --> client
+  talk -->|"asks for an address that works once"| voices["Sarvam Voice Agents"]
+  director <-->|"line.ts: both voices, live"| voices
   librarian --> free["Project Gutenberg<br/>and Wikisource"]
 ```
 
@@ -108,6 +112,17 @@ A book that is longer than one world goes on. What is left of it waits in the br
 
 `engine/margin.ts` records up to 28 seconds beside the passage that is open. Sarvam Dictate writes them down without the ums, in the language they were said in. `lib/notes.ts` keeps them by book. A reader of another language presses the note, and the 105B turns it into theirs. We compared it with Sarvam Translate and Mayura on spoken notes in four languages: the 105B alone kept the meaning of all four.
 
+## Talking to somebody on the page
+
+1. The reader presses the sign at the end of a passage. `engine/line.ts` asks for the microphone first, so nobody is called in vain.
+2. `/api/talk` does two things at once. The 105B gives somebody on the page their first words, in the reader's language. In a book that is not built in, it also chooses who comes: a person or an animal in a story, a thing in a lesson, and never a real person of history. Meanwhile `lib/talk.ts` asks Voice Agents for an address. It carries a signature, works once, and is the only thing the browser gets to see.
+3. The browser opens that address and says who is speaking, what has been read, and how to begin. Both agents are told the same ([`voice-agents.md`](voice-agents.md)). One has a deep voice, the other a bright one.
+4. `public/mic.js` hands over the reader's voice in pieces of 30 milliseconds. The answer comes in pieces too. `engine/sound.ts` plays them without a gap, and falls silent the moment the reader cuts in.
+5. `Stage.face` turns the camera to whoever is talking. If they had left the page, they come back for as long. The words stand in the margin.
+6. The talk ends when either says goodbye, when the page is left, or after three minutes. The microphone is let go at once.
+
+We speak the documented WebSocket protocol ourselves. Sarvam's package for it brings a second Node, a compiler and native audio modules into the install, and we need about a hundred lines.
+
 ## Lending a voice
 
 1. The owner reads one line aloud, up to 15 seconds. The browser turns it into a WAV.
@@ -117,7 +132,7 @@ A book that is longer than one world goes on. What is left of it waits in the br
 
 ## Decisions worth knowing
 
-- **The director is one object in seven layers.** Each file adds one job: what the reader keeps, making, the library, speaking, notes, reading, remembering.
+- **The director is one object in eight layers.** Each file adds one job: what the reader keeps, making, the library, speaking, notes, talking, reading, remembering.
 - **The rules are a pure function.** `reduce(game, event)` returns the next state. It knows nothing about React, Three.js or Sarvam, so it can be tested directly.
 - **The stage knows nothing about the game.** It only has verbs such as read, forget, restore and break.
 - **The key stays on the server.** `lib/sarvam.ts` imports `server-only`, so the build fails if browser code imports it.
@@ -136,6 +151,8 @@ A book that is longer than one world goes on. What is left of it waits in the br
 | A piece of a reading is not understood | The page waits, and the next piece catches up |
 | Nobody can listen to a reading | A line that says so. Pressing the words paints them instead |
 | Translation fails | The world opens in English |
+| The voice agents are not set up | Nobody offers to talk |
+| Nobody answers a call, or the line breaks | A line that says so. The page is as it was |
 | A lent voice cannot be reached | The narrator reads that line instead |
 | The librarian finds nothing free | A line that says so, and asks for a writer or a feeling instead |
 | A free library is slow or refuses | The request is tried again twice, then that book is not offered |

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Director } from "@/engine/director";
-import type { View } from "@/engine/view";
+import { aside, type View } from "@/engine/view";
 import { turnNote } from "@/lib/client";
 import { langOf, tagOf } from "@/lib/language";
 import { beside, type Note } from "@/lib/notes";
@@ -43,7 +43,7 @@ function Beside({ n, lang, drop }: { n: Note; lang: Lang; drop: () => void }) {
 
 /** It lies at the end of a passage, for whoever has something to say about it. */
 export const Pen = ({ v, d }: { v: View; d: Director }) =>
-  !v.demo && !v.reading && !v.auto && v.noting === "no" && (
+  !v.demo && !v.reading && !v.auto && !aside(v) && (
     <button className="pen" aria-label="Leave a note here" title="Leave a note here" disabled={v.moving} onClick={() => void d.startNote()}>
       <Icon name="pen" />
     </button>

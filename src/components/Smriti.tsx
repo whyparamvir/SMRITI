@@ -30,27 +30,28 @@ const watchWidth = (f: () => void) => {
 let opened = false;
 const width = () => (matchMedia(WIDE).matches ? ((opened = true), "wide") : opened ? "narrowed" : "narrow");
 
-export function Smriti({ fonts }: { fonts: Fonts }) {
+type Props = { fonts: Fonts; canTalk: boolean };
+export function Smriti(props: Props) {
   const room = useSyncExternalStore(watchWidth, width, () => "wide");
   return (
     <>
-      {room !== "narrow" && <Laptop fonts={fonts} />}
+      {room !== "narrow" && <Laptop {...props} />}
       {room !== "wide" && <Phone />}
     </>
   );
 }
 
-function Laptop({ fonts }: { fonts: Fonts }) {
+function Laptop({ fonts, canTalk }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [director] = useState(() => new Director());
   const v = useSyncExternalStore(director.subscribe, director.snapshot, director.snapshot);
 
   useEffect(() => {
-    void director.start(canvas.current!, fonts);
+    void director.start(canvas.current!, fonts, canTalk);
     // Lets the development build be driven and measured from the console.
     if (process.env.NODE_ENV !== "production") Object.assign(window, { smriti: director });
     return () => director.stop();
-  }, [director, fonts]);
+  }, [director, fonts, canTalk]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {

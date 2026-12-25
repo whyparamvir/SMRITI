@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { allow } from "./limits";
 import { SarvamError } from "./sarvam";
 
-type ApiError = "bad_input" | "busy" | "resting" | "try_again" | "no_consent" | "nothing_seen";
+type ApiError = "bad_input" | "busy" | "resting" | "try_again" | "no_consent" | "nothing_seen" | "talked_out";
 export const fail = (error: ApiError, status: number) => Response.json({ error }, { status });
 
 const addressOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";

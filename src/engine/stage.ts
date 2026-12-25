@@ -118,6 +118,8 @@ type Actor = Omit<Buffers["things"][number], "then"> & {
 /** Where a thing is in the finished picture. */
 const PLACE = { x: 0, y: 0, turn: 0, size: 1, gone: 0 };
 const SOFT = 0.6;
+/** Someone smaller than this is a long way off. */
+const FAR = 0.4;
 /** So many seconds pass before the walls of a room, or the world outside, are out of sight. */
 const LEAVES = 0.9;
 
@@ -529,6 +531,38 @@ export class Stage {
     for (const k of ["x", "y", "z"] as const) void this.to(() => this.lean[k], (v) => aim === this.aim && (this.lean[k] = v), aim[k], thing === undefined ? 2.6 : 1.7, inOut);
   }
 
+  /** Somebody who is still on the way is seen where they are going. */
+  private bound(t: Actor) {
+    const [x, y] = t.then.findLast((d) => d.done && d.to)?.to ?? [t.pose.x, t.pose.y];
+    return { x, y };
+  }
+
+  /** Whoever came back to talk to the reader, and where they go again afterwards. */
+  private callers: { t: Actor; there: Deed }[] = [];
+  /** The camera goes to somebody on this page, and stays there while they talk. If they had gone, or gone far, they come back for as long. */
+  face(part: number, cues: (string | number)[]) {
+    this.turnAway();
+    for (const cue of cues) {
+      const i = this.things.findLastIndex((t) => t.part === part && t.cue === cue);
+      const t = this.things[i];
+      if (!t) continue;
+      const last = <K extends "size" | "turn" | "gone">(k: K) => t.then.findLast((d) => d.done && d[k] !== undefined)?.[k] ?? t.pose[k];
+      const { x, y } = this.bound(t);
+      const away = last("gone") > 0 || last("size") < FAR;
+      if (away) {
+        this.callers.push({ t, there: { cue: 0, over: 1.6, to: [x, y], size: last("size"), turn: last("turn"), gone: last("gone") ? 1 : 0 } });
+        this.act(t, { cue: 0, over: 1.2, to: [0, 0], size: 1, turn: 0, gone: 0 });
+      }
+      this.attend(i, away ? undefined : { x, y });
+    }
+  }
+  /** The talk is over, and the whole picture is seen again. */
+  turnAway() {
+    for (const { t, there } of this.callers) this.act(t, there);
+    this.callers = [];
+    this.attend();
+  }
+
   /** So many of a passage's words have been read. The picture has grown by as much, and whatever they named comes in. */
   read(part: number, words: number, of: number) {
     const room = this.rooms.find((r) => r.part === part && r.from <= words && words < r.to);
@@ -556,9 +590,7 @@ export class Stage {
       for (const deed of t.then) {
         if ((deed.part ?? t.part) !== part || deed.done || deed.at > words) continue;
         deed.done = true;
-        // Somebody who is still on the way is seen where they are going.
-        const [x, y] = t.then.findLast((d) => d.done && d.to)?.to ?? [t.pose.x, t.pose.y];
-        if (this.seen(t)) this.attend(i, { x, y });
+        if (this.seen(t)) this.attend(i, this.bound(t));
         this.act(t, deed);
       }
     });
@@ -765,6 +797,7 @@ export class Stage {
     this.u.uBrush.value = 0;
     this.drift = undefined;
     this.near = undefined;
+    this.callers = [];
     this.lean = { x: 0, y: 0, z: 0 };
     this.aim = { x: 0, y: 0, z: 0 };
   }

@@ -26,6 +26,10 @@ export type View = {
   /** What was said beside the passages of each book. */
   notes: Notes;
   noting: "no" | "hearing" | "writing";
+  /** Somebody in the book is talking with the reader. `said` is what they said last. */
+  talk: { name: string; said: string; there: boolean } | null;
+  /** The voice agents are set up, so somebody can. */
+  canTalk: boolean;
   /** The painted covers of the reader's own worlds. */
   covers: Record<string, Cover>;
   now: number;
@@ -94,6 +98,8 @@ export const FIRST: View = {
   progress: {},
   notes: {},
   noting: "no",
+  talk: null,
+  canTalk: false,
   covers: {},
   now: 0,
   ahead: 0,
@@ -130,6 +136,9 @@ export const FIRST: View = {
   skipped: false,
 };
 
+/** The reader is saying something beside the book, and the book waits. */
+export const aside = (v: View) => v.noting !== "no" || !!v.talk;
+
 /** What went wrong, in words a reader can use. */
 export const SAY: Record<string, string> = {
   offline: "The connection dropped. Check it, then try again.",
@@ -138,6 +147,7 @@ export const SAY: Record<string, string> = {
   resting: "The listeners are resting. You can still read, and hear “Watch it happen”.",
   deaf: "I can’t hear you right now. Press the words as you read them, and they are painted too.",
   bad_input: "That didn’t come through. Try once more.",
+  talked_out: "Everybody in the books has talked enough for today. Come back tomorrow, or read on.",
   try_again: "Something slipped. Please try again.",
   nothing_seen: "I could not see a page or a drawing there. Hold it flat, in good light, and fill the picture with it.",
   no_consent: "I need to hear you say that this is your own voice, and that you lend it. Please read the whole line aloud.",

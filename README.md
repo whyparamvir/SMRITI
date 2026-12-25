@@ -43,6 +43,12 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 
   ![The words “a ghost story for a stormy night”, above old title pages with the names of books and their authors](docs/screens/library.jpg)
 
+- **Talk to somebody on the page.** Press the sign at the end of a passage, and speak. Count Dracula answers from beside his fire, the Cheshire Cat fills in again around its grin, and in the lesson on rain a raindrop does. They answer aloud, in your language, and you can cut in at any time. They know what you have read and nothing after it, so they cannot give the story away. In a book you made or found, Sarvam chooses who comes.
+
+  ![Four talks, with the answers in red beside the page. The Scarecrow in English, Rahmat in Punjabi, a raindrop in Tamil, and Alice in Hindi, still falling.](docs/screens/talk.jpg)
+
+  *Four real answers. Asked in Punjabi what is in his big bag, Rahmat laughs: "There is an elephant in it!"*
+
 - **Read for school.** *How a Leaf Makes Food*. *The Water Cycle*. *The Monkey and the Crocodile*, a fable from the Panchatantra. One short passage at a time, in large letters. A child can read it aloud, or let the narrator do it.
 - **Leave a note in the margin.** Press the pen at the end of a passage and say what it makes you think of. Your words are written beside it, without the ums, in the language you spoke. They travel with the book when you send it. A reader who does not know that language presses the note and reads it in their own.
 
@@ -102,6 +108,7 @@ Every call to a Sarvam model goes through one file, [`src/lib/sarvam.ts`](src/li
 | **Sarvam Prism** | Judges which facts a retelling or an answer contains, and which it contradicts. Also decides whether a pasted page is fit to become a world | [`recall.ts`](src/lib/recall.ts), used by [`api/recall/route.ts`](src/app/api/recall/route.ts) and [`api/answer/route.ts`](src/app/api/answer/route.ts) |
 | **Sarvam 105B** | Works on a told, typed or photographed page in two jobs at once. As a writer, it notes the fact to remember in each part and the question to ask. As a director, it decides what is seen at which word, and what it does there. Uses the conversational version, which answers in about a second. It also finds the first page of an old book, and puts a note into another language without losing its warmth | [`anypage.ts`](src/lib/anypage.ts), used by [`api/world/route.ts`](src/app/api/world/route.ts) |
 | **Managed Agents** | The librarian. It understands a wish in any language, searches two free libraries on the web, and answers with real books. The app creates and deploys the agent itself, from code, the first time it is asked | [`librarian.ts`](src/lib/librarian.ts), [`agents.ts`](src/lib/agents.ts), [`api/library/route.ts`](src/app/api/library/route.ts) |
+| **Voice Agents** | Hold the conversation with somebody on the page: they listen, think, speak, and stop when the reader cuts in. The browser talks to them directly, over an address our server asks for and that works once. The 105B casts who answers, and gives them their first words | [`talk.ts`](src/lib/talk.ts), [`line.ts`](src/engine/line.ts), [`api/talk/route.ts`](src/app/api/talk/route.ts), and [what the agents are told](docs/voice-agents.md) |
 | **Dictate** | Writes a spoken note into the margin the way its speaker would have written it | [`api/note/route.ts`](src/app/api/note/route.ts), [`margin.ts`](src/engine/margin.ts) |
 | **Bulbul v3** | Speaks as the narrator and the characters | [`speakers.ts`](src/lib/speakers.ts) and [`api/speak/route.ts`](src/app/api/speak/route.ts). English lines for the built-in worlds are recorded once by [`voices.mjs`](scripts/voices.mjs) |
 | **Sarvam Translate** | Translates the built-in worlds into six more languages, and the lines about a drawing into the reader's | [`api/translate/route.ts`](src/app/api/translate/route.ts), [`drawing.ts`](src/lib/drawing.ts) |
@@ -166,7 +173,7 @@ npm run typecheck
 npm run build
 ```
 
-Without a key you can still read the built-in worlds, and hear them in English. Everything else needs one.
+Without a key you can still read the built-in worlds, and hear them in English. Everything else needs one. Talking to somebody on the page needs two voice agents of your own as well: [`docs/voice-agents.md`](docs/voice-agents.md) has everything they are told.
 
 ## Privacy and safety
 
@@ -175,6 +182,8 @@ Without a key you can still read the built-in worlds, and hear them in English. 
 - What you send to someone travels in the link or the file itself. The book, its notes and the names are in the part of the link after `#`, which browsers never pass on to a server. WhatsApp carries it, so whoever has the link can read it.
 - Links and files from other people are checked against a strict shape before anything in them is used.
 - Recordings, answers, notes, wishes, pages and drawings go through our server to Sarvam to be processed. Our server does not save them. Sarvam's own terms apply to what it receives.
+- When you talk to somebody on a page, your voice goes from your browser straight to Sarvam Voice Agents, with the title and what you have read so far. No name goes with it. Sarvam keeps recordings and transcripts of such talks for as long as the owner of the agents has set.
+- Whoever answers is an AI voice, and the screen says so. They are told never to ask for anything private, to stay fit for a family, and to say plainly that they are an AI if asked.
 - A lent voice is never saved at Sarvam as a voice. The sample goes with each line that is spoken, and only with a permit our server signed after hearing its owner agree. The permit fits that one sample and runs out after 90 days.
 - The consent check hears words. It cannot tell whether the person speaking is who they say they are.
 - Word files are opened in the browser. Only the part you are reading, and the part after it, is sent. A PDF is sent three pages at a time, as you read on.
@@ -196,6 +205,7 @@ Without a key you can still read the built-in worlds, and hear them in English. 
 - **A retelling can last up to 100 seconds,** a book you tell up to 200, a note up to 28, and a book you read aloud up to ten minutes. Then the microphone stops.
 - **Everything stays in one browser.** Clear its data and it is gone. The shelf holds twenty books of your own, and each few pages of a long one count as a book.
 - **Books made from a page look simpler** than the built-in ones. The model picks emoji for each part. Some of them become figures we painted for our own books, and the rest are emoji redrawn in letters. It also picks what each of them does, from eleven movements, and is sometimes wrong.
+- **A talk lasts three minutes at most,** four people can talk at the same time, and there are about thirty talks a day for everybody together, because each is paid for by the minute. We tested it with AI voices asking the questions, in four languages. If somebody is asked for the ending, they say that you must read on. Nobody on a page can know the book better than the model does, and it may still get something wrong.
 - **The librarian takes about ten seconds,** and knows only what is free. If you ask for a book that is not, it offers its closest free relatives. It can miss a good one.
 - **What happens in the built-in books was staged by hand,** with AI, for each chapter. The scenes are not generated while you read.
 - **The classics are retellings,** written with AI, in about 430 words each. The originals are out of copyright in India and free to read.
@@ -204,7 +214,7 @@ Without a key you can still read the built-in worlds, and hear them in English. 
 
 ```text
 src/
-  app/          the page, the fonts, and twelve API routes
+  app/          the page, the fonts, and thirteen API routes
   components/   what you read and press (React)
   engine/       the painted world, sound, microphone, and the director that runs them
   lib/          game rules, scoring, reviews, the memory book, links, world text, consent, Sarvam client

@@ -12,6 +12,7 @@ import { Act } from "./Icon";
 import { Notice } from "./Make";
 import { Margin, Noting, Pen } from "./Margin";
 import { Orb } from "./Orb";
+import { Ask, Said, Talking, whom } from "./Talk";
 
 export function Read({ v, d }: { v: View; d: Director }) {
   return isBook(v.game.world!) ? <Book v={v} d={d} /> : <Line v={v} d={d} />;
@@ -45,6 +46,7 @@ function Reading({ v, d }: { v: View; d: Director }) {
   const last = v.game.step === v.game.world!.beats.length - 1;
   const busy = v.reading || v.auto;
   if (v.noting !== "no") return <Noting v={v} d={d} />;
+  if (v.talk) return <Talking v={v} d={d} />;
   if (v.demo)
     return v.skipped ? null : <Act name="next" label="Skip ahead" disabled={v.moving} onClick={d.skipAhead} />;
   return (
@@ -73,8 +75,9 @@ function Line({ v, d }: { v: View; d: Director }) {
         <p className="passage" key={v.game.step} lang={tagOf(text)}>
           <Words v={v} d={d} text={text} />
           <Pen v={v} d={d} />
+          <Ask v={v} d={d} />
         </p>
-        <Margin v={v} d={d} />
+        {v.talk ? <Said v={v} /> : <Margin v={v} d={d} />}
         <Reading v={v} d={d} />
         <Marks v={v} />
         {(v.notice || world.madeByAI) && (
@@ -109,7 +112,7 @@ function Book({ v, d }: { v: View; d: Director }) {
     fit();
     addEventListener("resize", fit);
     return () => removeEventListener("resize", fit);
-  }, [step, v.lines, v.notes]);
+  }, [step, v.lines, v.notes, v.talk?.said]);
 
   return (
     <>
@@ -128,8 +131,9 @@ function Book({ v, d }: { v: View; d: Director }) {
         <div className="text" key={step} ref={sheet} lang={tagOf(text)}>
           <Words v={v} d={d} text={text} />
           <Pen v={v} d={d} />
+          <Ask v={v} d={d} />
         </div>
-        <Margin v={v} d={d} />
+        {v.talk ? <Said v={v} /> : <Margin v={v} d={d} />}
         <Reading v={v} d={d} />
         <Notice v={v} />
       </section>
@@ -149,6 +153,13 @@ export function Onward({ v, d }: { v: View; d: Director }) {
 /** The story is over and nothing was asked. The picture stays whole for as long as anybody likes. */
 export function Heard({ v, d }: { v: View; d: Director }) {
   const world = v.game.world!;
+  if (v.talk)
+    return (
+      <section className="heard-out">
+        <Said v={v} />
+        <Talking v={v} d={d} />
+      </section>
+    );
   return (
     <section className="heard-out">
       {v.readByYou && !v.auto ? <h2>You read it all.</h2> : <h2 lang={tagOf(heading(v))}>{heading(v)}</h2>}
@@ -156,8 +167,10 @@ export function Heard({ v, d }: { v: View; d: Director }) {
       <div className="acts">
         <Act main name="memory" label="Memorize" disabled={v.moving} onClick={() => void d.letGo()} />
         <Act name="again" label={v.readByYou ? "Hear yourself" : "Again"} disabled={v.moving} onClick={() => void d.again()} />
+        {v.canTalk && <Act name="chat" label={whom(v)} disabled={v.moving} onClick={() => void d.startTalk()} />}
         <Onward v={v} d={d} />
       </div>
+      {!world.more && v.notice && <p className="notice">{v.notice}</p>}
     </section>
   );
 }

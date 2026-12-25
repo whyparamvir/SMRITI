@@ -18,3 +18,14 @@ export function allow(address: string, now: number, cost = 1): boolean {
   if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] > WINDOW_MS) hits.delete(k);
   return true;
 }
+
+const DAY_MS = 24 * 60 * 60_000;
+/** Talks are paid for by the minute, from the same credit as everything else. This many a day, for all readers together, leave enough for the rest. */
+export const TALKS_A_DAY = 30;
+let talks: number[] = [];
+export function mayTalk(now: number): boolean {
+  talks = talks.filter((t) => now - t < DAY_MS);
+  if (talks.length >= TALKS_A_DAY) return false;
+  talks.push(now);
+  return true;
+}

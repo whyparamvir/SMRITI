@@ -142,14 +142,8 @@ export class Sound {
     const buffer = await c.decodeAudioData(data.slice(0));
     if (turn !== this.turn) return;
     const source = c.createBufferSource();
-    const g = c.createGain();
     source.buffer = buffer;
-    g.gain.value = 1.15;
-    source.connect(g);
-    g.connect(this.out);
-    const send = c.createGain();
-    send.gain.value = 0.12;
-    g.connect(send).connect(this.room);
+    source.connect(this.voice());
     await new Promise<void>((resolve) => {
       const done = () => {
         if (this.now?.source === source) this.now = null;
@@ -161,6 +155,37 @@ export class Sound {
       source.onended = done;
       source.start(0, from, length);
     });
+  }
+
+  /** A voice that arrives piece by piece: when its next piece begins, and the pieces that wait or sound. */
+  private live = { next: 0, pieces: new Set<AudioBufferSourceNode>() };
+  /** Adds a piece to that voice. Tells in how many seconds it will be heard. */
+  flow(samples: Float32Array<ArrayBuffer>, rate: number): number {
+    const { ctx: c, live } = this;
+    if (!c || !samples.length) return 0;
+    const buffer = c.createBuffer(1, samples.length, rate);
+    buffer.copyToChannel(samples, 0);
+    const source = c.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.voice());
+    // A little ahead, so that a late piece leaves no gap.
+    if (live.next < c.currentTime) live.next = c.currentTime + 0.2;
+    source.onended = () => live.pieces.delete(source);
+    live.pieces.add(source);
+    source.start(live.next);
+    live.next += buffer.duration;
+    return live.next - buffer.duration - c.currentTime;
+  }
+
+  /** The way out for voices, with a little of the room around them. */
+  private voice(): GainNode {
+    const g = this.ctx!.createGain();
+    const send = this.ctx!.createGain();
+    g.gain.value = 1.15;
+    send.gain.value = 0.12;
+    g.connect(this.out);
+    g.connect(send).connect(this.room);
+    return g;
   }
 
   /** How much of the current voice has been heard, from 0 to 1. */
@@ -176,6 +201,8 @@ export class Sound {
   /** Stops the voice that is speaking, if any. */
   hush() {
     this.turn++;
+    for (const piece of this.live.pieces) piece.stop();
+    this.live = { next: 0, pieces: new Set() };
     const n = this.now;
     this.now = null;
     if (!n) return;

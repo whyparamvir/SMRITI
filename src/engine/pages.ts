@@ -3,13 +3,13 @@ import { wordsOf } from "@/lib/follow";
 import { nextChapter } from "@/lib/progress";
 import type { World } from "@/lib/types";
 import { Follower } from "./follower";
-import { Margin } from "./margin";
 import { nextPages } from "./rest";
 import { keepRecording, readingOf, saveReading } from "./shelf";
-import { pause, SAY } from "./view";
+import { Talking } from "./talk";
+import { aside, pause, SAY } from "./view";
 
 /** Opens a world and reads through it: page by page, aloud, or being read to. */
-export abstract class Pages extends Margin {
+export abstract class Pages extends Talking {
   /** Everything the reader has said about this world since it was opened. */
   protected said: string[] = [];
 
@@ -69,7 +69,7 @@ export abstract class Pages extends Margin {
   next = async () => {
     const { game, moving, reading } = this.view;
     const { world, step } = game;
-    if (game.phase !== "read" || moving || !world || reading || this.view.noting !== "no") return;
+    if (game.phase !== "read" || moving || !world || reading || aside(this.view)) return;
     // Someone who turns the pages quickly must not close the book by accident.
     const now = performance.now();
     const last = step === world.beats.length - 1;
@@ -91,6 +91,7 @@ export abstract class Pages extends Margin {
   letGo = async () => {
     const { game, moving } = this.view;
     if (game.phase !== "heard" || moving || !game.world) return;
+    this.hangUp();
     this.hush();
     const visit = this.visit;
     const known = this.known(game.world);
@@ -148,7 +149,7 @@ export abstract class Pages extends Margin {
   /** The reader reads aloud. SMRITI follows, and keeps the recording. */
   readMyself = async () => {
     const { game, moving } = this.view;
-    if (this.opening || this.follower || moving || this.view.noting !== "no" || game.phase !== "read" || !game.world) return;
+    if (this.opening || this.follower || moving || aside(this.view) || game.phase !== "read" || !game.world) return;
     this.opening = true;
     this.hush();
     this.sound.wake();
@@ -187,7 +188,7 @@ export abstract class Pages extends Margin {
   /** The reader presses a word: everything up to it has been read. It works with or without a microphone. */
   readTo = (step: number, word: number) => {
     const { game, moving, auto } = this.view;
-    if (moving || auto || this.view.noting !== "no" || game.phase !== "read" || step < game.step) return;
+    if (moving || auto || aside(this.view) || game.phase !== "read" || step < game.step) return;
     const words = this.wording.starts[step] + word;
     this.follower?.move(words);
     if (!this.cover(words)) return;
@@ -222,7 +223,7 @@ export abstract class Pages extends Margin {
 
   /** The narrator takes over from the passage the reader is at. */
   readToMe = async () => {
-    if (this.view.moving || this.view.reading || this.view.auto || this.view.noting !== "no" || this.view.game.phase !== "read") return;
+    if (this.view.moving || this.view.reading || this.view.auto || aside(this.view) || this.view.game.phase !== "read") return;
     this.sound.wake();
     this.set({ auto: true, held: false, notice: "" });
     await this.playThrough();

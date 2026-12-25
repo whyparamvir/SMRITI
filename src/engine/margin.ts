@@ -2,15 +2,15 @@ import { writeNote } from "@/lib/client";
 import { NOTE_MAX, withNotes, withoutNote } from "@/lib/notes";
 import { Speaker } from "./speaker";
 import { recordNote, type Recorder } from "./teller";
-import { explain } from "./view";
+import { aside, explain } from "./view";
 
 /** Notes in the margin: said aloud beside a passage, written down, and handed on with the book. */
 export abstract class Margin extends Speaker {
   private noting: { recorder: Recorder; book: string; beat: string } | null = null;
 
   startNote = async () => {
-    const { game, moving, reading, auto, noting } = this.view;
-    if (this.opening || moving || reading || auto || noting !== "no" || game.phase !== "read" || !game.world) return;
+    const { game, moving, reading, auto } = this.view;
+    if (this.opening || moving || reading || auto || aside(this.view) || game.phase !== "read" || !game.world) return;
     this.opening = true;
     this.hush();
     this.sound.wake();

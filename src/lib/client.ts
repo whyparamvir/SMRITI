@@ -1,3 +1,4 @@
+import type { Guest } from "./guests";
 import type { Found } from "./librarian";
 import type { Beat, Lang, Score, Voice, World } from "./types";
 import { vault } from "./vault";
@@ -57,6 +58,12 @@ export async function findBooks(wish: string): Promise<Found[]> {
 }
 export async function takeBook(address: string): Promise<{ title: string; author?: string; text: string }> {
   return (await call(`library?address=${encodeURIComponent(address)}`)).json();
+}
+
+/** Where to talk to somebody in a book, with whom, and how the conversation begins. */
+export type Call = { address: string; name: string; start: { agent_variables: Record<string, string>; initial_language_name: string; initial_bot_message?: string } };
+export async function callUp(asked: { book: string; read: string; page: string; guest?: Guest; lang: Lang }): Promise<Call> {
+  return (await call("talk", asked)).json();
 }
 
 /** A voice its owner has lent, with the server's signature that they agreed. */
