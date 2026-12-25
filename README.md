@@ -10,7 +10,7 @@
 
 *Smriti* means memory. It is a shelf of books that paint themselves. You read one aloud, chapter by chapter. Say “Rabbit”, and the word flies into the picture, bursts into letters, and a rabbit runs in. Say that the Cat vanished, and it does, from the tip of its tail to its grin. You can stop there: it is a book. Or you can turn on memory mode. Then the page disappears, the colour drains out, and the letters blow away. To bring the picture back, you say what you remember, in your own language. The parts you remember return. The parts you miss stay as faint outlines until you answer a question about them. If you never come back, the book fades on its shelf.
 
-**Open it on a laptop: [smriti-ten-pi.vercel.app](https://smriti-ten-pi.vercel.app/).** A short video is coming this week.
+**Open it on a laptop: [smriti-ten-pi.vercel.app](https://smriti-ten-pi.vercel.app/).** Or [watch it for a minute](https://smriti-ten-pi.vercel.app/demo.mp4). The clip is silent, and its reader is simulated at a normal reading pace.
 
 ## What you can do in it
 
@@ -166,7 +166,7 @@ Without a key you can still read the built-in worlds, and hear them in English. 
 
 ## In progress
 
-- A short video.
+- A longer video with sound, showing every feature.
 - A fresh set of retellings, to test the reworded facts cleanly.
 
 ## Project layout
