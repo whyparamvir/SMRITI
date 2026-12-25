@@ -175,6 +175,8 @@ npm run build
 
 Without a key you can still read the built-in worlds, and hear them in English. Everything else needs one. Talking to somebody on the page needs two voice agents of your own as well: [`docs/voice-agents.md`](docs/voice-agents.md) has everything they are told.
 
+To put it online, import the repository in Vercel and set the same variables there. They are read when the app is built, so deploy again after changing them.
+
 ## Privacy and safety
 
 - The API key is read only on the server and is never sent to the browser.
