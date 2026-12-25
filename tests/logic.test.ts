@@ -145,7 +145,7 @@ describe("any page", () => {
     expect(w.madeByAI).toBe(true);
   });
   it("survives a careless plan", () => {
-    const w = buildWorld("p", lines, plan([beat(4), beat(2), beat(99)]), readCast("2 | Two | 🐂 | - | -\n4 | Four | → | - | -\n4 | Four | 🇮🇳 | - | -\n4 | Four | 🤲 | - | -\n4 | Four | 🦲 | - | -"))!;
+    const w = buildWorld("p", lines, plan([beat(4), beat(2), beat(99)]), readCast("2 | Two | 🐂 | - | -\n4 | Four | → | - | -\n4 | Four | 🇮🇳 | - | -\n4 | Four | 🤲 | - | -\n4 | Four | 🚽 | - | -\n4 | Four | 🗑️ | - | -\n4 | Four | 🗾 | - | -\n4 | Four | 🦲 | - | -"))!;
     expect(w.beats.map((b) => b.passage)).toEqual(["One. Two. Three.", "Four."]);
     expect(w.beats.map((b) => b.emoji)).toEqual([["🐂"], ["📖"]]);
   });

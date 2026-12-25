@@ -73,8 +73,8 @@ const canDo = (does: Does, place: Place, after: number) =>
   place === "far" || place === "sky" ? ["fall", "grow", "tremble"].includes(does) : !["leave", "vanish"].includes(does) || after >= LASTS;
 /** Whoever comes back stands beside those who are new there, on one side and then on the other. */
 const BESIDE = [-140, 180, -250];
-/** Those who stand in the same passage stand next to each other. */
-const NEXT = [0, 122, -116, 226, -214];
+/** How much of whoever comes next may stand behind its neighbour. */
+const BEHIND = 0.28;
 
 /** Any page becomes one landscape. Each passage has its own stretch of it, and brings its people, places and things there. */
 export function pageScene(world: World): Sheet {
@@ -111,13 +111,16 @@ export function pageScene(world: World): Sheet {
     const t = tones(0.06 + (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) * 0.98);
     return [0, 1, 2].map((i) => c[i] * 0.56 + t[i] * 0.44) as RGB;
   };
-  /** Paints one thing with its foot, or its middle if it hangs, at x, y. Returns where it stands. */
-  const put = (part: number, sign: string, x: number, y: number, tall: number, z: number, hangs: boolean) => {
+  const sizeOf = (sign: string, tall: number) => {
     const known = paintedAs(sign);
     // A long animal is painted smaller, so that it leaves its neighbours in sight.
     const long = known ? known.size[0] / known.size[1] : 1;
     const h = Math.min(tall * (known?.tall ?? 1), 370 / long);
-    const w = h * long;
+    return { known, h, w: h * long };
+  };
+  /** Paints one thing with its foot, or its middle if it hangs, at x, y. Returns where it stands. */
+  const put = (part: number, sign: string, x: number, y: number, tall: number, z: number, hangs: boolean) => {
+    const { known, h, w } = sizeOf(sign, tall);
     const left = Math.max(LEFT, Math.min(RIGHT - w, x - w / 2));
     const top = hangs ? y - h / 2 : y - h * (known ? 1 : 0.96);
     if (!hangs) shade(s, part, left + w / 2, y - 4, w * 0.46, 13, z - 0.1, m.ground[1]);
@@ -138,6 +141,18 @@ export function pageScene(world: World): Sheet {
     let returned = 0;
     const { passage } = world.beats[part];
     const seen = new Map<Place, number>();
+    const taken = new Map<Place, [number, number]>();
+    /** The middle of a free spot beside those of this passage who are there already, first on the side with more room. */
+    const beside = (place: Place, middle: number, w: number, again: number) => {
+      const [l, r] = taken.get(place) ?? [middle, middle];
+      const right = r + w * (0.5 - BEHIND);
+      const left = l - w * (0.5 - BEHIND);
+      const fits = [right + w / 2 <= RIGHT, left - w / 2 >= LEFT];
+      const goes = again % 2 === (x > (LEFT + RIGHT) / 2 ? 0 : 1);
+      const at = !taken.has(place) ? middle : (goes ? fits[0] || !fits[1] : fits[0] && !fits[1]) ? right : left;
+      taken.set(place, [Math.min(l, at - w / 2), Math.max(r, at + w / 2)]);
+      return at;
+    };
     if (things.some((t) => t.place === "water")) pond(s, part, x, back ? 940 : 990, m);
     for (const { sign, place, cue, share } of things) {
       const { from, live } = COMES[place];
@@ -169,13 +184,20 @@ export function pageScene(world: World): Sheet {
       const paint = (...where: [x: number, y: number, tall: number, z: number, hangs: boolean]) => cast.set(sign, { thing: s.things.at(-1)!, ...put(part, sign, ...where) });
       const alone = things.length === 1;
       if (place === "far") paint(x + again * 90 - 20, y + again * 14, tall * (again ? 0.62 : back ? 1 : 0.86), z + again * 0.2, false);
-      else if (place === "near" || place === "water") paint(x + (things.some((t) => t.place === "far") ? 34 : -20) + NEXT[again % NEXT.length], y - (back ? 62 : 0) + again * 12, tall * (back ? 0.84 : 1) * (again ? 0.74 : 1), z - (back ? 0.4 : 0) + again * 0.2, false);
+      else if (place === "near" || place === "water") {
+        const size = tall * (back ? 0.84 : 1) * (again ? 0.76 : 1);
+        const at = beside(place, x + (things.some((t) => t.place === "far") ? 34 : -20), sizeOf(sign, size).w, again);
+        paint(at, y - (back ? 62 : 0) + again * 12, size, z - (back ? 0.4 : 0) + again * 0.2, false);
+      }
       else if (place === "held") {
         // Small things are held up to the light, over whoever they belong to.
         const [u, v, k] = [x + (alone ? 0 : 74), y + (alone ? 110 : 0) - (back ? 70 : 0) - again * 170, alone ? 1.35 : 1];
         disc(s, u, v, tall * 0.78 * k, ramp(m.sun, m.accent, m.sky[2]), part, z - 0.5, { size: 13, gap: 14, alpha: 0.42, glow: 0.35 });
         paint(u, v, tall * k, z, true);
-      } else paint(x + again * 110, y + (back ? 66 : 0) - (place === "air" ? 0 : again * 40), tall * (again ? 0.7 : 1), z, true);
+      } else {
+        const size = tall * (again ? 0.7 : 1);
+        paint(beside(place, x, sizeOf(sign, size).w, again), y + (back ? 66 : 0) - (place === "air" ? 0 : again * 40), size, z, true);
+      }
     }
     s.rest(part);
     // One road runs through the whole story, from each passage to the next.
