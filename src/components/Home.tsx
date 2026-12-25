@@ -11,7 +11,7 @@ import { DAY, vitality } from "@/lib/review";
 import { titleIn } from "@/lib/translations";
 import type { World } from "@/lib/types";
 import { FIRST_BOOK, WORLDS } from "@/lib/worlds";
-import { Act, Icon } from "./Icon";
+import { Act, Icon, type IconName } from "./Icon";
 import { WAYS } from "./Make";
 
 export function Title({ v, d }: { v: View; d: Director }) {
@@ -24,7 +24,7 @@ export function Title({ v, d }: { v: View; d: Director }) {
         <small>SMRITI</small>
       </h1>
       <p className="line">Books you watch as you read.</p>
-      <p>{fading ? `“${world.title}” is fading. Tell it once more.` : "Read one aloud, and every scene paints itself."}</p>
+      <p>{fading ? `“${world.title}” is fading. Tell it once more.` : "Read a classic aloud, or bring your own book, and every scene paints itself."}</p>
       {v.ready ? (
         <div className="acts">
           <Act main label={fading ? "Bring it back" : "Enter"} onClick={d.begin} />
@@ -74,14 +74,25 @@ function Card({ v, d, world }: { v: View; d: Director; world: World }) {
 const ROW = 6;
 
 /** Something to do that stands among the covers. The last one in a list is as wide as it takes to fill the row. */
-function Door({ label, wide = 1, disabled, onClick, children }: { label: string; wide?: number; disabled: boolean; onClick: () => void; children: ReactNode }) {
+function Door({ label, about, wide = 1, disabled, onClick, children }: { label: string; about: string; wide?: number; disabled: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button className="card door" disabled={disabled} onClick={onClick} style={{ gridColumn: `span ${wide}` }}>
       <strong>{children}</strong>
       <span>{label}</span>
+      <p>{about}</p>
     </button>
   );
 }
+
+/** What the page of every book can do. */
+const EVERY: { icon: IconName; name: string; about: string }[] = [
+  { icon: "mic", name: "Read aloud", about: "The picture paints itself as you speak." },
+  { icon: "listen", name: "Listen", about: "Be read to, in eleven languages." },
+  { icon: "chat", name: "Talk", about: "Ask the characters anything. They answer." },
+  { icon: "pen", name: "Leave a note", about: "Say it, and it is written in the margin." },
+  { icon: "memory", name: "Memorize", about: "Tell it back, and the picture returns." },
+  { icon: "share", name: "Share", about: "Send a book to your family or your class." },
+];
 
 /** Every book, closed. All of them stand in one even block, each of them once: first what is new, then what was read last. */
 export function Home({ v, d }: { v: View; d: Director }) {
@@ -122,12 +133,12 @@ export function Home({ v, d }: { v: View; d: Director }) {
             <Card key={w.id} v={v} d={d} world={w} />
           ))}
         {find && (
-          <Door label="Any other classic" wide={make ? 1 : left} disabled={v.moving} onClick={d.openLibrary}>
+          <Door label="Find any classic" about="Describe the story you want, and get a real book." wide={make ? 1 : left} disabled={v.moving} onClick={d.openLibrary}>
             <Icon name="search" />
           </Door>
         )}
         {make && (
-          <Door label="Make your own book" wide={left} disabled={v.moving} onClick={d.openMake}>
+          <Door label="Make your own book" about="Your story, your PDF or your voice becomes a painted book." wide={left} disabled={v.moving} onClick={d.openMake}>
             {WAYS.map(({ name, icon }) => (
               <small key={name}>
                 <Icon name={icon} />
@@ -137,6 +148,18 @@ export function Home({ v, d }: { v: View; d: Director }) {
           </Door>
         )}
       </div>
+      <section className="every">
+        <h3>In every book</h3>
+        <ul>
+          {EVERY.filter((e) => e.icon !== "chat" || v.canTalk).map(({ icon, name, about }) => (
+            <li key={name}>
+              <Icon name={icon} />
+              <strong>{name}</strong>
+              <p>{about}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </section>
   );
 }

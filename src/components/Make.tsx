@@ -11,9 +11,9 @@ const ACCEPT = "image/*,audio/*,.opus,.pdf,.docx,.txt,application/pdf,applicatio
 
 /** Three ways to begin a book. The same three signs stand on the start page. */
 export const WAYS = [
-  { name: "Write", icon: "pen", about: "Type it, or paste it" },
-  { name: "Upload", icon: "upload", about: "A PDF, a picture, a Word file or a recording" },
-  { name: "Record", icon: "mic", about: "Tell it aloud, in any language" },
+  { name: "Write", icon: "pen", about: "Type a story, or paste one" },
+  { name: "Upload", icon: "upload", about: "Your own book or page, as PDF, Word or photo. Or a drawing, or a voice note" },
+  { name: "Record", icon: "mic", about: "Tell a story aloud, in any language" },
 ] as const;
 
 /** A book of the reader's own: written, uploaded or told aloud. */
@@ -89,6 +89,7 @@ export function Make({ v, d }: { v: View; d: Director }) {
       <Notice v={v} />
       {ways && (
         <>
+          <p>Bring a story, or a book you already have. It becomes a painted book that you can read, hear and share.</p>
           <ul className="ways">
             {WAYS.map(({ name, icon, about }) => (
               <li key={name}>

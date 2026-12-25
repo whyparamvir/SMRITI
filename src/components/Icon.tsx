@@ -29,7 +29,7 @@ const PATHS = {
   check: "M5 12.600l4.700 4.700L19.200 7.200",
   ahead: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M12 7.800v4.600l3 1.900",
 };
-type IconName = keyof typeof PATHS;
+export type IconName = keyof typeof PATHS;
 
 /** Drawn with one thin line, like the rings around the globes. */
 export const Icon = ({ name }: { name: IconName }) => (

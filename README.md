@@ -28,7 +28,7 @@ Everybody means to read more, and then the evening goes to a screen that moves. 
 3. Press **Read aloud**, allow the microphone, and read at your own pace. No microphone? Press the words as you go.
 4. Under the page, press **Talk to the Cheshire Cat**, and ask it something. It answers aloud, in your language.
 5. At the end, press **Memorize**, and tell it back in English or any of ten Indian languages.
-6. Go back to the start page, press **Any other classic**, and say what you feel like reading, in any language.
+6. Go back to the start page, press **Find any classic**, and say what kind of story you want, in any language.
 
 In a hurry? **Watch it happen** on the first page shows the memory part by itself.
 
@@ -40,7 +40,7 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 
   ![Four places. Alice falls past shelves of books, jars and clocks. Dracula holds his lamp in a stone chamber with a window over the snow. The great head hangs over an emerald throne. Wendy sews Peter’s shadow on in the nursery, beside a sleeping brother.](docs/screens/rooms.jpg)
 
-- **Ask for any other classic.** Say what you feel like reading, or for whom, in any language: “something funny for a rainy day”, or “प्रेमचंद की कोई छोटी कहानी”. A Sarvam agent goes through Project Gutenberg and Wikisource and comes back with up to three free books, each with a line on why it suits you. Every one has been opened before it is offered, so none leads nowhere. Choose one, and it opens at its real first sentence, past the title page and the preface. The next pages are painted while you read these.
+- **Find any classic.** Say what kind of story you want, or for whom, in any language: “something funny for a rainy day”, or “प्रेमचंद की कोई छोटी कहानी”. A Sarvam agent goes through Project Gutenberg and Wikisource and comes back with up to three free books, each with a line on why it suits you. Every one has been opened before it is offered, so none leads nowhere. Choose one, and it opens at its real first sentence, past the title page and the preface. The next pages are painted while you read these.
 
   ![The words “a ghost story for a stormy night”, above old title pages with the names of books and their authors](docs/screens/library.jpg)
 
@@ -76,7 +76,7 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 - **Give a book to a class.** Send it to "Class 4B". Each pupil opens the link, signs with a name, reads, forgets and tells it back. At the end they send their telling to the teacher, whose memory book collects the class on one page.
 - **Watch it happen.** A labelled demonstration plays a short fable and remembers it in Hindi, Tamil and Bengali with Bulbul voices. No microphone needed. The scoring is the real one. If Sarvam cannot be reached, it uses saved scores.
 
-![The start page. A planet made of letters rises behind two even rows: nine painted covers, a way to any other classic, and one to make your own book by writing, uploading or recording.](docs/screens/home.jpg)
+![The start page. A planet made of letters rises behind two even rows: nine painted covers, a way to find any classic, and one to make your own book by writing, uploading or recording. Under them stands what you can do in every book.](docs/screens/home.jpg)
 
 *The start page: every book closed, each cover painted in letters*
 

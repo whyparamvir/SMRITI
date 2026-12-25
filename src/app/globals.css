@@ -406,6 +406,9 @@ option {
   letter-spacing: 0.12em;
   color: var(--gold);
 }
+.title p {
+  text-wrap: balance;
+}
 .title .acts {
   margin-top: var(--s2);
 }
@@ -444,7 +447,7 @@ canvas {
   --from: 30%;
 }
 /* The globe hangs in a night of its own. Only the words need more of it. */
-.stage:is([data-screen="make"], [data-screen="library"])::after {
+.stage[data-screen="make"]::after {
   background: linear-gradient(90deg, rgb(5 8 23 / 0.85) 24%, rgb(5 8 23 / 0.5) 38%, transparent 48%);
 }
 .home {
@@ -453,7 +456,7 @@ canvas {
   display: grid;
   align-content: start;
   gap: var(--s3);
-  padding: max(6.4rem, (100vh - 2 * var(--row) - 11rem) / 2) var(--edge) var(--s4);
+  padding: max(6.4rem, (100vh - 2 * var(--row) - 19.5rem) / 2) var(--edge) var(--s4);
 }
 .home header {
   display: flex;
@@ -476,6 +479,9 @@ canvas {
 }
 .home header button[aria-pressed="true"] {
   background: rgb(244 234 210 / 0.18);
+}
+.stage[data-screen="library"]::after {
+  background: linear-gradient(90deg, rgb(5 8 23 / 0.94) 36%, rgb(5 8 23 / 0.6) 48%, transparent 62%);
 }
 .hero {
   height: 50vh;
@@ -587,7 +593,7 @@ canvas {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: var(--s3);
+  gap: 0.6rem;
   aspect-ratio: auto;
   min-height: var(--row);
   background: radial-gradient(circle at 50% 40%, #2a3d80, #0e1740 85%);
@@ -598,6 +604,15 @@ canvas {
   padding: 0;
   background: none;
   text-align: center;
+}
+.door > p {
+  max-width: 24rem;
+  padding: 0 0.7rem;
+  font-size: max(1rem, 15px);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0.85;
 }
 .door > strong {
   display: flex;
@@ -619,12 +634,19 @@ canvas {
   font-style: normal;
   color: var(--bone);
 }
+/* In a small tile the words matter more than the sign. */
+@container (max-width: 12rem) {
+  .door > strong {
+    display: none;
+  }
+}
 @container (min-width: 24rem) {
   .door > strong {
     gap: 2.2rem;
   }
   .door > strong:has(em) {
     order: 1;
+    margin-top: 0.5rem;
   }
   .door > span {
     font-size: var(--t-lead);
@@ -632,6 +654,39 @@ canvas {
   .door em {
     display: block;
   }
+}
+/* What can be done in every book, a column under each cover. Nothing here can be pressed. */
+.every {
+  margin-top: var(--s2);
+}
+.every h3 {
+  font-size: var(--t-lead);
+  line-height: 1.6;
+}
+.every ul {
+  margin-top: 0.3rem;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+.every li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  align-content: start;
+  gap: 0.2rem 0.6rem;
+}
+.every .icon {
+  color: var(--gold);
+}
+.every strong {
+  font-weight: 400;
+}
+.every p {
+  grid-column: span 2;
+  font-size: max(1rem, 15px);
+  line-height: 1.4;
+  opacity: 0.8;
 }
 /* The chapters, one under another. The whole line reads, and only the word at its end does something else. */
 .chapters {
@@ -901,16 +956,51 @@ canvas {
   line-height: 1.6;
   border-bottom: 1px solid rgb(233 185 73 / 0.6);
 }
-.make :is(textarea, .wish, .fields input):focus-visible {
+.make :is(textarea, .fields input):focus-visible {
   outline: 0;
   border-color: var(--gold);
   box-shadow: 0 1px 0 var(--gold);
 }
-.make .wish {
-  width: 100%;
-  padding: var(--s1) 0 var(--s2);
+/* A search looks like a search. */
+.make.find {
+  width: min(42rem, 46vw);
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 4rem;
+  padding: 0 0.6rem 0 1.3rem;
+  border-radius: 99px;
+  background: rgb(244 234 210 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(244 234 210 / 0.25);
+}
+.field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.field > .icon {
+  flex: none;
+  color: var(--gold);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  outline: 0;
   font-size: 1.3rem;
-  border-bottom: 1px solid rgb(233 185 73 / 0.6);
+}
+.field .act {
+  flex: none;
+}
+.examples {
+  display: grid;
+  gap: var(--s2);
+}
+.examples .acts {
+  gap: 0.6rem;
+}
+.examples .act {
+  min-height: max(2.7rem, 44px);
+  font-size: var(--t-small);
 }
 .make[data-over] textarea {
   background: rgb(233 185 73 / 0.12);

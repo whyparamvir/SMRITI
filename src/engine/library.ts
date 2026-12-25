@@ -17,7 +17,7 @@ const NAME = 72;
 export abstract class Library extends Maker {
   openLibrary = () => {
     this.set({ screen: "library", notice: "", wish: "", found: [] });
-    void this.stage?.showMaking().then(() => this.stage?.warm(0.4));
+    void this.stage?.shelve();
   };
 
   wishFor = (wish: string) => this.set({ wish, notice: "" });
@@ -33,7 +33,7 @@ export abstract class Library extends Maker {
       this.teller = teller;
       this.set({ telling: true, wish: "" });
     } catch {
-      this.set({ notice: "I can’t reach a microphone. Allow it in the address bar, or write your wish below." });
+      this.set({ notice: "I can’t reach a microphone. Allow it in the address bar, or type it instead." });
     } finally {
       this.opening = false;
     }
@@ -51,7 +51,7 @@ export abstract class Library extends Maker {
       if (visit !== this.visit) return;
       this.set({ thinking: false, wish: text });
       if (text) await this.findBooks();
-      else this.set({ notice: "I didn’t hear any words. Try again, or write your wish." });
+      else this.set({ notice: "I didn’t hear any words. Try again, or type it." });
     } catch (e) {
       if (visit === this.visit) this.set({ thinking: false, notice: explain(e) });
     }
