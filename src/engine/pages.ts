@@ -1,4 +1,6 @@
-import { isBook, pagesOf, wordsOf, type Page } from "@/lib/follow";
+import { isBook, wordsOf } from "@/lib/follow";
+import { nextChapter } from "@/lib/progress";
+import type { World } from "@/lib/types";
 import { Follower } from "./follower";
 import { nextPages } from "./rest";
 import { keepRecording, readingOf, saveReading } from "./shelf";
@@ -10,65 +12,92 @@ export abstract class Pages extends Speaker {
   /** Everything the reader has said about this world since it was opened. */
   protected said: string[] = [];
 
-  open = async (mode: "read" | "recall" | "listen", inMyVoice = false) => {
+  /** Opens the world in focus at a chapter: the one that comes next, unless another is asked for. */
+  open = async (mode: "read" | "listen", from?: number, inMyVoice = false) => {
     if (this.view.moving) return;
     const world = this.view.worlds[this.view.focus];
-    const visit = ++this.visit;
-    this.said = [];
+    const chapter = from ?? nextChapter(this.view.progress, world);
     this.mine = inMyVoice || this.view.teller === "mine" ? readingOf(world.id, this.speaksIn(world)) : null;
-    this.sound.wake();
-    this.set({ moving: true, notice: "", heard: "", lines: {}, auto: mode === "listen", skipped: false, held: false, at: 0, readByYou: inMyVoice });
-    const lines = await this.translated(world);
-    if (visit !== this.visit) return;
-    this.set({ screen: "world", lines, thinking: false });
-    this.send({ type: "OPEN", world, recall: mode === "recall" });
-    await this.stage?.enter(world, mode === "recall" ? "recall" : "read");
-    if (visit !== this.visit) return;
+    this.set({ auto: mode === "listen", readByYou: inMyVoice });
+    const here = await this.dive(world, () => this.send({ type: "OPEN", world, from: chapter }), "read", world.beats.map((_, i) => i < chapter));
+    if (!here) return;
     if (world.more) void nextPages(world, this.view.lang).catch(() => {});
-    if (mode === "recall") return this.set({ moving: false });
-    if (mode === "listen") {
-      this.set({ moving: false });
-      return this.playThrough();
-    }
-    // A book waits to be read. A child's world begins by itself.
-    if (!isBook(world)) {
-      void this.readAloud(world.beats[0]);
-      this.prepare(world.beats[1]);
-      void this.stage?.build(0);
-    }
     this.set({ moving: false });
+    if (mode === "listen") return this.playThrough();
+    // A book waits to be read. A child's world begins by itself.
+    if (isBook(world)) return;
+    void this.readAloud(world.beats[chapter]);
+    this.prepare(world.beats[chapter + 1]);
+    void this.stage?.build(chapter);
   };
 
+  /** Memory mode: the page is gone, and so are the parts of the picture that the reader has read. */
+  recallIt = async () => {
+    if (this.view.moving) return;
+    const world = this.view.worlds[this.view.focus];
+    const known = this.known(world);
+    this.set({ auto: false, readByYou: false });
+    if (await this.dive(world, () => this.send({ type: "RECALL", world, known }), "recall", world.beats.map((b) => known.includes(b.id)))) this.set({ moving: false });
+  };
+
+  /** Goes into a world. Resolves to whether the reader is still there when it is ready. */
+  private async dive(world: World, begin: () => void, mode: "read" | "recall", there: boolean[]): Promise<boolean> {
+    const visit = ++this.visit;
+    this.said = [];
+    this.sound.wake();
+    this.set({ moving: true, notice: "", heard: "", lines: {}, skipped: false, held: false, at: 0 });
+    const lines = await this.translated(world);
+    if (visit !== this.visit) return false;
+    this.set({ screen: "world", lines, thinking: false });
+    begin();
+    await this.stage?.enter(world, mode, there);
+    return visit === this.visit;
+  }
+
+  /** The chapters that somebody can be asked about: those they have read. In the demonstration, all of them. */
+  protected known(world: World): string[] {
+    const ids = world.beats.map((b) => b.id);
+    const done = this.view.progress[world.id]?.done.filter((id) => ids.includes(id)) ?? [];
+    return this.view.demo || !done.length ? ids : done;
+  }
+
+  /** On to the next chapter. After the last one the picture is whole, and nothing more is asked. */
   next = async () => {
-    const { game, moving } = this.view;
-    if ((game.phase !== "read" && game.phase !== "heard") || moving || !game.world || this.view.reading) return;
+    const { game, moving, reading } = this.view;
+    const { world, step } = game;
+    if (game.phase !== "read" || moving || !world || reading) return;
     // Someone who turns the pages quickly must not close the book by accident.
     const now = performance.now();
-    if (game.phase === "read" && game.step === game.world.beats.length - 1 && now - this.turned < 1100) return;
+    const last = step === world.beats.length - 1;
+    if (last && now - this.turned < 1100) return;
     this.turned = now;
     this.hush();
     this.set({ at: 0, auto: false });
-    const visit = this.visit;
-    if (game.phase === "read" && isBook(game.world)) {
-      const page = this.pages.findLast((p) => p.from <= game.step)!;
-      const after = page.from + page.beats.length;
-      for (let i = game.step; i < after; i++) void this.stage?.build(i);
-      if (after < game.world.beats.length) {
-        while (this.view.game.step < after) this.send({ type: "NEXT" });
-        return;
-      }
-      while (this.view.game.step < after - 1) this.send({ type: "NEXT" });
-    }
     // A quick reader may turn the page before its letters have landed.
-    const g = this.send({ type: "NEXT" });
-    if (g.phase === "read") {
-      void this.stage?.build(g.step);
-      void this.readAloud(game.world.beats[g.step]);
-      this.prepare(game.world.beats[g.step + 1]);
-      return;
-    }
+    if (isBook(world)) void this.stage?.build(step);
+    if (last) return this.end();
+    this.send({ type: "NEXT" });
+    if (isBook(world)) return;
+    void this.stage?.build(step + 1);
+    void this.readAloud(world.beats[step + 1]);
+    this.prepare(world.beats[step + 2]);
+  };
+  protected end() {
+    this.stage?.attend();
+    this.send({ type: "END" });
+  }
+
+  /** From the finished picture into memory mode: the wind takes it, before the reader's eyes. */
+  letGo = async () => {
+    const { game, moving } = this.view;
+    if (game.phase !== "heard" || moving || !game.world) return;
+    this.hush();
+    const visit = this.visit;
+    const known = this.known(game.world);
+    this.said = [];
     this.set({ moving: true });
-    await this.stage?.forget(game.world.beats.length);
+    this.send({ type: "FORGET", known });
+    await this.stage?.forget(game.world.beats.map((b) => known.includes(b.id)));
     if (visit !== this.visit) return;
     this.send({ type: "GONE" });
     this.set({ moving: false });
@@ -79,7 +108,9 @@ export abstract class Pages extends Speaker {
 
   again = async () => {
     if (this.view.game.phase !== "heard" && this.view.game.phase !== "alive") return;
-    await this.open("listen", this.view.readByYou);
+    const { world } = this.view.game;
+    const mine = this.view.readByYou ? readingOf(world!.id, this.speaksIn(world!)) : null;
+    await this.open("listen", mine ? Math.max(0, world!.beats.findIndex((b) => mine.clips[b.id])) : 0, !!mine);
   };
 
   // ---- a page that is painted as it is read ----
@@ -88,12 +119,6 @@ export abstract class Pages extends Speaker {
 
   private wordsIn(i: number) {
     return wordsOf(this.view.lines[this.view.game.world!.beats[i].id]?.passage ?? "");
-  }
-
-  /** The whole pages of the open book. */
-  get pages(): Page[] {
-    const { game, lines } = this.view;
-    return pagesOf(game.world?.beats ?? [], (b) => lines[b.id]?.passage ?? "");
   }
 
   /** Everything up to this word has been read. Those words have left the page, and the picture has grown by as much. */
@@ -134,7 +159,7 @@ export abstract class Pages extends Speaker {
       if (this.cover(n)) void this.stopReading();
     };
     try {
-      const ends = this.pages.map((p) => starts[p.from + p.beats.length] ?? all.length);
+      const ends = [...starts.slice(1), all.length];
       const follower = await Follower.start(all, starts[game.step] + this.view.at, ends, {
         reach,
         level: this.level,
@@ -165,8 +190,7 @@ export abstract class Pages extends Speaker {
     this.follower?.move(words);
     if (!this.cover(words)) return;
     if (this.follower) return void this.stopReading();
-    this.stage?.attend();
-    this.send({ type: "END" });
+    this.end();
   };
 
   stopReading = async () => {
@@ -189,8 +213,7 @@ export abstract class Pages extends Speaker {
     if (kept) saveReading(kept, lang);
     if (visit !== this.visit) return;
     this.set({ readByYou: !!kept });
-    this.stage?.attend();
-    this.send({ type: "END" });
+    this.end();
   };
 
   // ---- being read to ----
@@ -218,8 +241,7 @@ export abstract class Pages extends Speaker {
   /** Story time: every page is read aloud, its picture grows, and the next one follows. */
   private async playThrough() {
     if (!(await this.tellAll())) return;
-    this.stage?.attend();
-    this.send({ type: "END" });
+    this.end();
     this.set({ auto: false });
   }
 

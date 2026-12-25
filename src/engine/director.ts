@@ -1,6 +1,6 @@
 import { answer, listen, recall, type Lent } from "@/lib/client";
 import { DEMO } from "@/lib/demo";
-import { marksOf, type Event, type Game } from "@/lib/game";
+import { asked, marksOf, type Event, type Game } from "@/lib/game";
 import { readJournal, record, wordsUsed, type Telling } from "@/lib/journal";
 import { store } from "@/lib/store";
 import type { Score } from "@/lib/types";
@@ -29,11 +29,14 @@ export class Director extends Pages {
       stage.onCue = (c) => this.sound.cue(c);
       this.set({ worlds: [...WORLDS, ...loadShelf()], now: Date.now() });
       this.keepJournal(readJournal());
-      this.set({ focus: this.neediest() });
+      this.set({ focus: this.likeliest() });
       await Promise.all(this.view.worlds.map(openPicture));
       if (visit !== this.visit) return;
-      void stage.showSky(this.view.worlds, this.vital(), this.view.focus);
+      const fading = this.view.worlds[this.view.focus];
+      if (this.view.memories[fading.id]?.due <= this.view.now) void stage.showGlobe(fading, this.vital());
+      else void stage.showGlobe(WORLDS[0]);
       this.set({ ready: true, moving: false });
+      void this.paintCovers();
       addEventListener("hashchange", this.arrive);
       await this.arrive();
       this.lent = (await vault.get<Lent>(LENT_KEY)) ?? null;
@@ -41,6 +44,15 @@ export class Director extends Pages {
     } catch (e) {
       console.error(e);
       this.set({ failed: true });
+    }
+  }
+
+  /** Covers that are missing are painted one after another, whenever the screen has nothing better to do. */
+  private async paintCovers() {
+    for (const w of this.view.worlds.filter((w) => w.madeByAI)) {
+      await new Promise((idle) => requestIdleCallback(idle, { timeout: 4000 }));
+      if (!this.stage) return;
+      await this.paintCover(w).catch(() => {});
     }
   }
 
@@ -62,9 +74,8 @@ export class Director extends Pages {
     if (screen === "world") void this.leave();
     else if (screen === "make") this.closeMake();
     else if (screen === "lend") this.closeLend();
-    else if (screen === "send") this.closeSend();
-    else if (screen === "gift") this.decline();
-    else if (screen === "book") this.set({ screen: "sky", notice: "" });
+    else if (screen === "send") this.comeBack();
+    else if (screen === "cover" || screen === "gift" || screen === "book") this.goHome();
   };
 
   leave = async () => {
@@ -79,11 +90,11 @@ export class Director extends Pages {
     this.level(0);
     this.set({ moving: true, landing: false, leaving: true, listening: false, thinking: false, notice: "", heard: "", reading: false });
     this.sound.hold(false);
-    const shown = this.stage?.showSky(this.view.worlds, this.vital());
+    const shown = this.stage?.feature(this.view.worlds[this.view.focus], this.vital());
     await pause(700);
     if (visit !== this.visit) return;
     this.send({ type: "LEAVE" });
-    this.set({ screen: "sky", leaving: false, demo: false, auto: false, held: false, now: Date.now() });
+    this.set({ screen: "cover", leaving: false, demo: false, auto: false, held: false, now: Date.now() });
     await shown;
     if (visit === this.visit) this.set({ moving: false });
   };
@@ -155,7 +166,7 @@ export class Director extends Pages {
       await this.hear(blob, n, false);
       const { game, heard } = this.view;
       if (visit !== this.visit || !this.view.listening || game.phase !== "recall" || !heard || !game.world) return;
-      const scores = await recall(heard, game.world);
+      const scores = await recall(heard, asked(game));
       if (visit !== this.visit || !this.view.listening || this.view.game.phase !== "recall") return;
       const before = this.view.game;
       const whole = { ...before, parts: { ...before.parts } };
@@ -217,7 +228,7 @@ export class Director extends Pages {
       });
       event = { type: "ANSWER", score };
     } else {
-      const scores = await recall(text, world).catch((e) => {
+      const scores = await recall(text, asked(before)).catch((e) => {
         if (saved) return saved;
         throw e;
       });
@@ -319,12 +330,13 @@ export class Director extends Pages {
     const here = () => visit === this.visit;
     this.set({ screen: "world", demo: true, auto: true, skipped: false, held: false, focus: 0, moving: true, notice: "", heard: "", lang: "en-IN", lines: await this.translated({ ...world, madeByAI: true }) });
     this.send({ type: "OPEN", world });
-    await this.stage?.enter(world, "read");
+    await this.stage?.enter(world, "read", []);
     if (!here()) return;
     this.set({ moving: false });
     if (!(await this.tellAll())) return;
     this.set({ auto: false });
-    await this.next();
+    this.end();
+    await this.letGo();
     await pause(1400);
     for (const line of DEMO) {
       if (!here()) return;
@@ -344,7 +356,7 @@ export class Director extends Pages {
       this.set({ listening: false, thinking: true });
       if (line.partial) {
         // Between two tellings the world only gains; it is not questioned yet.
-        const scores = await recall(line.text, world).catch(() => line.saved);
+        const scores = await recall(line.text, world.beats).catch(() => line.saved);
         if (!here()) return;
         const before = this.view.game;
         const after = this.send({ type: "SCORES", scores, final: false });

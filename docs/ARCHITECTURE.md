@@ -45,8 +45,8 @@ flowchart LR
 
 ## One visit, step by step
 
-1. **Read.** The director opens a world. In a child's world the stage builds one part for each passage. In a book, each part grows as its words are read. English lines for the built-in worlds play from `public/voice`. Any other line is spoken through `/api/speak`.
-2. **Forget.** The rules mark every part as lost, and the stage takes the picture apart.
+1. **Read.** The director opens a world at a chapter. Each chapter is one passage, one page and one part of the picture. In a child's world the stage builds that part at once. In a book, it grows as the words are read. When a chapter is finished, `lib/progress.ts` notes it. English lines for the built-in worlds play from `public/voice`. Any other line is spoken through `/api/speak`.
+2. **Forget.** Only if the reader asks for memory mode. The rules mark the chapters they have read as lost, and the stage takes those parts away. The others are not shown, and not asked about.
 3. **Remember.** The ear records in pieces of up to 27 seconds, and after 17 it waits for a breath, so that no word is cut in two. About every three seconds, what has been said so far in the current piece goes to `/api/listen`, and the text heard so far goes to `/api/recall`. A part that is recognised returns at once.
 4. **Judge.** When the reader stops, the full text is scored once more. Only this final score can mark a part as wrong.
 5. **Ask.** Wrong parts are asked about first, then missing ones. Each answer goes to `/api/answer`. After two misses the world tells the reader.
@@ -94,7 +94,7 @@ A book that is longer than one world goes on. What is left of it waits in the br
 - **Input is checked at the edge.** Routes check the shape and size of what they receive, with Zod schemas for JSON and a size limit for audio, before anything is sent to Sarvam.
 - **A pasted page is data.** `partsOf` in `lib/anypage.ts` cuts it. Sarvam 105B sees the numbered parts and returns only a fact, a question and emoji for each, so it cannot rewrite the page.
 - **Late work is dropped.** Each time the reader moves to another place the director raises a visit number. Slow replies compare it and stop if it has changed.
-- **The page hangs the globes.** The start screen is laid out in HTML, and `stage.hang` puts each painted globe where the page left room for it. So the shelf scrolls, wraps and resizes like any other page.
+- **The menu is a painting too.** `stage.feature` hangs the finished world of the book in focus behind the start page, smaller and still moving. Covers are the same paintings at 960 by 720. `scripts/covers.mjs` makes those of the built-in books with the app's own stage, and notes where each chapter is in the picture. A world of the reader's own gets its cover in the browser.
 - **Pictures are letters.** Each file in `engine/scenes` composes one world on a 1920 by 1080 sheet. `engine/paint.ts` turns drawings into letters that take the colour beneath them and follow nearby edges. The shaders in `engine/shaders.ts` move the letters between their states.
 
 ## When something fails

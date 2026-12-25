@@ -8,6 +8,7 @@ import type { Gift } from "@/lib/gift";
 import { NAME_MAX, ownMarks } from "@/lib/journal";
 import { tagOf } from "@/lib/language";
 import { titleIn } from "@/lib/translations";
+import { Act, Icon } from "./Icon";
 
 const saying = (g: Gift) => {
   if (g.kind === "telling") return `${g.reader.name} remembered ${ownMarks(g.telling)} of ${g.telling.marks.length} parts of “${g.telling.title}” on SMRITI.`;
@@ -56,16 +57,7 @@ export function Send({ v, d }: { v: View; d: Director }) {
 
   return (
     <section className="make send">
-      <h2>{telling ? "Show how you remembered" : `Send “${titleIn(given.world, v.lang)}”`}</h2>
-      <p>
-        {telling
-          ? "Your telling goes in a link. Whoever opens it finds it in their memory book."
-          : file?.type.startsWith("audio")
-            ? "It travels as a recording that anyone can play, on any phone. Opened in SMRITI, the world inside it grows again, told in the same voice."
-            : file
-              ? "It travels as the drawing itself. Opened in SMRITI, the world inside it grows again."
-              : "The whole story travels inside a link. Nothing is kept anywhere else."}
-      </p>
+      <h2>{telling ? "Show how you remembered" : `Share “${titleIn(given.world, v.lang)}”`}</h2>
       <div className="fields">
         <label>
           {telling ? "Your name" : "From"}
@@ -73,46 +65,37 @@ export function Send({ v, d }: { v: View; d: Director }) {
         </label>
         {!telling && (
           <label>
-            For a class, if you teach one
+            For a class
             <input value={group} maxLength={NAME_MAX} onChange={(e) => setGroup(e.target.value)} placeholder="Class 4B" />
           </label>
         )}
       </div>
-      <div className="row">
-        {file &&
-          (share ? (
-            <button
-              className="main"
-              onClick={() => {
-                sign();
-                void navigator.share({ files: [file], text: message }).catch(() => {});
-              }}
-            >
-              {file.type.startsWith("audio") ? "Send the recording" : "Send the drawing"}
-            </button>
-          ) : (
-            <button
-              className="main"
-              onClick={() => {
-                sign();
-                save(file);
-              }}
-            >
-              {file.type.startsWith("audio") ? "Save the recording" : "Save the drawing"}
-            </button>
-          ))}
-        <a className={file ? "" : "main"} aria-disabled={!ready} href={ready ? words : undefined} target="_blank" rel="noreferrer" onClick={sign}>
-          {file ? "Only the words, on WhatsApp" : "Send it on WhatsApp"}
+      <div className="acts">
+        {file && (
+          <Act
+            main
+            name={share ? "share" : "save"}
+            label={`${share ? "Send" : "Save"} the ${file.type.startsWith("audio") ? "recording" : "drawing"}`}
+            onClick={() => {
+              sign();
+              if (share) void navigator.share({ files: [file], text: message }).catch(() => {});
+              else save(file);
+            }}
+          />
+        )}
+        <a className={file ? "act" : "act main"} aria-disabled={!ready} href={ready ? words : undefined} target="_blank" rel="noreferrer" onClick={sign}>
+          <Icon name="chat" />
+          <span>WhatsApp</span>
         </a>
-        <button
+        <Act
+          name={copied ? "check" : "link"}
+          label={copied ? "Copied" : "Copy the link"}
           disabled={!ready}
           onClick={() => {
             sign();
             void navigator.clipboard.writeText(link).then(() => setCopied(true));
           }}
-        >
-          {copied ? "Copied" : "Copy the link"}
-        </button>
+        />
       </div>
     </section>
   );
@@ -143,13 +126,11 @@ export function Arrived({ v, d }: { v: View; d: Director }) {
         </div>
       )}
       <p className="quiet" role="status">
-        {v.notice || (group ? "Read it, let it go, and tell it back. At the end you can send your telling to your teacher." : "It will hang in your sky, and stay in this browser.")}
+        {v.notice || (group ? "Read it, then tell it back from memory. Your telling can go to your teacher." : "")}
       </p>
-      <div className="row">
-        <button className="main">Open it</button>
-        <button type="button" onClick={d.decline}>
-          Not now
-        </button>
+      <div className="acts">
+        <Act main submit name="read" label="Open" />
+        <Act name="back" label="Not now" onClick={d.back} />
       </div>
     </form>
   );

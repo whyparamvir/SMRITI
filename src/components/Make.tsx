@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
 import { PAGE_MIN } from "@/lib/page-limits";
+import { Act } from "./Icon";
 import { Orb } from "./Orb";
 
 const ACCEPT = "image/*,audio/*,.opus,.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -75,15 +76,15 @@ export function Make({ v, d }: { v: View; d: Director }) {
       }}
     >
       {choose}
-      <h2>Make your own world</h2>
+      <h2>Make your own</h2>
       {v.book > 0 ? (
         <StartAt pages={v.book} busy={v.thinking} read={(p) => void d.readFrom(p)} />
       ) : (
         <>
           {!v.thinking && (
             <Orb on={v.telling} start={() => void d.tellStory()} stop={() => void d.endStory()} label="Tell a story aloud">
-              {v.telling ? "I am listening" : "Tell me a story"}
-              <small>{v.telling ? "Tap when the story ends" : "in any Indian language, or English"}</small>
+              {v.telling ? "Listening" : "Tell me a story"}
+              <small>{v.telling ? "Tap when it ends" : "in any language"}</small>
             </Orb>
           )}
           <Notice v={v} />
@@ -94,7 +95,7 @@ export function Make({ v, d }: { v: View; d: Director }) {
               value={v.draft}
               readOnly={busy}
               onChange={(e) => d.write(e.target.value)}
-              placeholder={v.telling ? "Go on. Your words will appear here." : "or write it here"}
+              placeholder={v.telling ? "Go on" : "or write it here"}
             />
           )}
         </>
@@ -107,25 +108,19 @@ export function Make({ v, d }: { v: View; d: Director }) {
       {!busy && v.book === 0 && (
         <>
           {n >= PAGE_MIN ? (
-            <div className="row">
-              <button className="main">Make it a world</button>
+            <div className="acts">
+              <Act main submit name="read" label="Make it a book" />
             </div>
           ) : n > 0 ? (
-            <p className="quiet">A little more. Three or four sentences make a good world.</p>
+            <p className="quiet">A few sentences more</p>
           ) : (
-            <p>
-              or show me a drawing, a page or a voice note,{" "}
-              <button type="button" onClick={() => setCamera(true)}>
-                with the camera
-              </button>{" "}
-              or{" "}
-              <button type="button" onClick={() => file.current?.click()}>
-                from a file
-              </button>
-            </p>
+            <div className="acts">
+              <Act name="camera" label="Show a drawing or a page" onClick={() => setCamera(true)} />
+              <Act name="file" label="Open a file" onClick={() => file.current?.click()} />
+            </div>
           )}
           <p className="quiet">
-            {v.told ? "The voice in this recording will tell the story. It stays in this browser." : "What you make is sent to Sarvam AI to be understood, and kept only in this browser."}
+            {v.told ? "Told in the voice of this recording. It stays in this browser." : "Read by Sarvam AI, kept only in this browser."}
           </p>
         </>
       )}
@@ -147,7 +142,7 @@ function StartAt({ pages, busy, read }: { pages: number; busy: boolean; read: (p
   return (
     <>
       <label className="line">
-        This book has {pages} pages. Where shall I start?{" "}
+        {pages} pages. Start at page{" "}
         <input
           type="number"
           min={1}
@@ -162,10 +157,8 @@ function StartAt({ pages, busy, read }: { pages: number; busy: boolean; read: (p
           }}
         />
       </label>
-      <div className="row">
-        <button type="button" className="main" onClick={() => read(Number(page))}>
-          Read from here
-        </button>
+      <div className="acts">
+        <Act main name="read" label="Open" onClick={() => read(Number(page))} />
       </div>
     </>
   );
@@ -216,12 +209,9 @@ function Camera({ take, close, open }: { take: (photo: Blob) => void; close: () 
     return (
       <section className="make">
         <h2>I can’t find a camera</h2>
-        <p>Open a photo of the drawing or the page instead.</p>
-        <div className="row">
-          <button className="main" onClick={open}>
-            Open a picture
-          </button>
-          <button onClick={close}>Go back</button>
+        <div className="acts">
+          <Act main name="file" label="Open a photo" onClick={open} />
+          <Act name="back" label="Back" onClick={close} />
         </div>
       </section>
     );
@@ -229,13 +219,10 @@ function Camera({ take, close, open }: { take: (photo: Blob) => void; close: () 
     <section className="camera">
       <div>
         <h2>Hold it up</h2>
-        <p>Fill the picture with the drawing or the page, in good light.</p>
-        <p className="quiet">Only the picture you take is sent.</p>
-        <div className="row">
-          <button className="main" disabled={state !== "on" || count > 0} onClick={() => setCount(3)}>
-            Take it
-          </button>
-          <button onClick={close}>Go back</button>
+        <p>Fill the frame, in good light.</p>
+        <div className="acts">
+          <Act main name="camera" label="Take it" disabled={state !== "on" || count > 0} onClick={() => setCount(3)} />
+          <Act name="back" label="Back" onClick={close} />
         </div>
       </div>
       <figure>
@@ -260,7 +247,7 @@ export function Lend({ v, d }: { v: View; d: Director }) {
   return (
     <section className="make lend" data-reading={reading ? "" : undefined}>
       <h2>Lend your voice</h2>
-      <p>Read this line aloud, as you would to your child. Every story can then be told in your voice, even the ones you never recorded.</p>
+      <p>Read this line aloud. Then every story can be told in your voice.</p>
       <blockquote lang={line.lang}>{line.text}</blockquote>
       {v.lending === "checking" ? (
         <p className="busy" role="status">
@@ -268,15 +255,15 @@ export function Lend({ v, d }: { v: View; d: Director }) {
         </p>
       ) : (
         <Orb on={reading} start={() => void d.startSample()} stop={() => void d.endSample()} label="Read the line aloud">
-          {reading ? "I am listening" : "Tap, and read the line"}
-          <small>{reading ? "Tap when you reach the end" : "It takes about ten seconds"}</small>
+          {reading ? "Listening" : "Read the line"}
+          <small>{reading ? "Tap at the end" : "about ten seconds"}</small>
         </Orb>
       )}
       <Notice v={v} />
       <p className="quiet">
-        For grown-ups, and only for your own voice. The sample stays in this browser and goes to Sarvam only when a line is spoken. You can take it back at any time.{" "}
+        For grown-ups, and only your own voice. It stays in this browser, goes to Sarvam only when a line is spoken, and you can delete it.{" "}
         <button type="button" onClick={() => setHindi(!hindi)} disabled={v.lending !== "no"}>
-          {hindi ? "Read it in English" : "हिन्दी में पढ़ें"}
+          {hindi ? "English" : "हिन्दी"}
         </button>
       </p>
     </section>

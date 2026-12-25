@@ -1,0 +1,125 @@
+"use client";
+
+import type { CSSProperties } from "react";
+import type { Director } from "@/engine/director";
+import type { View } from "@/engine/view";
+import { coverOf } from "@/lib/covers";
+import { FURTHEST_DAYS } from "@/lib/journal";
+import { tagOf } from "@/lib/language";
+import { nextChapter, shareRead } from "@/lib/progress";
+import { DAY, dueText, vitality } from "@/lib/review";
+import { titleIn } from "@/lib/translations";
+import type { World } from "@/lib/types";
+import { FIRST_BOOK, WORLDS } from "@/lib/worlds";
+import { Act, Icon } from "./Icon";
+
+export function Title({ v, d }: { v: View; d: Director }) {
+  const world = v.worlds[v.focus];
+  const fading = v.memories[world.id]?.due <= v.now;
+  return (
+    <section className="title">
+      <h1>
+        <span lang="sa">स्मृति</span>
+        <small>SMRITI</small>
+      </h1>
+      <p className="line">In 2126, books don’t burn. They’re forgotten.</p>
+      <p>{fading ? `“${world.title}” is fading. Tell it once more.` : "Read a book aloud, and it paints itself."}</p>
+      {v.ready ? (
+        <div className="row">
+          <button className="main" onClick={d.goHome} autoFocus>
+            {fading ? "Bring it back" : "Enter"}
+          </button>
+          <button onClick={() => void d.watch()}>Watch it happen</button>
+        </div>
+      ) : (
+        <p className="busy">Gathering the letters</p>
+      )}
+    </section>
+  );
+}
+
+/** The name of the world whose painting hangs behind the menu, and what can be done with it. */
+export function Hero({ v, d, children }: { v: View; d: Director; children?: React.ReactNode }) {
+  const world = v.worlds[v.focus];
+  const memory = v.memories[world.id];
+  const title = titleIn(world, v.lang);
+  const begun = nextChapter(v.progress, world) > 0;
+  const due = !!memory && memory.due <= v.now + v.ahead * DAY;
+  return (
+    <header className="hero" key={world.id} aria-live="polite">
+      <h2 lang={tagOf(title)} data-long={title.length > 34 ? "" : undefined}>
+        {title}
+      </h2>
+      <p className="line">{memory ? dueText(memory, v.now, v.ahead) : world.subtitle}</p>
+      <div className="acts">
+        {due && <Act main name="memory" label="Remember" disabled={v.moving} onClick={() => void d.recallIt()} />}
+        <Act main={!due} name="read" label={begun ? "Go on" : "Read"} disabled={v.moving} onClick={() => void d.open("read")} />
+        {children}
+      </div>
+    </header>
+  );
+}
+
+/** A painted cover. It loses its colours as the world is forgotten, and a gold line shows how much has been read. */
+function Card({ v, d, world }: { v: View; d: Director; world: World }) {
+  const title = titleIn(world, v.lang);
+  const cover = coverOf(world, v.covers);
+  const share = shareRead(v.progress, world);
+  const life = vitality(v.memories[world.id], v.now + v.ahead * DAY);
+  return (
+    <button className="card" disabled={v.moving} onClick={() => d.look(v.worlds.indexOf(world))} style={{ "--life": life ?? 1 } as CSSProperties}>
+      <b style={cover && { backgroundImage: `url(${cover.src})` }} />
+      <span lang={tagOf(title)}>{title}</span>
+      {share > 0 && <i style={{ width: `${share * 100}%` }} />}
+      {life !== undefined && life <= 0 && <Icon name="memory" />}
+    </button>
+  );
+}
+
+/** One book large, and every other one below it, by kind. */
+export function Home({ v, d }: { v: View; d: Director }) {
+  const begun = v.worlds.filter((w) => v.memories[w.id] || (shareRead(v.progress, w) > 0 && shareRead(v.progress, w) < 1));
+  const last = (w: World) => Math.max(v.progress[w.id]?.at ?? 0, v.memories[w.id]?.last ?? 0);
+  const shelves = [
+    { name: "Keep going", worlds: begun.sort((a, b) => last(b) - last(a)) },
+    { name: "Books", worlds: v.worlds.slice(FIRST_BOOK, WORLDS.length) },
+    { name: "Stories", worlds: v.worlds.slice(0, FIRST_BOOK) },
+    { name: "Yours", worlds: v.worlds.slice(WORLDS.length) },
+  ];
+  return (
+    <section className="home">
+      <Hero v={v} d={d}>
+        <Act name="chapters" label="Chapters" disabled={v.moving} onClick={() => d.look(v.focus)} />
+      </Hero>
+      <div className="shelves">
+        {shelves.map(({ name, worlds }, i) => {
+          const make = name === "Yours";
+          if (!worlds.length && !make) return null;
+          return (
+            <section key={name} aria-label={name}>
+              <h3>{name}</h3>
+              {i === 0 && Object.keys(v.memories).length > 0 && (
+                <label className="ahead">
+                  <Icon name="ahead" />
+                  <input type="range" aria-label="Look ahead, in days" min={0} max={FURTHEST_DAYS} value={v.ahead} onChange={(e) => d.lookAhead(Number(e.target.value))} />
+                  <output>{v.ahead === 0 ? "Today" : v.ahead === 1 ? "Tomorrow" : `In ${v.ahead} days`}</output>
+                </label>
+              )}
+              <div className="covers">
+                {worlds.map((w) => (
+                  <Card key={w.id} v={v} d={d} world={w} />
+                ))}
+                {make && (
+                  <button className="card make-one" disabled={v.moving} onClick={d.openMake}>
+                    <Icon name="plus" />
+                    <span>Make your own</span>
+                  </button>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

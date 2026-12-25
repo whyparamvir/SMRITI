@@ -2,6 +2,8 @@ import { ApiFailure } from "@/lib/client";
 import { START, type Game } from "@/lib/game";
 import type { Gift } from "@/lib/gift";
 import { newJournal, type Journal } from "@/lib/journal";
+import type { Cover } from "@/lib/covers";
+import type { Progress } from "@/lib/progress";
 import type { Memories } from "@/lib/review";
 import type { Lang, World } from "@/lib/types";
 import { WORLDS } from "@/lib/worlds";
@@ -9,15 +11,19 @@ import { WORLDS } from "@/lib/worlds";
 export type Lines = Record<string, { passage: string; question: string }>;
 export type View = {
   ready: boolean;
-  screen: "title" | "sky" | "make" | "lend" | "send" | "gift" | "book" | "world";
+  screen: "title" | "home" | "cover" | "make" | "lend" | "send" | "gift" | "book" | "world";
   game: Game;
   worlds: World[];
   focus: number;
   journal: Journal;
   /** What the current reader remembers, taken from the journal. */
   memories: Memories;
+  /** Chapters that the current reader has finished. */
+  progress: Progress;
+  /** The painted covers of the reader's own worlds. */
+  covers: Record<string, Cover>;
   now: number;
-  /** Days ahead of today that the sky is showing. */
+  /** Days ahead of today that the shelves are showing. */
   ahead: number;
   /** What is about to be sent, or has just arrived. */
   gift: Gift | null;
@@ -72,6 +78,8 @@ export const FIRST: View = {
   focus: 0,
   journal: newJournal(),
   memories: {},
+  progress: {},
+  covers: {},
   now: 0,
   ahead: 0,
   gift: null,
@@ -107,7 +115,7 @@ export const FIRST: View = {
 export const SAY: Record<string, string> = {
   offline: "The connection dropped. Check it, then try again.",
   busy: "Many readers are here at once. Wait a minute, then try again.",
-  full: "Your sky is full. Let one of your own worlds go first, then try again.",
+  full: "Your shelf is full. Let one of your own worlds go first, then try again.",
   resting: "The listeners are resting. You can still read, and hear “Watch it happen”.",
   deaf: "I can’t hear you right now. Press the words as you read them, and they are painted too.",
   bad_input: "That didn’t come through. Try once more.",

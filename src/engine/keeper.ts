@@ -1,8 +1,11 @@
 import { reduce, type Event } from "@/lib/game";
 import type { Gift } from "@/lib/gift";
 import { forgetReader, memoriesOf, newReader, record, writeJournal, type Journal, type Reader, type Telling } from "@/lib/journal";
+import type { Cover } from "@/lib/covers";
+import { finished, readProgress, saveProgress, without, type Progress } from "@/lib/progress";
 import { DAY, vitality } from "@/lib/review";
 import { store } from "@/lib/store";
+import { vault } from "@/lib/vault";
 import type { Lang, World } from "@/lib/types";
 import { WORLDS } from "@/lib/worlds";
 import { openPicture } from "./scenes/drawing";
@@ -12,8 +15,11 @@ import { Sound } from "./sound";
 import { Stage } from "./stage";
 import { FIRST, SAY, type View } from "./view";
 
+/** The book that a new visitor sees first. */
+const FEATURED = "alice";
+
 /**
- * Keeps what a reader has: the worlds in their sky, the book of who remembered what, and the
+ * Keeps what a reader has: the worlds on their shelves, the book of who remembered what, and the
  * stories that come and go between people.
  */
 export abstract class Keeper {
@@ -40,8 +46,16 @@ export abstract class Keeper {
   }
 
   protected send(e: Event) {
-    this.set({ game: reduce(this.view.game, e) });
-    return this.view.game;
+    const before = this.view.game;
+    const game = reduce(before, e);
+    this.set({ game });
+    // A chapter is finished when the next one begins, or the story ends.
+    if (before.phase === "read" && !this.view.demo && (game.step > before.step || game.phase === "heard")) this.keepProgress(finished(this.view.progress, before.world!.id, before.world!.beats[before.step].id, Date.now()));
+    return game;
+  }
+  private keepProgress(progress: Progress) {
+    saveProgress(this.view.journal.reader, progress);
+    this.set({ progress });
   }
 
   /** How loud the reader is: the letters stir, and the orb opens. */
@@ -50,41 +64,42 @@ export abstract class Keeper {
     document.documentElement.style.setProperty("--voice", v.toFixed(2));
   };
 
-  // ---- the sky ----
+  // ---- the shelves ----
 
-  protected vital() {
-    const { worlds, memories, ahead } = this.view;
-    return worlds.map((w) => vitality(memories[w.id], Date.now() + ahead * DAY));
+  /** How well a world is remembered, today or as many days ahead as the reader looks. */
+  protected vital(world = this.view.worlds[this.view.focus]) {
+    return vitality(this.view.memories[world.id], Date.now() + this.view.ahead * DAY);
   }
+  /** Hangs the painting of the world in focus behind the menu. */
+  protected feature = () => void this.stage?.feature(this.view.worlds[this.view.focus], this.vital());
 
-  enterSky = () => {
+  goHome = () => {
     this.sound.wake();
-    this.set({ screen: "sky", notice: "" });
+    this.set({ screen: "home", notice: "", gift: null, now: Date.now() });
+    this.feature();
   };
 
-  turn = (d: number) => this.look(this.view.focus + d);
-
+  /** Takes a book off the shelf, to see its chapters. */
   look = (i: number) => {
-    if (this.view.screen !== "sky" || this.view.moving) return;
-    this.set({ focus: Math.max(0, Math.min(this.view.worlds.length - 1, i)) });
+    if (this.view.moving) return;
+    this.sound.wake();
+    this.set({ screen: "cover", notice: "", focus: i });
+    this.feature();
   };
 
-  /** Shows how the sky will look some days from now, if nobody comes back. */
+  /** Shows how the shelves will look some days from now, if nobody comes back. */
   lookAhead = (ahead: number) => {
     this.set({ ahead });
     this.stage?.setVital(this.vital());
   };
 
-  /** The world that has faded most, among those that are due. */
-  protected neediest() {
-    const { worlds, memories, now, focus } = this.view;
-    const due = worlds.map((w, i) => ({ i, m: memories[w.id] })).filter(({ m }) => m && m.due <= now);
-    return due.sort((a, b) => a.m.due - b.m.due)[0]?.i ?? focus;
-  }
-
-  protected toSky() {
-    this.set({ screen: "sky", notice: "", gift: null });
-    void this.stage?.showSky(this.view.worlds, this.vital());
+  /** What a reader most likely came for: the world that has faded most, or the one they were reading last. */
+  protected likeliest(): number {
+    const { worlds, memories, progress, now } = this.view;
+    const due = worlds.filter((w) => memories[w.id]?.due <= now).sort((a, b) => memories[a.id].due - memories[b.id].due);
+    const begun = worlds.filter((w) => progress[w.id]).sort((a, b) => progress[b.id].at - progress[a.id].at);
+    const first = due[0] ?? begun[0];
+    return worlds.findIndex((w) => (first ? w === first : w.id === FEATURED));
   }
 
   setLang = (lang: Lang) => this.set({ lang });
@@ -101,32 +116,42 @@ export abstract class Keeper {
     return this.view.worlds.length - WORLDS.length >= SHELF_MAX;
   }
 
-  /** Puts a new world in the sky, last. */
+  /** Puts a new world on the shelf, last. */
   protected async addWorld(world: World) {
     const worlds = [...this.view.worlds, world];
     saveShelf(worlds.filter((w) => w.madeByAI));
     await openPicture(world);
     this.set({ worlds, focus: worlds.length - 1 });
+    await this.paintCover(world);
   }
 
-  removeWorld = async (id: string) => {
+  /** A world of the reader's own gets a cover once, and keeps it. */
+  protected async paintCover(world: World) {
+    const key = `cover:${world.id}`;
+    const kept = (await vault.get<{ picture: Blob; looks: Cover["looks"] }>(key)) ?? (await this.stage?.cover(world));
+    if (!kept) return;
+    void vault.put(key, kept);
+    this.set({ covers: { ...this.view.covers, [world.id]: { src: URL.createObjectURL(kept.picture), looks: kept.looks } } });
+  }
+
+  removeWorld = (id: string) => {
     if (this.view.moving) return;
     const worlds = this.view.worlds.filter((w) => w.id !== id || !w.madeByAI);
     if (worlds.length === this.view.worlds.length) return;
     saveShelf(worlds.filter((w) => w.madeByAI));
     void dropRecordings(id);
     void dropRest(id);
-    const focus = Math.min(this.view.focus, worlds.length - 1);
-    this.set({ worlds, focus, moving: true });
-    await this.stage?.showSky(worlds, this.vital());
-    this.set({ moving: false });
+    void vault.drop(`cover:${id}`);
+    this.keepProgress(without(this.view.progress, id));
+    this.set({ worlds, focus: Math.min(this.view.focus, worlds.length - 1) });
+    this.goHome();
   };
 
   // ---- the memory book ----
 
   protected keepJournal(journal: Journal) {
     writeJournal(journal);
-    this.set({ journal, memories: memoriesOf(journal, journal.reader) });
+    this.set({ journal, memories: memoriesOf(journal, journal.reader), progress: readProgress(journal.reader) });
     this.stage?.setVital(this.vital());
   }
 
@@ -150,24 +175,22 @@ export abstract class Keeper {
 
   // ---- sending and receiving ----
 
-  private sentFrom: View["screen"] = "sky";
+  private from: View["screen"] = "home";
+  /** Goes aside for a moment. The painting stays where it is. */
+  protected aside(v: Partial<View>) {
+    this.from = this.view.screen;
+    this.set({ notice: "", ...v });
+  }
+  protected comeBack = () => this.set({ screen: this.from, notice: "", gift: null });
+
+
   sendStory = (world: World) => this.offer({ kind: "story", from: store.get("from.v1") ?? "", world });
 
   /** Shows somebody how a world was brought back: the teacher who asked, or a grandmother. */
   sendTelling = (telling: Telling) => this.offer({ kind: "telling", reader: this.view.journal.readers.find((r) => r.id === telling.reader)!, telling });
 
-  private offer(gift: Gift) {
-    this.sentFrom = this.view.screen;
-    this.set({ screen: "send", notice: "", gift });
-    if (this.sentFrom === "sky") this.stage?.stand(this.view.focus);
-  }
-
-  protected fromAside() {
-    this.set({ screen: "sky", notice: "", gift: null });
-  }
-
+  private offer = (gift: Gift) => this.aside({ screen: "send", gift });
   signGift = (from: string) => store.set("from.v1", from);
-  protected closeSend = () => (this.sentFrom === "sky" ? this.fromAside() : this.set({ screen: this.sentFrom, notice: "", gift: null }));
 
   /** Opens whatever the address carries, and then clears it, so that a reload does not bring it twice. */
   protected arrive = async () => {
@@ -195,7 +218,7 @@ export abstract class Keeper {
     this.openBook();
   }
 
-  /** Hangs the story that arrived in the sky. A pupil signs with a name, so the teacher knows whose telling comes back. */
+  /** Puts the story that arrived on the shelf. A pupil signs with a name, so the teacher knows whose telling comes back. */
   accept = async (name?: string) => {
     const { gift, worlds } = this.view;
     if (gift?.kind !== "story") return;
@@ -213,9 +236,6 @@ export abstract class Keeper {
       focus = this.view.focus;
     }
     if (gift.group && name) this.addReader(name, gift.group);
-    this.set({ focus });
-    this.toSky();
+    this.look(focus);
   };
-
-  decline = () => this.toSky();
 }

@@ -1,5 +1,4 @@
-import { langOf } from "./language";
-import type { Beat, World } from "./types";
+import type { World } from "./types";
 
 /** Finds the place on a page that a reader has got to, from what was heard so far. */
 export const plain = (w: string) => w.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
@@ -42,25 +41,5 @@ export function reached(page: string[], heard: string, from: number): number {
   return from + at;
 }
 
-/** Grown-up books are read from whole pages. Children's worlds, and drawings, show a line at a time. */
+/** Grown-up books are read from paper, a chapter to a page. Children's worlds, and drawings, show a line at a time. */
 export const isBook = (w: World) => !w.picture && !["river", "leaf", "rain"].includes(w.scene);
-
-/** About what one page holds, in letters. The southern scripts need more room for the same words. */
-const PAGE_HOLDS = 880;
-const WIDE = ["ta-IN", "ml-IN", "te-IN", "kn-IN"];
-export type Page = { beats: Beat[]; from: number };
-export function pagesOf(beats: Beat[], text: (b: Beat) => string): Page[] {
-  const holds = WIDE.includes(langOf(beats.map(text).join(" "))) ? PAGE_HOLDS * 0.6 : PAGE_HOLDS;
-  const pages: Page[] = [];
-  let room = 0;
-  beats.forEach((b, i) => {
-    const length = text(b).length;
-    if (length > room) {
-      pages.push({ beats: [], from: i });
-      room = holds;
-    }
-    pages[pages.length - 1].beats.push(b);
-    room -= length;
-  });
-  return pages;
-}

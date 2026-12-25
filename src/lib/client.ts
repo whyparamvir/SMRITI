@@ -1,4 +1,4 @@
-import type { Lang, Score, Voice, World } from "./types";
+import type { Beat, Lang, Score, Voice, World } from "./types";
 import { vault } from "./vault";
 
 export class ApiFailure extends Error {
@@ -27,8 +27,8 @@ export async function listen(audio: Blob, timed = false): Promise<Heard> {
   form.append("audio", audio, "speech");
   return (await call("listen", form)).json();
 }
-export async function recall(text: string, world: World): Promise<Record<string, Score>> {
-  const facts = world.beats.map((b) => ({ id: b.id, text: b.fact }));
+export async function recall(text: string, beats: Beat[]): Promise<Record<string, Score>> {
+  const facts = beats.map((b) => ({ id: b.id, text: b.fact }));
   return (await (await call("recall", { text: text.slice(0, 3000), facts })).json()).scores;
 }
 export async function answer(question: string, reply: string, fact: { id: string; text: string }): Promise<Score> {

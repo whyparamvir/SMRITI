@@ -3,10 +3,13 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
+import { nameIn } from "@/lib/chapters";
 import { isBook, wordsOf } from "@/lib/follow";
 import { tagOf } from "@/lib/language";
 import { titleIn } from "@/lib/translations";
 import type { Beat } from "@/lib/types";
+import { Act } from "./Icon";
+import { Notice } from "./Make";
 import { Orb } from "./Orb";
 
 export function Read({ v, d }: { v: View; d: Director }) {
@@ -51,13 +54,9 @@ function Line({ v, d }: { v: View; d: Director }) {
       )}
       {!v.demo &&
         (v.auto ? (
-          <button className="main" onClick={d.hold}>
-            {v.held ? "Go on" : "Wait a moment"}
-          </button>
+          <Hold v={v} d={d} />
         ) : (
-          <button key={String(last)} className="main" data-late={last ? "" : undefined} disabled={v.moving} onClick={() => void d.next()}>
-            {last ? "Close the book" : "Turn the page"}
-          </button>
+          <Act main name={last ? "check" : "next"} label={last ? "The end" : "Next"} disabled={v.moving} onClick={() => void d.next()} />
         ))}
       <Marks v={v} />
       {(v.notice || world.madeByAI) && (
@@ -69,29 +68,31 @@ function Line({ v, d }: { v: View; d: Director }) {
   );
 }
 
-/** A grown-up's book: a whole page. Words leave it as they are read, and become the picture beside it. */
+const Hold = ({ v, d }: { v: View; d: Director }) => <Act main name={v.held ? "play" : "pause"} label={v.held ? "Go on" : "Pause"} onClick={d.hold} />;
+
+/** A grown-up's book: a chapter on its page. Words leave it as they are read, and become the picture beside it. */
 function Book({ v, d }: { v: View; d: Director }) {
   const now = useRef<HTMLSpanElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
+  const world = v.game.world!;
   const { step } = v.game;
-  const pages = d.pages;
-  const number = pages.findLastIndex((p) => p.from <= step);
-  const page = pages[number];
-  const last = number === pages.length - 1;
+  const beat = world.beats[step];
+  const last = step === world.beats.length - 1;
   const busy = v.reading || v.auto;
+  const name = nameIn(world, step, v.demo ? "en-IN" : v.lang);
 
-  // Words are set a little smaller where a long page meets a low window.
+  // The words are as large as the page allows.
   useLayoutEffect(() => {
     const fit = () => {
       const el = sheet.current!;
-      let size = 1;
+      let size = 1.45;
       do el.style.fontSize = `${size}em`;
       while (el.scrollHeight > el.clientHeight + 1 && (size -= 0.03) > 0.7);
     };
     fit();
     addEventListener("resize", fit);
     return () => removeEventListener("resize", fit);
-  }, [number, v.lines]);
+  }, [step, v.lines]);
 
   // The letters fly from the very word that is being read.
   useEffect(() => {
@@ -100,49 +101,34 @@ function Book({ v, d }: { v: View; d: Director }) {
 
   return (
     <section className="page" data-reading={busy ? "" : undefined}>
-      <h2 lang={tagOf(heading(v))}>{heading(v)}</h2>
-      <div className="text" key={number} ref={sheet} lang={tagOf(passage(v, page.beats[0]))}>
-        {page.beats.map((b, i) => {
-          const read = page.from + i < step ? Infinity : page.from + i > step ? 0 : v.at;
-          return (
-            <p key={b.id}>
-              {wordsOf(passage(v, b)).map((w, n) => {
-                const here = page.from + i === step && n === v.at;
-                return (
-                  <span key={n} ref={here ? now : undefined} data-read={n < read ? "" : undefined} data-now={busy && here ? "" : undefined} onClick={() => d.readTo(page.from + i, n + 1)}>
-                    {w}{" "}
-                  </span>
-                );
-              })}
-            </p>
-          );
-        })}
+      <header>
+        {name && <p lang={tagOf(heading(v))}>{heading(v)}</p>}
+        <h2 key={step} lang={tagOf(name ?? heading(v))}>
+          {name ?? heading(v)}
+        </h2>
+      </header>
+      <div className="text" key={step} ref={sheet} lang={tagOf(passage(v, beat))}>
+        {wordsOf(passage(v, beat)).map((w, n) => (
+          <span key={n} ref={n === v.at ? now : undefined} data-read={n < v.at ? "" : undefined} data-now={busy && n === v.at ? "" : undefined} onClick={() => d.readTo(step, n + 1)}>
+            {w}{" "}
+          </span>
+        ))}
       </div>
-      <div className="reader">
+      <div className="acts">
         {v.auto ? (
-          <button className="main" onClick={d.hold}>
-            {v.held ? "Go on" : "Wait a moment"}
-          </button>
+          <Hold v={v} d={d} />
         ) : (
-          <Orb on={v.reading} disabled={v.moving} start={() => void d.readMyself()} stop={() => void d.stopReading()} label="Read it aloud">
-            {v.reading ? "I am with you. Keep reading." : v.at || step ? "Read on" : "Read it aloud"}
-            <small>{v.notice || (v.reading ? "Every line you speak is painted" : "and your voice will paint it")}</small>
+          <Orb on={v.reading} disabled={v.moving} start={() => void d.readMyself()} stop={() => void d.stopReading()} label="Read aloud">
+            {v.reading ? "Listening" : "Read aloud"}
           </Orb>
         )}
-        {!busy && (
-          <div className="or">
-            <button disabled={v.moving} onClick={() => void d.readToMe()}>
-              Read it to me
-            </button>
-            <button disabled={v.moving} onClick={() => void d.next()}>
-              {last ? "Close the book" : "Turn the page"}
-            </button>
-          </div>
-        )}
+        {!busy && <Act name="listen" label="Listen" disabled={v.moving} onClick={() => void d.readToMe()} />}
+        {!busy && <Act name={last ? "check" : "next"} label={last ? "The end" : "Next"} disabled={v.moving} onClick={() => void d.next()} />}
+        <p className="folio" aria-label={`Chapter ${step + 1} of ${world.beats.length}`}>
+          {step + 1} / {world.beats.length}
+        </p>
       </div>
-      <p className="folio" aria-label={`Page ${number + 1} of ${pages.length}`}>
-        {number + 1} / {pages.length}
-      </p>
+      <Notice v={v} />
     </section>
   );
 }
@@ -152,64 +138,35 @@ export function Onward({ v, d }: { v: View; d: Director }) {
   if (!v.game.world?.more) return null;
   if (v.notice) return <span className="notice">{v.notice}</span>;
   return (
-    <button disabled={v.moving || v.thinking} onClick={() => void d.readOn()}>
-      {v.thinking ? v.doing : "Read the next pages"}
-    </button>
+    <Act name="next" label={v.thinking ? "Painting" : "Next pages"} disabled={v.moving || v.thinking} onClick={() => void d.readOn()} />
   );
 }
 
-/** The story is over and nothing was asked. The world stays whole for as long as the listener likes. */
+/** The story is over and nothing was asked. The picture stays whole for as long as anybody likes. */
 export function Heard({ v, d }: { v: View; d: Director }) {
   const world = v.game.world!;
-  const end = world.beats[world.beats.length - 1];
   return (
     <section className="heard-out">
       {v.readByYou && !v.auto ? <h2>You read it all.</h2> : <h2 lang={tagOf(heading(v))}>{heading(v)}</h2>}
-      <p>{v.readByYou ? "Every word of it is in the picture now. Look at it for as long as you like. Then let it go, and paint it again from memory." : isBook(world) ? "Look at it for as long as you like. Then let it go, and paint it again from memory." : passage(v, end)}</p>
       {world.note && <p className="quiet">{world.note}</p>}
-      <div className="row">
-        <button className="main" disabled={v.moving} onClick={() => void d.next()}>
-          Let it go
-        </button>
+      <div className="acts">
+        <Act main name="memory" label="Memory" disabled={v.moving} onClick={() => void d.letGo()} />
+        <Act name="again" label={v.readByYou ? "Hear yourself" : "Again"} disabled={v.moving} onClick={() => void d.again()} />
         <Onward v={v} d={d} />
-        <button disabled={v.moving} onClick={() => void d.again()}>
-          {v.readByYou ? "Hear yourself read it" : "Hear it again"}
-        </button>
       </div>
     </section>
   );
 }
 
-/** The last page comes apart in the reader's hands. */
-export function Vanish({ v, d }: { v: View; d: Director }) {
-  const world = v.game.world!;
-  const blown = (b: Beat) =>
-    wordsOf(passage(v, b)).map((w, i) => (
-      <span key={i} style={{ animationDelay: `${((i * 7) % 23) * 28}ms` }}>
-        {w}{" "}
-      </span>
-    ));
-  if (isBook(world))
-    return (
-      <section className="page vanish" aria-hidden="true">
-        <h2 lang={tagOf(heading(v))}>{heading(v)}</h2>
-        <div className="text" lang={tagOf(passage(v, world.beats[0]))}>
-          {d.pages.at(-1)!.beats.map((b) => (
-            <p key={b.id}>{blown(b)}</p>
-          ))}
-        </div>
-      </section>
-    );
-  const last = world.beats[world.beats.length - 1];
-  return (
-    <section className="read vanish" aria-hidden="true">
-      <h2 lang={tagOf(heading(v))}>{heading(v)}</h2>
-      <p className="passage" lang={tagOf(passage(v, last))}>
-        {blown(last)}
-      </p>
-      {/* They hold the page in its place while its words blow away. */}
-      <button className="main">Close the book</button>
-      <Marks v={v} />
-    </section>
-  );
-}
+/** The book comes apart before the reader's eyes, beginning with its name. */
+export const Vanish = ({ v }: { v: View }) => (
+  <section className="heard-out vanish" aria-hidden="true">
+    <h2 lang={tagOf(heading(v))}>
+      {wordsOf(heading(v)).map((w, i) => (
+        <span key={i} style={{ animationDelay: `${i * 140}ms` }}>
+          {w}{" "}
+        </span>
+      ))}
+    </h2>
+  </section>
+);

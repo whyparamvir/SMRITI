@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { isBook } from "@/lib/follow";
+import type { Look } from "@/lib/covers";
 import type { World } from "@/lib/types";
 import { ATLAS_SIDE, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
-import { CAMERA, hex, MEMORIES, PARTS, SCENERY, type Buffers } from "./paint";
+import { CAMERA, hex, PARTS, SCENERY, type Buffers } from "./paint";
 import { asideY, BLANK, driftOf, skyScene, worldScene, type Emblem } from "./scenes";
 import { MOODS } from "./scenes/tools";
 import { blurFragment, CELL, finalFragment, INK_LEVELS, LATTICE, lattice, letterFragment, letterVertex, paperFragment, skyFragment, skyVertex } from "./shaders";
@@ -73,15 +74,21 @@ function inkBoxes(canvas: HTMLCanvasElement) {
 
 /** How much of the empty book is there before a word is written. */
 const WAITING = 0.45;
-/** From 1, just remembered, to 0, due. A world that was never read has none: it waits, dim but whole. */
+/** From 1, just remembered, to 0, due. A world that was never read has none, and nothing to lose. */
 type Vitality = number | undefined;
-const fading = (v: Vitality) => (v === undefined ? { light: 0.86, gone: 0 } : { light: 0.1 + 0.9 * v, gone: 0.42 * (1 - v) ** 1.5 });
+const fading = (v: Vitality = 1) => ({ light: 0.1 + 0.9 * v, gone: 0.42 * (1 - v) ** 1.5 });
 
-/** Where a globe hangs on the screen: its middle and its width, in CSS pixels. Without a width it is out of sight. */
-export type Spot = { x: number; y: number; d: number };
-/** The width of a globe, in units of the stage, and how far its middle lies above the middle of the sheet. */
-const GLOBE = 7.9;
-const ABOVE = 0.7;
+/** Where a globe hangs, beside words, and its size. */
+const GLOBE_AT = [3.1, 0.1, 0, 0.98];
+/** Behind the menu, the painting is this much smaller, in the upper right corner. */
+const FEATURED = 0.76;
+/** The piece of the sheet that becomes a cover, in its pixels, and the size of the cover itself. A book's picture starts further right. */
+const crop = (w: World) => ({ x: isBook(w) ? 662 : 620, y: isBook(w) ? 86 : 52, w: 1300, h: 975 });
+const COVER = { w: 960, h: 720 };
+
+
+/** A uniform's value that can be changed without touching the one in use. */
+const spare = (v: unknown): unknown => (Array.isArray(v) ? v.map(spare) : v instanceof THREE.Texture ? v : ((v as { clone?: () => unknown } | null)?.clone?.() ?? v));
 
 /** Draws one world at a time and moves it between its states. Knows nothing about React or Sarvam. */
 export class Stage {
@@ -105,7 +112,6 @@ export class Stage {
   private glow = 1;
   /** Changes with every new scene. What was still moving in the old one must not touch the new one. */
   private scene = 0;
-  private turning = 0;
   /** Where the reader's hand passes over the letters, and how strongly it stirs them. */
   private hand = { x: 0, y: 0, toX: 0, toY: 0, pull: 0, way: 0 };
   private lift = 0;
@@ -138,11 +144,12 @@ export class Stage {
   /** The noise of the paper has to be drawn again. */
   private stale = true;
   private disposed = false;
-  /** The one globe that stands on the right, beside words. Otherwise each hangs at the spot the page gives it. */
-  private single: number | undefined;
-  private spots: Spot[] = [];
-  /** The sky is what is on the stage, and its globes can be moved. */
-  private night = false;
+  /** How bright each part is, before its world moves it. */
+  private lights = new Array<number>(PARTS).fill(1);
+  /** The world whose painting hangs behind the menu. */
+  private featured = "";
+  /** Globes hang where they were put. Worlds lie on the sheet. */
+  private globes = false;
   private calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   onCue: (cue: Cue) => void = () => {};
 
@@ -163,7 +170,7 @@ export class Stage {
     this.noise.wrapS = this.noise.wrapT = THREE.RepeatWrapping;
     this.noise.minFilter = this.noise.magFilter = THREE.LinearFilter;
     this.noise.needsUpdate = true;
-    const shared = { uLattice: { value: this.noise }, uTime: { value: 0 }, uPaint: { value: 0 }, uClear: { value: 0 }, uMargin: { value: new THREE.Vector3() }, uHurt: { value: 0 }, uWash: { value: vec4s() }, uAspect: { value: 1.78 } };
+    const shared = { uLattice: { value: this.noise }, uTime: { value: 0 }, uPaint: { value: 0 }, uClear: { value: 0 }, uFrame: { value: new THREE.Vector3(0, 0, 1) }, uMargin: { value: new THREE.Vector3() }, uHurt: { value: 0 }, uWash: { value: vec4s() }, uAspect: { value: 1.78 } };
     const raw = (vertexShader: string, fragmentShader: string, uniforms: Record<string, THREE.IUniform>) =>
       new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms, depthTest: false, depthWrite: false });
     this.letters = raw(letterVertex, letterFragment, {
@@ -224,63 +231,41 @@ export class Stage {
 
   // ---- what the app can ask for ----
 
-  /** Shows all worlds as globes hanging in space, and an empty book after them. With `single`, only that one is seen. */
-  async showSky(worlds: Emblem[], vitality: Vitality[], single?: number, then?: () => void) {
-    const scene = ++this.scene;
-    this.single = single;
-    this.night = false;
-    if (this.mesh) {
-      // Night falls on whatever is there, so that paper never turns dark in one blink.
-      const [night, read] = [this.sky.uniforms.uVoid, this.final.uniforms.uRead];
-      this.to(() => night.value, (v) => (night.value = v), 1, 0.65, inOut);
-      this.to(() => read.value, (v) => (read.value = v), 0, 0.65, linear);
-      await this.fade(0, 0.7);
-      if (scene !== this.scene) return;
-    }
-    this.glow = 1;
-    this.reset();
-    this.load(`sky:${worlds.map((w) => w.id).join()}`, () => skyScene([...worlds, BLANK]));
+  /** Hangs globes beside words: the sign of a world, or the empty book. */
+  private async hang(emblems: Emblem[], lights: number[], gone = 0) {
+    const scene = await this.clear(0.65);
+    if (scene === null) return false;
+    this.load(`sky:${emblems.map((w) => w.id).join()}`, () => skyScene(emblems));
+    this.globes = true;
     for (let i = 0; i < PARTS; i++) {
-      const { light, gone } = i === SCENERY ? { light: 1, gone: 0 } : fading(i === worlds.length ? WAITING : vitality[i]);
-      this.part(i).set(1, gone, 0, 0);
+      this.part(i).set(1, i === SCENERY ? 0 : gone, 0, 0);
       this.u.uInk.value[i] = 0;
-      this.u.uVital.value[i] = light;
+      this.lights[i] = lights[i] ?? 1;
+      (this.u.uPlace.value[i] as THREE.Vector4).fromArray(i === SCENERY ? [0, 0, 0, 1] : GLOBE_AT);
     }
     this.sky.uniforms.uVoid.value = 1;
-    this.final.uniforms.uRead.value = 0;
-    this.night = true;
-    this.place(true);
-    then?.();
     this.dolly = -2.5;
     this.to(() => this.dolly, (v) => (this.dolly = v), 0, 2.6, outCubic);
+    return true;
+  }
+  async showGlobe(world: Emblem, v?: Vitality) {
+    const { light, gone } = fading(v);
+    if (!(await this.hang([world], [light], gone))) return;
     // There is enough to see, and to press, well before the last star is out.
     void this.fade(1, 1.4);
     await this.wait(0.45);
   }
 
-  /** Leaves one globe, large on the right, and room for words on the left. */
-  stand(i: number) {
-    this.single = i;
-    this.place(false);
-  }
-  /** Hangs every globe where the page has a spot for it: at once, or gliding there. */
-  hang(spots: Spot[], now: boolean) {
-    const waiting = this.single !== undefined;
-    this.single = undefined;
-    this.spots = spots;
-    this.place(now && !waiting);
-  }
-
   /** An empty book waits beside whoever is making a world. A second one, still unwritten, lies over it. */
   async showMaking() {
-    await this.showSky([BLANK, BLANK], [WAITING, 1], 0, () => {
-      (this.u.uPlace.value[1] as THREE.Vector4).copy(this.u.uPlace.value[0] as THREE.Vector4);
-      this.part(1).x = 0;
-    });
+    if (!(await this.hang([BLANK, BLANK], [WAITING]))) return;
+    this.part(1).x = 0;
+    void this.fade(1, 1.4);
+    await this.wait(0.45);
   }
   /** The book warms as its story grows, from 0 to 1. */
   warm(story: number) {
-    this.setVital([WAITING + (1 - WAITING) * story]);
+    this.to(() => this.lights[0], (v) => (this.lights[0] = v), WAITING + (1 - WAITING) * story, 0.5, outCubic);
   }
   /** The letters of the reader's own sentences stream across, and write the book. */
   gather(from: DOMRect) {
@@ -292,46 +277,137 @@ export class Stage {
     void this.build(1);
   }
 
-  /** Lets worlds fade or brighten where they hang. */
-  setVital(vitality: Vitality[]) {
-    vitality.forEach((v, i) => {
-      const { light, gone } = fading(v);
-      const p = this.part(i);
-      this.to(() => this.u.uVital.value[i], (x) => (this.u.uVital.value[i] = x), light, 0.5, outCubic);
-      this.to(() => p.y, (x) => (p.y = x), gone, 0.5, outCubic);
-    });
+  /** Night falls on whatever is there, so that paper never turns dark in one blink. Resolves to nothing if something newer came. */
+  private async clear(time: number): Promise<number | null> {
+    const scene = ++this.scene;
+    this.featured = "";
+    if (this.mesh) {
+      const [night, read] = [this.sky.uniforms.uVoid, this.final.uniforms.uRead];
+      this.to(() => night.value, (v) => (night.value = v), 1, time, inOut);
+      this.to(() => read.value, (v) => (read.value = v), 0, time, linear);
+      await this.fade(0, time);
+      if (scene !== this.scene) return null;
+    }
+    this.glow = 1;
+    this.reset();
+    this.final.uniforms.uRead.value = 0;
+    return scene;
   }
 
-  private place(now: boolean) {
-    if (!this.night) return;
-    const turn = ++this.turning;
-    const unit = this.unit();
-    for (let p = 0; p < SCENERY; p++) {
-      const place = this.u.uPlace.value[p] as THREE.Vector4;
-      const { x, y, d } = this.spots[p] ?? { x: innerWidth / 2, y: innerHeight, d: 0 };
-      // Out of sight, a globe is a point. It waits where it will be needed, and opens from there.
-      const w = this.single === undefined ? Math.max(0.0001, (d * unit) / GLOBE) : 0.0001;
-      const goal = p === this.single ? new THREE.Vector4(3.1, 0.1, 0, 0.98) : new THREE.Vector4((x - innerWidth / 2) * unit, (innerHeight / 2 - y) * unit - ABOVE * w, 0, w);
-      const from = place.clone();
-      if (now) place.copy(goal);
-      else void this.to(() => 0, (v) => turn === this.turning && place.lerpVectors(from, goal, v), 1, 0.8, outCubic);
+  /** The finished painting of a world, alive behind the menu. It pales as the world is forgotten. */
+  async feature(world: World, v?: Vitality) {
+    if (this.featured === world.id) return this.setVital(v);
+    if ((await this.clear(0.4)) === null) return;
+    this.featured = world.id;
+    this.load(`world:${world.id}`, () => worldScene(world));
+    this.ground(world);
+    this.drift = this.calm ? undefined : driftOf(world);
+    this.glow = isBook(world) || world.picture ? 0.6 : 1;
+    const { light, gone } = fading(v);
+    for (let i = 0; i < PARTS; i++) {
+      this.part(i).set(1, i === SCENERY ? 0 : gone, 0, 0);
+      this.u.uInk.value[i] = 0;
+      this.lights[i] = light;
+    }
+    this.u.uPaint.value = 1;
+    this.lay(FEATURED);
+    this.dolly = -1.2;
+    this.to(() => this.dolly, (v) => (this.dolly = v), 0, 2.4, outCubic);
+    this.to(() => this.sky.uniforms.uVoid.value, (v) => (this.sky.uniforms.uVoid.value = v), 0, 1.1, inOut);
+    void this.fade(1, 1);
+    await this.wait(0.35);
+  }
+  /** Lays the sheet over the whole screen, or smaller, in its upper right corner. */
+  private lay(size: number) {
+    const high = 5.4 * Math.max(1, 1.7778 / (innerWidth / innerHeight));
+    this.u.uFrame.value.set(((high * innerWidth) / innerHeight) * (1 - size), high * (1 - size), size);
+  }
+
+  /** The painting behind the menu fades or brightens. */
+  setVital(v: Vitality) {
+    if (!this.featured) return;
+    const { light, gone } = fading(v);
+    for (let i = 0; i < PARTS; i++) {
+      const p = this.part(i);
+      this.to(() => this.lights[i], (x) => (this.lights[i] = x), light, 0.5, outCubic);
+      if (i !== SCENERY) this.to(() => p.y, (x) => (p.y = x), gone, 0.5, outCubic);
     }
   }
 
-  /** Dives into a world. In `read` it starts bare; in `recall` it starts already forgotten. */
-  async enter(world: World, mode: "read" | "recall") {
-    const scene = ++this.scene;
-    this.to(() => this.dolly, (v) => (this.dolly = v), 7, 1, inQuad);
-    await this.fade(0, 0.95);
-    if (scene !== this.scene) return;
-    this.night = false;
-    this.reset();
-    this.load(`world:${world.id}`, () => worldScene(world));
+  /** Paints a cover, out of sight: the finished picture, and where in it each part is. */
+  async cover(world: World): Promise<{ picture: Blob; looks: Look[] }> {
+    const { centers, ...b } = worldScene(world);
+    const cut = crop(world);
+    const uniforms = [...new Set([this.letters, this.sky, this.final, this.blur].flatMap((m) => Object.values(m.uniforms)))];
+    const inUse = uniforms.map((u) => u.value);
+    uniforms.forEach((u) => (u.value = spare(u.value)));
+    const target = (w: number, h: number) => new THREE.WebGLRenderTarget(w, h, { depthBuffer: false });
+    const [w, h] = [COVER.w, COVER.h];
+    const targets = [target(w, h), target(w >> 2, h >> 2), target(w >> 2, h >> 2), target(w, h)];
+    const front = new THREE.Scene();
+    const mesh = this.weave(b);
+    front.add(mesh);
+    const camera = new THREE.PerspectiveCamera((Math.atan(5.4 / CAMERA) * 360) / Math.PI, w / h, 0.1, 100);
+    camera.position.z = CAMERA;
+    camera.updateMatrixWorld();
+    const pixels = new Uint8Array(w * h * 4);
+    try {
+      const k = 1080 / cut.h;
+      const [x, y] = [(960 - cut.x - cut.w / 2) * 0.01 * k, (cut.y + cut.h / 2 - 540) * 0.01 * k];
+      this.ground(world);
+      for (let i = 0; i < PARTS; i++) {
+        this.part(i).set(1, 0, 0, 0);
+        this.u.uInk.value[i] = 0;
+        this.u.uVital.value[i] = 1;
+        (this.u.uPlace.value[i] as THREE.Vector4).set(x, y, 0, k);
+      }
+      for (const [name, value] of [["uKeep", 1], ["uFade", 1], ["uPaint", 1], ["uClear", 0], ["uBrush", 0], ["uVoice", 0], ["uHeight", h], ["uAspect", w / h], ["uHurt", 0]] as const) this.u[name].value = value;
+      this.u.uHand.value.set(0, 0, 0, 0);
+      this.u.uFrame.value.set(x, y, k);
+      this.sky.uniforms.uVoid.value = 0;
+      this.sky.uniforms.uShift.value.set(0, 0);
+      this.final.uniforms.uRead.value = 0;
+      this.final.uniforms.uSize.value.set(w, h);
+      this.draw(front, camera, targets, targets[3], isBook(world) || world.picture ? 0.6 : 1);
+      this.renderer.readRenderTargetPixels(targets[3], 0, 0, w, h, pixels);
+    } finally {
+      uniforms.forEach((u, i) => (u.value = inUse[i]));
+      mesh.geometry.dispose();
+      targets.forEach((t) => t.dispose());
+      this.renderer.setRenderTarget(null);
+    }
+    const canvas = new OffscreenCanvas(w, h);
+    const image = new ImageData(w, h);
+    // The graphics card starts at the bottom.
+    for (let row = 0; row < h; row++) image.data.set(pixels.subarray((h - 1 - row) * w * 4, (h - row) * w * 4), row * w * 4);
+    for (let i = 3; i < image.data.length; i += 4) image.data[i] = 255;
+    canvas.getContext("2d")!.putImageData(image, 0, 0);
+    const looks = world.beats.map((_, i): Look => {
+      const c = centers[i];
+      return [(c.x - cut.x) / cut.w, (c.y - cut.y) / cut.h, Math.min(0.62, Math.max(0.3, (c.spread * 3.4) / cut.w))].map((n) => +n.toFixed(3)) as Look;
+    });
+    return { picture: await canvas.convertToBlob({ type: "image/webp", quality: 0.72 }), looks };
+  }
+
+  private ground(world: World) {
     const mood = MOODS[world.mood];
     mood.sky.forEach((c, i) => (this.sky.uniforms.uSky.value[i] as THREE.Vector3).set(...hex(c)));
     mood.ground.forEach((c, i) => (this.sky.uniforms.uGround.value[i] as THREE.Vector3).set(...hex(c)));
+    this.sky.uniforms.uHorizon.value = (540 - (isBook(world) ? asideY(mood.horizon) : mood.horizon)) / 100;
+  }
+
+  /** Dives into a world. In `read` only the parts that are `there` are painted yet; in `recall` those are what was forgotten. */
+  async enter(world: World, mode: "read" | "recall", there: boolean[]) {
+    const scene = ++this.scene;
+    this.featured = "";
+    this.to(() => this.dolly, (v) => (this.dolly = v), 7, 1, inQuad);
+    await this.fade(0, 0.95);
+    if (scene !== this.scene) return;
+    this.reset();
+    this.load(`world:${world.id}`, () => worldScene(world));
+    this.ground(world);
+    this.lay(1);
     const book = isBook(world);
-    this.sky.uniforms.uHorizon.value = (540 - (book ? asideY(mood.horizon) : mood.horizon)) / 100;
     // A book keeps its page on the left, down to the foot. Elsewhere the ground runs on under the words.
     this.u.uMargin.value.set(book ? -1.2 : -2.3, book ? -9 : -2.85, book ? 0.55 : 1.3);
     this.u.uBrush.value = book ? 1 : 0;
@@ -340,10 +416,9 @@ export class Stage {
     this.drift = this.calm ? undefined : driftOf(world);
     const lost = mode === "recall";
     for (let i = 0; i < PARTS; i++) {
-      (this.u.uPlace.value[i] as THREE.Vector4).set(0, 0, 0, 1);
-      this.u.uVital.value[i] = 1;
+      this.lights[i] = 1;
       this.u.uInk.value[i] = 1;
-      this.part(i).set(lost || i === SCENERY ? 1 : 0, lost && i !== SCENERY ? 1 : 0, 0, 0);
+      this.part(i).set(there[i] || i === SCENERY ? 1 : 0, lost && i !== SCENERY ? 1 : 0, 0, 0);
     }
     this.u.uPaint.value = lost ? 0 : 1;
     this.u.uClear.value = lost || book ? 1 : 0;
@@ -380,18 +455,19 @@ export class Stage {
     this.to(() => p.x, (v) => (p.x = v), amount, 0.45, outCubic);
   }
 
-  /** The page is gone: colour drains to ink, and the wind takes the letters. */
-  async forget(parts: number) {
+  /** The page is gone: colour drains to ink, and the wind takes the letters. Parts that nobody is asked about leave no trace. */
+  async forget(asked: boolean[]) {
     this.attend();
     this.onCue("crumble");
     this.to(() => this.final.uniforms.uRead.value, (v) => (this.final.uniforms.uRead.value = v), 0, 1.6, linear);
     this.to(() => this.u.uPaint.value, (v) => (this.u.uPaint.value = v), 0, 4.2, drain);
     this.to(() => this.u.uClear.value, (v) => (this.u.uClear.value = v), 1, 2.4, inOut, 0.9);
     await Promise.all(
-      Array.from({ length: parts }, (_, i) => {
+      asked.map((kept, i) => {
         const p = this.part(i);
+        if (!kept) return this.to(() => p.x, (v) => (p.x = v), 0, 2, linear);
         p.x = 1;
-        return this.to(() => p.y, (v) => (p.y = v), 1, 4.2, linear, 0.9 + (parts - 1 - i) * 0.3);
+        return this.to(() => p.y, (v) => (p.y = v), 1, 4.2, linear, 0.9 + (asked.length - 1 - i) * 0.3);
       }),
     );
   }
@@ -488,6 +564,7 @@ export class Stage {
     old.forEach((t) => t.done());
     this.pace = 1;
     this.lift = 0;
+    this.globes = false;
     this.u.uClear.value = 0;
     this.direction.fill(1);
     this.u.uWash.value.forEach((w: THREE.Vector4) => w.set(0, 0, 0, 0));
@@ -501,11 +578,21 @@ export class Stage {
     this.recover();
     let b = this.cache.get(id);
     if (!b) {
-      if (this.cache.size > 6) this.cache.clear();
+      if (this.cache.size > 12) this.cache.clear();
       this.cache.set(id, (b = make()));
     }
     this.centers = b.centers;
     b.centers.forEach((c, i) => (this.u.uWash.value[i] as THREE.Vector4).set((c.x - 960) / 100, (540 - c.y) / 100, 0, c.reach / 100));
+    if (this.mesh) {
+      this.front.remove(this.mesh);
+      this.mesh.geometry.dispose();
+    }
+    this.mesh = this.weave(b);
+    this.front.add(this.mesh);
+  }
+
+  /** All letters of a scene, ready to be drawn. */
+  private weave(b: Omit<Buffers, "centers">) {
     const g = new THREE.InstancedBufferGeometry();
     const plane = new THREE.PlaneGeometry(1, 1);
     g.index = plane.index;
@@ -515,13 +602,9 @@ export class Stage {
     g.setAttribute("aMisc", new THREE.InstancedBufferAttribute(b.misc, 4));
     g.setAttribute("aFlow", new THREE.InstancedBufferAttribute(b.flow, 4));
     g.instanceCount = b.count;
-    if (this.mesh) {
-      this.front.remove(this.mesh);
-      this.mesh.geometry.dispose();
-    }
-    this.mesh = new THREE.Mesh(g, this.letters);
-    this.mesh.frustumCulled = false;
-    this.front.add(this.mesh);
+    const mesh = new THREE.Mesh(g, this.letters);
+    mesh.frustumCulled = false;
+    return mesh;
   }
 
   private to(get: () => number, set: (v: number) => void, to: number, time: number, ease: Ease, delay = 0): Promise<void> {
@@ -553,6 +636,7 @@ export class Stage {
     this.final.uniforms.uSize.value.set(W, H);
     this.u.uHeight.value = H;
     this.sky.uniforms.uAspect.value = aspect;
+    this.lay(this.featured ? FEATURED : 1);
   };
 
   private move = (e: PointerEvent) => {
@@ -654,10 +738,11 @@ export class Stage {
     u.uHurt.value = Math.max(...u.uParts.value.map((p: THREE.Vector4) => p.z));
 
     const t = u.uTime.value;
-    for (let i = 0; this.drift && i < MEMORIES; i++) {
-      const [x, y, seen = 1] = this.drift(i, t);
-      (u.uPlace.value[i] as THREE.Vector4).set(x, y, 0, 1);
-      u.uVital.value[i] = seen;
+    const lies = u.uFrame.value as THREE.Vector3;
+    for (let i = 0; i < PARTS; i++) {
+      const [x, y, seen = 1] = i === SCENERY ? [0, 0] : (this.drift?.(i, t) ?? [0, 0]);
+      if (!this.globes) (u.uPlace.value[i] as THREE.Vector4).set(x * lies.z + lies.x, y * lies.z + lies.y, 0, lies.z);
+      u.uVital.value[i] = this.lights[i] * seen;
     }
     const sway = this.calm ? 0 : 1;
     this.look.x += (this.pointer.x * sway - this.look.x) * dt * 1.6;
@@ -667,22 +752,24 @@ export class Stage {
     this.camera.lookAt(this.look.x * 0.12 + x * sway, y * sway, -2);
     this.camera.updateMatrixWorld();
     this.sky.uniforms.uShift.value.set(this.look.x * 0.12, -this.look.y * 0.08);
-    this.draw();
+    this.draw(this.front, this.camera, this.targets, null, this.glow);
   };
 
-  private draw() {
+  private draw(front: THREE.Scene, camera: THREE.Camera, targets: THREE.WebGLRenderTarget[], out: THREE.WebGLRenderTarget | null, glow: number) {
     const r = this.renderer;
-    const [main, a, b, paper] = this.targets;
+    const [main, a, b, paper] = targets;
     const pass = (m: THREE.RawShaderMaterial, to: THREE.WebGLRenderTarget | null) => {
       this.screen.material = m;
       r.setRenderTarget(to);
       r.render(this.quad, this.flat);
     };
-    if (this.stale) pass(this.paper, paper);
-    this.stale = false;
+    if (this.stale && !out) {
+      pass(this.paper, paper);
+      this.stale = false;
+    }
     r.setRenderTarget(main);
     r.render(this.back, this.flat);
-    r.render(this.front, this.camera);
+    r.render(front, camera);
     const soften = (from: THREE.WebGLRenderTarget, to: THREE.WebGLRenderTarget, x: number, y: number, bright: number) => {
       this.blur.uniforms.uMap.value = from.texture;
       this.blur.uniforms.uStep.value.set(x / a.width, y / a.height);
@@ -695,9 +782,9 @@ export class Stage {
     soften(a, b, 0, 2.4, 0);
     // Glow belongs to painted worlds and to space, never to bare paper.
     const dark = Math.max(this.sky.uniforms.uVoid.value, this.u.uPaint.value);
-    this.final.uniforms.uBloom.value = (0.05 + 0.3 * dark) * this.glow;
+    this.final.uniforms.uBloom.value = (0.05 + 0.3 * dark) * glow;
     this.final.uniforms.uMap.value = main.texture;
     this.final.uniforms.uBlur.value = b.texture;
-    pass(this.final, null);
+    pass(this.final, out);
   }
 }

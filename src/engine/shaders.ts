@@ -273,6 +273,8 @@ uniform vec3 uSky[4];
 uniform vec3 uGround[2];
 uniform float uHorizon;
 uniform vec2 uShift;
+/** Where the sheet lies on the screen: its middle, and its size. */
+uniform vec3 uFrame;
 uniform sampler2D uPaper;
 uniform float uHurt;
 ${NOISE}
@@ -281,7 +283,7 @@ vec3 scenery(vec2 p, vec2 q, float n){
   float deep = uHorizon - q.y, land = smoothstep(-.06, .1, deep);
   vec3 c = vec3(0.);
   if (land < 1.) {
-    float up = clamp(vUv.y + (n - .5) * .22, 0., 1.);
+    float up = clamp(p.y / 10.8 + .5 + (n - .5) * .22, 0., 1.);
     c = up > .62 ? mix(uSky[1], uSky[0], smoothstep(.62, 1., up)) : up > .44 ? mix(uSky[2], uSky[1], smoothstep(.44, .62, up)) : mix(uSky[3], uSky[2], smoothstep(.27, .44, up));
     c *= .5 + .16 * fbm(q * vec2(.8, 5.));
   }
@@ -289,7 +291,8 @@ vec3 scenery(vec2 p, vec2 q, float n){
   return c * mix(.62, 1., smoothstep(-9., 1., p.x));
 }
 void main(){
-  vec2 p = (vUv - .5) * vec2(10.8 * uAspect, 10.8);
+  vec2 screen = (vUv - .5) * vec2(10.8 * uAspect, 10.8);
+  vec2 p = (screen - uFrame.xy) / uFrame.z;
   vec2 q = p + uShift;
   float wet = 1., n = 0.;
   if (uVoid < 1. && (uPaint < .999 || uClear > 0.)) {
@@ -312,7 +315,7 @@ void main(){
     c = mix(paper, c, wet) * (1. - rim * .3);
   }
   if (uVoid > 0.) {
-    float r = length((p - vec2(0., .6)) * vec2(.8, 1.));
+    float r = length((screen - vec2(0., .6)) * vec2(.8, 1.));
     c = mix(c, mix(vec3(.135, .2, .43), vec3(.013, .022, .075), smoothstep(0., 9.5, r + (n - .5) * 3.)), uVoid);
   }
   color = vec4(c, 1.);

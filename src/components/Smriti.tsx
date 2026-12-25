@@ -5,16 +5,19 @@ import { Director } from "@/engine/director";
 import type { Fonts } from "@/engine/glyphs";
 import type { View } from "@/engine/view";
 import { isBook } from "@/lib/follow";
-import { ownWords } from "@/lib/game";
-import { tellingsOf } from "@/lib/journal";
+import { asked, ownWords } from "@/lib/game";
+import { nameOf, tellingsOf } from "@/lib/journal";
 import { dueText } from "@/lib/review";
+import { LANGS, type Lang } from "@/lib/types";
+import { Cover } from "./Cover";
+import { Home, Title } from "./Home";
+import { Act } from "./Icon";
 import { Lend, Make } from "./Make";
 import { MemoryBook } from "./MemoryBook";
 import { Phone } from "./Phone";
 import { Heard, Onward, Read, Vanish } from "./Read";
 import { Remember } from "./Remember";
 import { Arrived, Send } from "./Send";
-import { Sky, Title } from "./Sky";
 
 const WIDE = "(min-width: 900px)";
 const watchWidth = (f: () => void) => {
@@ -53,9 +56,7 @@ function Laptop({ fonts }: { fonts: Fonts }) {
       if (e.key === "Escape") return director.back();
       if (e.repeat || (e.target instanceof HTMLElement && e.target.closest("input, textarea, select"))) return;
       const { screen, game, auto } = director.snapshot();
-      if (screen === "sky" && e.key === "ArrowRight") director.turn(1);
-      else if (screen === "sky" && e.key === "ArrowLeft") director.turn(-1);
-      else if (screen === "world" && game.phase === "read" && !auto && e.key === "ArrowRight") void director.next();
+      if (screen === "world" && game.phase === "read" && !auto && e.key === "ArrowRight") void director.next();
       else if (screen === "world" && auto && e.key === " ") {
         e.preventDefault();
         director.hold();
@@ -83,7 +84,8 @@ function Laptop({ fonts }: { fonts: Fonts }) {
       {v.ready && (
         <>
           <Corner v={v} d={director} />
-          {screen === "sky" && <Sky v={v} d={director} />}
+          {screen === "home" && <Home v={v} d={director} />}
+          {screen === "cover" && <Cover v={v} d={director} />}
           {screen === "make" && <Make v={v} d={director} />}
           {screen === "lend" && <Lend v={v} d={director} />}
           {screen === "send" && <Send v={v} d={director} />}
@@ -91,7 +93,7 @@ function Laptop({ fonts }: { fonts: Fonts }) {
           {screen === "book" && <MemoryBook v={v} d={director} />}
           {phase === "read" && <Read v={v} d={director} />}
           {phase === "heard" && <Heard v={v} d={director} />}
-          {phase === "forget" && <Vanish v={v} d={director} />}
+          {phase === "forget" && <Vanish v={v} />}
           {(phase === "recall" || phase === "ask" || phase === "told") && <Remember v={v} d={director} />}
           {phase === "alive" && !v.landing && <Alive v={v} d={director} />}
         </>
@@ -101,41 +103,71 @@ function Laptop({ fonts }: { fonts: Fonts }) {
 }
 
 function Corner({ v, d }: { v: View; d: Director }) {
+  const menu = v.screen === "home" || v.screen === "cover";
   return (
     <nav className="corner">
-      {v.screen === "sky" ? (
-        <button onClick={d.openBook}>Memory book</button>
-      ) : v.screen === "title" || v.screen === "gift" ? (
-        <span />
+      {v.screen === "home" ? (
+        <b className="mark" lang="sa">
+          स्मृति
+        </b>
       ) : (
-        <button onClick={d.back}>{v.screen === "send" ? "Go back" : "Back to the sky"}</button>
+        v.screen !== "title" && <Act quiet name="back" label="Back" onClick={d.back} />
       )}
-      {v.demo && <span className="tag">Demonstration. Voices made with Sarvam Bulbul</span>}
-      <button onClick={d.toggleMute} aria-pressed={v.muted}>
-        {v.muted ? "Sound off" : "Sound on"}
-      </button>
+      {v.demo && <span className="tag">Demonstration, with Sarvam Bulbul voices</span>}
+      <div>
+        {menu && <Choices v={v} d={d} />}
+        {v.screen === "home" && <Act quiet name="journal" label="Memory book" onClick={d.openBook} />}
+        <Act quiet name={v.muted ? "silent" : "sound"} label={v.muted ? "Sound off" : "Sound on"} pressed={v.muted} onClick={d.toggleMute} />
+      </div>
     </nav>
+  );
+}
+
+/** Who reads, in which language, and in whose voice. */
+function Choices({ v, d }: { v: View; d: Director }) {
+  return (
+    <>
+      {v.journal.readers.length > 1 && (
+        <select aria-label="Who is reading" value={v.journal.reader} onChange={(e) => d.choose(e.target.value)}>
+          {v.journal.readers.map((r) => (
+            <option key={r.id} value={r.id}>
+              {nameOf(r)}
+            </option>
+          ))}
+        </select>
+      )}
+      <select aria-label="Language" value={v.lang} onChange={(e) => d.setLang(e.target.value as Lang)}>
+        {LANGS.map((l) => (
+          <option key={l.code} value={l.code}>
+            {l.own}
+          </option>
+        ))}
+      </select>
+      <select aria-label="Who tells the stories" value={v.teller} onChange={(e) => (e.target.value === "back" ? void d.takeBackVoice() : d.setTeller(e.target.value as View["teller"]))}>
+        <option value="bulbul">Storyteller</option>
+        <option value="mine">Your voice</option>
+        {v.lent && <option value="back">Delete your voice</option>}
+      </select>
+    </>
   );
 }
 
 function Alive({ v, d }: { v: View; d: Director }) {
   const world = v.game.world!;
-  const total = world.beats.length;
+  const total = asked(v.game).length;
   const own = ownWords(v.game);
   const telling = v.demo ? undefined : tellingsOf(v.journal, v.journal.reader).at(-1);
   return (
     <section className="alive">
-      <h2>{own > 0 ? "It lives, because you remember." : "It lives again. Next time, from memory."}</h2>
+      <h2>{own > 0 ? "It lives, because you remember." : "It lives again."}</h2>
       <p>
-        {own === total ? `You brought back all ${total} parts yourself.` : `You brought back ${own} of ${total} parts yourself.`} {telling && `${dueText(v.memories[world.id], v.now)}.`}
+        {own} of {total} by yourself. {telling && `${dueText(v.memories[world.id], v.now)}.`}
       </p>
-      {world.note && <p className="quiet">{world.note}</p>}
-      <div className="row">
-        <button className="main" onClick={d.back}>
-          Back to the sky
-        </button>
+      {world.madeByAI && <p className="quiet">{world.note}</p>}
+      <div className="acts">
+        <Act main name="check" label="Done" onClick={d.back} />
         <Onward v={v} d={d} />
-        {telling && <button onClick={() => d.sendTelling(telling)}>{d.reader.group ? "Send it to your teacher" : "Show someone"}</button>}
+        {telling && <Act name="share" label={d.reader.group ? "Send to your teacher" : "Show someone"} onClick={() => d.sendTelling(telling)} />}
       </div>
     </section>
   );

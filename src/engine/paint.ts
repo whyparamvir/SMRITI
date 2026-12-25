@@ -7,10 +7,10 @@ import { FIRST_LETTER, GLYPH_COUNT } from "./glyphs";
 const SHEET_W = 1920;
 const SHEET_H = 1080;
 export const CAMERA = 14;
-/** One story asks for at most this many memories. The sky holds more worlds than that. */
+/** One story asks for at most this many memories. */
 export const MEMORIES = 6;
-/** The part index for scenery that belongs to no single memory, after all the worlds the sky can hold. */
-export const SCENERY = 20;
+/** The part index for scenery that belongs to no single memory. */
+export const SCENERY = MEMORIES;
 export const PARTS = SCENERY + 1;
 
 export type RGB = [number, number, number];
@@ -61,8 +61,8 @@ export type Buffers = {
   look: Uint8Array;
   misc: Float32Array;
   flow: Float32Array;
-  /** Middle of each part, in sheet pixels, with its reach. */
-  centers: { x: number; y: number; reach: number }[];
+  /** Middle of each part, in sheet pixels, how far its furthest letter is, and how far most of them are. */
+  centers: { x: number; y: number; reach: number; spread: number }[];
 };
 
 export class Sheet {
@@ -128,11 +128,13 @@ export class Sheet {
       b.y += m.y;
       b.n++;
     });
-    const centers = box.map((b) => ({ x: b.n ? b.x / b.n : 960, y: b.n ? b.y / b.n : 540, reach: 0 }));
+    const centers = box.map((b) => ({ x: b.n ? b.x / b.n : 960, y: b.n ? b.y / b.n : 540, reach: 0, spread: 0 }));
     for (const m of this.marks) {
       if (m.extra) continue;
       const c = centers[m.part];
-      c.reach = Math.max(c.reach, Math.hypot(m.x - c.x, m.y - c.y));
+      const far = Math.hypot(m.x - c.x, m.y - c.y);
+      c.reach = Math.max(c.reach, far);
+      c.spread += far / box[m.part].n;
     }
     return { count: n, home, look, misc, flow, centers };
   }

@@ -77,7 +77,7 @@ function Person({ reader, v, d }: { reader: Reader; v: View; d: Director }) {
         <NameLine reader={reader} rename={d.rename} />
         <p>
           {worlds === 0
-            ? "Nothing here yet. Read a story, let it go, and tell it back."
+            ? "Nothing here yet. Read a book, then try its memory mode."
             : `${worlds === 1 ? "Keeps one world" : `Keeps ${worlds} worlds`} alive${days > 1 ? `, and has come back ${days} days in a row` : ""}.`}
         </p>
       </header>
@@ -122,7 +122,7 @@ function Class({ group, v, pick }: { group: string; v: View; pick: (r: Reader) =
     <article>
       <header>
         <h3>{group}</h3>
-        <p>{stories.length === 0 ? "Send this class a story from the sky. Every pupil’s telling comes back to this page." : `${readers.length} ${readers.length === 1 ? "pupil" : "pupils"}, ${stories.length} ${stories.length === 1 ? "story" : "stories"}.`}</p>
+        <p>{stories.length === 0 ? "Share a story with this class. Every pupil’s telling comes back to this page." : `${readers.length} ${readers.length === 1 ? "pupil" : "pupils"}, ${stories.length} ${stories.length === 1 ? "story" : "stories"}.`}</p>
       </header>
       {stories.map(([world, title]) => {
         const last = readers.map((r) => ({ r, t: tellingsOf(v.journal, r.id).filter((t) => t.world === world).at(-1) }));

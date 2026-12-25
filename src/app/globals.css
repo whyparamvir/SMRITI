@@ -143,7 +143,7 @@ canvas {
   line-height: 1.35;
 }
 .title h1,
-.world h2,
+.hero h2,
 .make h2,
 .alive h2,
 .heard-out h2,
@@ -163,29 +163,87 @@ canvas {
 
 /* A word that can be pressed carries a hairline. The one to press carries gold. */
 button,
-.row a,
 select {
   cursor: pointer;
   padding: 0.35em 0;
   text-shadow: inherit;
-  background: linear-gradient(var(--hair), var(--hair)) 0 calc(100% - 0.18em) / 100% 1px no-repeat;
-  transition: opacity 0.4s;
 }
-:is(button, .row a, select):hover:not(:disabled) {
+:is(button, select):not(.act, .orb, .card) {
+  background: linear-gradient(var(--hair), var(--hair)) 0 calc(100% - 0.18em) / 100% 1px no-repeat;
+}
+:is(button, select):not(.act, .orb, .card):hover:not(:disabled) {
   background-image: linear-gradient(currentColor, currentColor);
 }
-:is(button, .row a).main {
+button.main:not(.act) {
   font-size: var(--t-lead);
   background-image: linear-gradient(var(--mark), var(--mark));
   background-size: 100% 2px;
 }
-:is(button, .row a).main:hover:not(:disabled) {
+button.main:not(.act):hover:not(:disabled) {
   background-size: 100% 4px;
 }
 button:disabled,
 [aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
+}
+/* Everything else to press is a sign in a thin ring, with a word or two under it. */
+.icon {
+  width: 1.5rem;
+  aspect-ratio: 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--s3) var(--s4);
+}
+.act {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s1);
+  padding: 0;
+  font-size: var(--t-small);
+  line-height: 1.3;
+}
+.act .icon {
+  width: 3.6rem;
+  padding: 1rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  background: color-mix(in srgb, var(--halo) 45%, transparent);
+  transition: box-shadow 0.3s, color 0.3s, scale 0.3s;
+}
+.act:hover:not(:disabled) .icon {
+  color: var(--mark);
+  box-shadow: inset 0 0 0 1.5px var(--mark);
+}
+.act.main .icon {
+  color: #2b1704;
+  background: radial-gradient(circle at 36% 30%, #fff3c4, #f0b83e 42%, #b5651d);
+  box-shadow: 0 6px 24px rgb(120 70 10 / 0.35);
+}
+.act.main:hover:not(:disabled) .icon {
+  color: #2b1704;
+  scale: 1.07;
+}
+/* These say what they are when somebody points at them. */
+.act[data-quiet] span {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  width: max-content;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.act[data-quiet]:is(:hover, :focus-visible) span {
+  opacity: 1;
 }
 select {
   appearance: none;
@@ -249,15 +307,44 @@ option {
 .corner {
   position: absolute;
   z-index: 3;
-  inset: var(--s3) var(--edge) auto;
+  inset: var(--s2) var(--edge) auto;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: var(--s3);
   font-size: var(--t-small);
+  pointer-events: none;
+}
+.corner > * {
+  pointer-events: auto;
+}
+/* Covers that slide up pass under the night, not under these words. */
+.stage:is([data-screen="home"], [data-screen="cover"]) .corner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--s2) * -1) calc(var(--edge) * -1) -1.8rem;
+  background: linear-gradient(rgb(5 8 23 / 0.92) 45%, transparent);
+  pointer-events: none;
+}
+.corner > div {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.corner .icon {
+  width: 2.7rem;
+  padding: 0.7rem;
+}
+.corner .act:last-child span {
+  right: 0;
+}
+.corner .mark {
+  font: 400 2rem / 1.4 var(--display);
+  color: #fff6dc;
 }
 .tag {
   font-style: italic;
-  margin: 0 auto 0 var(--s4);
 }
 .failed {
   position: absolute;
@@ -270,8 +357,9 @@ option {
   font-size: var(--t-lead);
 }
 
-/* Beside a book, this word lies on the painting and not on the page. */
-.stage[data-book]:is([data-phase="read"], [data-phase="heard"]) .corner > :last-child {
+/* Beside a book, this sign lies on the painting and not on the page. */
+.stage[data-book]:is([data-phase="read"], [data-phase="heard"]) .corner > div {
+  --halo: rgb(8 6 20 / 0.75);
   --fore: var(--bone);
   --hair: rgb(244 234 210 / 0.38);
   color: var(--bone);
@@ -302,143 +390,189 @@ option {
   color: var(--gold);
 }
 
-/* ---- the sky ---- */
+/* ---- the shelves: a painting behind everything, one book large, and covers below ---- */
 
-.stage > .sky {
+.stage > .home,
+.stage > .cover {
   inset: 0;
-  pointer-events: none;
+  overflow-y: auto;
+  scrollbar-width: none;
   animation-name: arrive;
 }
-.sky :is(button, select, input) {
-  pointer-events: auto;
+/* Night holds the words on the left and the covers below. The painting looks out between them. */
+canvas {
+  z-index: -2;
 }
-/* The chosen world: its words on the left, its globe on the right, as on the title. */
-.world {
+.stage:is([data-screen="home"], [data-screen="cover"], [data-screen="send"], [data-screen="lend"]):not([data-phase])::after {
+  content: "";
   position: absolute;
-  left: var(--edge);
-  bottom: calc(100% - 58vh);
-  width: 38rem;
-  max-width: 46vw;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(5 8 23 / 0.94) 24%, rgb(5 8 23 / 0.5) 42%, transparent 58%),
+    linear-gradient(transparent 44%, rgb(5 8 23 / 0.9) 70%, var(--night) 78%);
+}
+.hero {
+  height: 57vh;
+  padding: 0 var(--edge) var(--s3);
+  width: 46rem;
+  max-width: 52vw;
   display: grid;
+  align-content: end;
   gap: var(--s2);
   animation: rise 0.9s both cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.world h2[data-long] {
+.cover .hero {
+  height: 63vh;
+}
+.hero h2 {
+  font-size: calc(var(--t-title) * 1.25);
+}
+.hero h2[data-long] {
   font-size: var(--t-ask);
-  line-height: 1.38;
 }
-.world h2 span {
-  transition: opacity 0.5s;
-}
-.world .row {
+.hero .acts {
   margin-top: var(--s2);
 }
-.chosen {
-  position: absolute;
-  left: calc(50% + 3 * var(--u));
-  top: calc(50% - 45 * var(--u));
-  width: calc(54 * var(--u));
-  aspect-ratio: 1;
+.shelves {
+  position: relative;
+  padding-bottom: var(--s4);
+  background: linear-gradient(transparent, var(--night) 14rem);
 }
-/* All worlds in one row, by kind. What does not fit slides along. */
-.shelf {
-  position: absolute;
-  inset: auto var(--edge) calc(var(--s3) + 3.2rem);
-  display: flex;
-  gap: var(--s4);
+.shelves > section {
+  padding: var(--s2) var(--edge) var(--s2);
+  position: relative;
+}
+.shelves h3,
+.cover h3 {
+  font-size: var(--t-lead);
+  line-height: 1.6;
+}
+.cover h3 {
+  padding: 0 var(--edge);
+}
+.cover h3 small {
   font-size: var(--t-small);
+  margin-left: var(--s2);
+  opacity: 0.75;
 }
-.rail {
-  flex: 0 1 auto;
-  min-width: 0;
-  display: flex;
-  gap: var(--s4);
-  overflow-x: auto;
-  scrollbar-width: none;
-  pointer-events: auto;
-}
-.kind {
-  flex: none;
-}
-.kind > div {
-  display: flex;
-  border-top: 1px solid var(--hair);
-}
-/* Shown when there are more worlds than the shelf can hold at once. */
-.slide {
-  flex: none;
-  align-self: center;
-  margin-inline: calc(var(--s3) * -0.5);
-  font-size: 2.6rem;
-  line-height: 1;
-  background: none !important;
-}
-.slide:disabled {
-  opacity: 0.2;
-}
-.shelf h3 {
-  position: sticky;
-  left: 0;
-  width: max-content;
-  padding-bottom: 0.15rem;
-  font-style: italic;
-}
-.globe {
-  flex: none;
-  width: 8rem;
+.covers {
   display: grid;
-  grid-template-rows: auto minmax(2.7em, auto);
-  justify-items: center;
-  gap: var(--s1);
-  padding: var(--s2) 0 0;
-  line-height: 1.3;
-  text-align: center;
-  text-wrap: balance;
-  background: none !important;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.1rem;
 }
-.globe i {
-  width: 6.2rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
+.cover .covers {
+  padding: var(--s1) var(--edge) var(--s4);
 }
-.globe span {
-  align-self: start;
-  opacity: 0.82;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
   overflow: hidden;
+  border-radius: 0.5rem;
+  text-align: left;
+  background: #0d1536;
+  box-shadow: 0 0 0 1px rgb(244 234 210 / 0.14), 0 10px 26px rgb(0 0 0 / 0.4);
+  transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s;
 }
-.globe:hover span {
+.card:disabled {
   opacity: 1;
 }
-/* The one that was taken down leaves its place open. */
-.globe[aria-current] i {
-  border: 1px dashed var(--hair);
+.card:is(:hover, :focus-visible) {
+  translate: 0 -0.35rem;
+  box-shadow: 0 0 0 1.5px var(--gold), 0 18px 40px rgb(0 0 0 / 0.55);
 }
-.globe[aria-current] span {
-  opacity: 1;
+.card b {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  transition: scale 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.6s;
+}
+.card:is(:hover, :focus-visible) b {
+  scale: 1.06;
+}
+/* What is forgotten loses its colours first, and then its light. */
+.card:not(.chapter) b {
+  filter: saturate(calc(0.12 + 0.88 * var(--life))) brightness(calc(0.5 + 0.5 * var(--life)));
+}
+.card > span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2.4rem 0.8rem 0.65rem;
+  font-family: var(--speak);
+  font-size: 1.12rem;
+  line-height: 1.2;
+  color: #fff6dc;
+  background: linear-gradient(transparent, rgb(5 8 23 / 0.88) 70%);
+  text-wrap: balance;
+}
+.card > span:not(:lang(en), :lang(hi), :lang(mr)) {
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.card > i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--gold);
+}
+.card > .icon {
+  position: absolute;
+  right: 0.6rem;
+  top: 0.6rem;
   color: var(--gold);
 }
-.foot {
-  position: absolute;
-  inset: auto var(--edge) var(--s3);
+.make-one {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  font-size: var(--t-small);
+  place-items: center;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.make-one > span {
+  background: none;
+  text-align: center;
+}
+.make-one > .icon {
+  position: static;
+  width: 2.6rem;
+  margin-bottom: 1.2rem;
+}
+/* A chapter is ink on paper until it has been read. */
+.chapter:not([data-done]) b {
+  filter: grayscale(1) sepia(0.35) contrast(0.85) brightness(0.9);
+}
+.chapter:not([data-done]):hover b {
+  filter: none;
+}
+.chapter small {
+  display: block;
+  font: 400 var(--t-small) / 1.3 var(--read);
+  color: var(--gold);
+}
+.chapter small .icon {
+  width: 1.1rem;
+  stroke-width: 2.4;
+  vertical-align: middle;
 }
 .ahead {
+  position: absolute;
+  right: var(--edge);
+  top: var(--s2);
   display: flex;
   align-items: center;
   gap: var(--s2);
+  font-size: var(--t-small);
 }
 .ahead output {
-  width: 6.5rem;
+  width: 6rem;
 }
 .ahead input {
   appearance: none;
-  width: min(20rem, 22vw);
+  width: min(16rem, 20vw);
   height: 1.6rem;
   background: linear-gradient(var(--hair), var(--hair)) center / 100% 1px no-repeat;
   cursor: ew-resize;
@@ -518,17 +652,25 @@ option {
   width: 5.4rem;
   aspect-ratio: 1;
   border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #2b1704;
   touch-action: none;
   box-shadow: 0 6px 24px rgb(120 70 10 / 0.35);
   animation: breathe 3.4s infinite ease-in-out;
 }
-.orb,
-.orb:hover:not(:disabled) {
+.orb .icon {
+  width: 42%;
+}
+.orb[data-on] {
+  color: #fff3e4;
+}
+.orb {
   background: radial-gradient(circle at 36% 30%, #fff3c4, #f0b83e 42%, #b5651d 100%);
 }
 /* While it listens, it opens as wide as the voice is loud. */
-.orb[data-on],
-.orb[data-on]:hover {
+.orb[data-on] {
   background: radial-gradient(circle at 36% 30%, #ffd9b8, #d8432f 45%, #7c1518 100%);
   box-shadow:
     0 0 0 calc(0.35rem + var(--voice, 0) * 1.7rem) rgb(216 67 47 / 0.25),
@@ -641,7 +783,7 @@ option {
   font-size: calc(var(--t-read) * 0.84);
   line-height: 1.55;
 }
-:is(.remember, .world, .alive, .heard-out, .make) h2:is(:lang(ta), :lang(ml)) {
+:is(.remember, .hero, .alive, .heard-out, .make) h2:is(:lang(ta), :lang(ml)) {
   font-size: calc(var(--t-title) * 0.76);
   line-height: 1.3;
 }
@@ -652,57 +794,38 @@ option {
 .stage > .alive {
   animation-delay: 1.8s;
 }
-/* "Close the book" never appears under a finger that is still turning pages. */
-[data-late] {
-  animation: late 0.6s 1s both;
-}
-.stage > .vanish {
-  animation: none;
-}
-.read.vanish {
-  color: var(--bone);
-  text-shadow: 0 0 18px rgb(8 6 20 / 0.75), 0 0 3px rgb(8 6 20 / 0.75);
-}
-.vanish :is(button, .marks) {
-  visibility: hidden;
-}
 .vanish span {
   display: inline-block;
   white-space: pre;
   animation: blow 1.15s both cubic-bezier(0.6, 0, 0.9, 0.4);
 }
-.vanish h2 {
-  animation: gone 0.7s both;
-}
-
-/* A grown-up's book: a whole page on the paper, the painting beside it. */
+/* A grown-up's book: a chapter on its page, the painting beside it. */
 .page {
   left: var(--edge);
-  top: 5.6rem;
+  top: 5.4rem;
   bottom: var(--s3);
   width: 33.5vw;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   gap: var(--s3);
 }
-.page h2 {
+.page header p {
   font-size: var(--t-small);
   font-style: italic;
-  opacity: 0.8;
+  opacity: 0.75;
+}
+.page h2 {
+  font-family: var(--speak);
+  font-size: var(--t-ask);
+  line-height: 1.2;
+  animation: arrive 1.2s both;
 }
 .page .text {
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
+  line-height: 1.6;
   animation: rise 0.9s both cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.page .text p {
-  font-size: 1.12em;
-  line-height: 1.62;
-  text-wrap: wrap;
-}
-.page .text p + p {
-  text-indent: 1.6em;
 }
 .page .text span {
   transition: opacity 0.9s;
@@ -715,25 +838,19 @@ option {
 .page [data-now] {
   background: linear-gradient(var(--lac), var(--lac)) 0 92% / 92% 2px no-repeat;
 }
-.reader {
-  display: flex;
+.page .acts {
   align-items: center;
-  gap: var(--s3);
-  min-height: 5rem;
+  flex-wrap: nowrap;
+  min-height: 5.4rem;
 }
-.reader .orb {
-  width: 4.2rem;
+.page .orb {
+  width: 4.6rem;
 }
-.reader .or {
-  display: grid;
-  justify-items: start;
-  margin-left: auto;
-  white-space: nowrap;
+.page .tell {
+  gap: var(--s2);
 }
 .folio {
-  position: absolute;
-  right: 0;
-  top: 0;
+  margin-left: auto;
   font-size: var(--t-small);
   opacity: 0.7;
 }
@@ -1004,12 +1121,6 @@ option {
     transform: scale(1.05);
   }
 }
-@keyframes late {
-  from {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
 @keyframes arrive {
   from {
     opacity: 0;
@@ -1018,7 +1129,7 @@ option {
 /* Less motion: things fade where they are, and nothing travels. */
 @media (prefers-reduced-motion: reduce) {
   .stage > :is(section, form):not(.vanish),
-  .world,
+  .hero,
   .page .text {
     animation-name: arrive;
   }

@@ -60,7 +60,7 @@ describe("the memory book", () => {
   it("notes how each part came back", () => {
     const world = WORLDS[0];
     const [a, b, c] = world.beats.map((x) => x.id);
-    let g = reduce(START, { type: "OPEN", world, recall: true });
+    let g = reduce(START, { type: "RECALL", world, known: world.beats.map((x) => x.id) });
     const score = (verdict: "remembered" | "wrong" | "missing") => ({ known: 0, wrong: 0, verdict });
     g = reduce(g, { type: "SCORES", final: true, scores: { ...Object.fromEntries(world.beats.map((x) => [x.id, score("remembered")])), [b]: score("wrong"), [c]: score("missing") } });
     g = reduce(g, { type: "ANSWER", score: score("remembered") });

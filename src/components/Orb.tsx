@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { Icon } from "./Icon";
 
 const HOLD_MS = 350;
 
@@ -36,7 +37,9 @@ export function Orb({ on, disabled, start, stop, label, children }: Props) {
           if (on) stop();
           else start();
         }}
-      />
+      >
+        <Icon name="mic" />
+      </button>
       {children && <p onClick={() => !off && (on ? stop() : start())}>{children}</p>}
     </div>
   );

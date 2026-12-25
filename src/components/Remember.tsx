@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
+import { asked } from "@/lib/game";
 import { tagOf } from "@/lib/language";
+import { Act } from "./Icon";
 import { Notice } from "./Make";
 import { Orb } from "./Orb";
 
@@ -14,7 +16,7 @@ export function Remember({ v, d }: { v: View; d: Director }) {
   const beat = game.world!.beats.find((b) => b.id === game.asking);
   const line = beat && v.lines[beat.id];
   const broken = beat && game.parts[beat.id] === "wrong";
-  const lost = Object.values(game.parts).filter((p) => p !== "whole").length;
+  const lost = Object.values(game.parts).filter((p) => p === "lost" || p === "wrong").length;
   const science = game.world!.kind === "science";
 
   if (game.phase === "told")
@@ -25,10 +27,8 @@ export function Remember({ v, d }: { v: View; d: Director }) {
           {line?.passage}
         </p>
         {!v.demo && (
-          <div className="row">
-            <button className="main" disabled={v.moving} onClick={() => void d.carryOn()}>
-              I have it now
-            </button>
+          <div className="acts">
+            <Act main name="check" label="I have it" disabled={v.moving} onClick={() => void d.carryOn()} />
           </div>
         )}
       </section>
@@ -39,7 +39,7 @@ export function Remember({ v, d }: { v: View; d: Director }) {
       {game.phase === "ask" && line ? (
         <>
           <p className="ask-from">
-            {broken ? (science ? "The world broke here. Look." : "That isn’t how it happened. Look.") : game.tries ? "Not quite. Try once more." : "Something is still missing"}
+            {broken ? (science ? "The world broke here." : "That isn’t how it happened.") : game.tries ? "Not quite. Once more." : "Something is missing"}
           </p>
           <h2 key={beat.id} lang={tagOf(line.question)}>
             “{line.question}”
@@ -47,14 +47,10 @@ export function Remember({ v, d }: { v: View; d: Director }) {
         </>
       ) : (
         <h2 className="said">
-          {lost === game.world!.beats.length ? (
-            <>
-              The page is gone.
-              <br />
-              What do you remember?
-            </>
+          {lost === asked(game).length ? (
+            "What do you remember?"
           ) : (
-            "It’s coming back. Keep going."
+            "It’s coming back."
           )}
         </h2>
       )}
@@ -98,7 +94,7 @@ function Voice({ v, d }: { v: View; d: Director }) {
   return (
     <div className="voice">
       <Orb on={v.listening} disabled={busy} start={() => void d.listen()} stop={() => void d.finish()} label="Speak">
-        <small>{v.listening ? "I am listening. Tap again when you have finished." : "Hold to speak, in any Indian language or English"}</small>
+        {v.listening ? "Listening" : "Say it, in any language"}
       </Orb>
       <form
         onSubmit={(e) => {
@@ -107,12 +103,12 @@ function Voice({ v, d }: { v: View; d: Director }) {
           setText("");
         }}
       >
-        <input value={text} onChange={(e) => setText(e.target.value)} disabled={busy || v.listening} maxLength={1500} placeholder="or type what you remember" aria-label="Type what you remember" />
+        <input value={text} onChange={(e) => setText(e.target.value)} disabled={busy || v.listening} maxLength={1500} placeholder="or type it" aria-label="Type what you remember" />
         {text.trim() ? (
           <button disabled={busy}>Tell it</button>
         ) : (
           <button type="button" disabled={busy || v.listening} onClick={() => void d.showMe()}>
-            {v.game.phase === "ask" ? "I don’t remember" : "Ask me instead"}
+            {v.game.phase === "ask" ? "I don’t remember" : "Ask me"}
           </button>
         )}
       </form>

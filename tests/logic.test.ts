@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Plan } from "@/lib/anypage";
-import { ownWords, reduce, START, type Game } from "@/lib/game";
+import { marksOf, ownWords, reduce, START, type Game } from "@/lib/game";
 import { allow, MAX_REQUESTS } from "@/lib/limits";
 import { dueText, remember, vitality } from "@/lib/review";
 import type { Score } from "@/lib/types";
@@ -18,7 +18,7 @@ const bad: Score = { known: 0.1, wrong: 0.95, verdict: "wrong" };
 const world = WORLDS[0];
 const ids = world.beats.map((b) => b.id);
 const scores = (f: (id: string, i: number) => Score) => Object.fromEntries(ids.map((id, i) => [id, f(id, i)]));
-const at = (phase: "recall") => reduce(START, { type: "OPEN", world, recall: phase === "recall" });
+const at = (_: "recall", known = ids) => reduce(START, { type: "RECALL", world, known });
 
 describe("scoring", () => {
   it("never calls a contradicted fact remembered", () => {
@@ -46,10 +46,23 @@ describe("the game", () => {
     expect(g.parts[ids[1]]).toBe("unread");
     for (let i = 1; i < ids.length; i++) g = reduce(g, { type: "NEXT" });
     expect(Object.values(g.parts).every((p) => p === "whole")).toBe(true);
-    g = reduce(g, { type: "NEXT" });
+    expect(reduce(g, { type: "NEXT" })).toBe(g);
+    g = reduce(reduce(g, { type: "END" }), { type: "FORGET", known: ids });
     expect(g.phase).toBe("forget");
     expect(Object.values(g.parts).every((p) => p === "lost")).toBe(true);
     expect(reduce(g, { type: "GONE" }).phase).toBe("recall");
+  });
+  it("opens at any chapter, with the picture so far", () => {
+    const g = reduce(START, { type: "OPEN", world, from: 2 });
+    expect(g.step).toBe(2);
+    expect(Object.values(g.parts)).toEqual(["whole", "whole", "whole", "unread", "unread", "unread"]);
+  });
+  it("asks only about the chapters that were read", () => {
+    let g = at("recall", ids.slice(0, 2));
+    g = reduce(g, { type: "SCORES", final: true, scores: scores((_, i) => (i === 1 ? bad : i === 4 ? bad : yes)) });
+    expect([g.phase, g.asking, g.parts[ids[4]]]).toEqual(["ask", ids[1], "unread"]);
+    g = reduce(g, { type: "ANSWER", score: yes });
+    expect([g.phase, ownWords(g), marksOf(g)]).toEqual(["alive", 2, ["own", "mended"]]);
   });
   it("restores parts while you are still speaking, but breaks nothing yet", () => {
     const g = reduce(at("recall"), { type: "SCORES", final: false, scores: scores((_, i) => (i === 0 ? yes : bad)) });
@@ -95,7 +108,7 @@ describe("the game", () => {
     g = reduce(g, { type: "END" });
     expect(g.phase).toBe("heard");
     expect(Object.values(g.parts).every((p) => p === "whole")).toBe(true);
-    expect(reduce(g, { type: "NEXT" }).phase).toBe("forget");
+    expect(reduce(g, { type: "FORGET", known: ids }).phase).toBe("forget");
   });
   it("ignores events that arrive late", () => {
     const g = reduce(START, { type: "OPEN", world });

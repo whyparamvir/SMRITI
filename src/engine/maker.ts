@@ -18,7 +18,7 @@ const cannotOpen = (e: unknown) => (e instanceof CannotOpen ? "I can’t open th
 
 /** Makes a world of the reader's own: from a story told, typed, drawn, photographed or recorded, and in a lent voice. */
 export abstract class Maker extends Keeper {
-  protected abstract open: (mode: "read" | "recall" | "listen") => Promise<void>;
+  protected abstract open: (mode: "read" | "listen", from?: number) => Promise<void>;
 
   protected teller: Teller | null = null;
   private recorded: Told | null = null;
@@ -37,7 +37,7 @@ export abstract class Maker extends Keeper {
     this.teller = null;
     this.level(0);
     this.set({ telling: false, thinking: false });
-    this.toSky();
+    this.goHome();
   };
 
   write = (draft: string) => {
@@ -229,17 +229,14 @@ export abstract class Maker extends Keeper {
     store.set("teller.v1", teller);
   };
 
-  openLend = () => {
-    this.set({ screen: "lend", notice: "" });
-    this.stage?.stand(this.view.focus);
-  };
+  openLend = () => this.aside({ screen: "lend" });
 
   protected closeLend = () => {
     this.sample?.cancel();
     this.sample = null;
     this.level(0);
     this.set({ lending: "no" });
-    this.fromAside();
+    this.comeBack();
   };
 
   startSample = async () => {
@@ -272,7 +269,7 @@ export abstract class Maker extends Keeper {
       this.lent = lent;
       store.set("teller.v1", "mine");
       this.set({ lent: true, teller: "mine", lending: "no" });
-      this.fromAside();
+      this.comeBack();
     } catch (e) {
       const short = e instanceof ApiFailure && e.code === "bad_input";
       this.set({ lending: "no", notice: short ? "That was too short. Read the whole line, slowly." : explain(e) });

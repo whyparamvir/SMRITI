@@ -3,13 +3,11 @@ import { clipsFor, type Clip } from "@/lib/clips";
 import { store } from "@/lib/store";
 import type { Lang, World } from "@/lib/types";
 import { vault } from "@/lib/vault";
-import { WORLDS } from "@/lib/worlds";
-import { SCENERY } from "./paint";
 import type { Told } from "./teller";
 import { joined } from "./wav";
 
-/** The reader's own worlds, and the recordings that belong to them. One place in the sky is for the empty book. */
-export const SHELF_MAX = SCENERY - WORLDS.length - 1;
+/** The reader's own worlds, and the recordings that belong to them. More would not fit in a browser's storage. */
+export const SHELF_MAX = 20;
 /** told: a story in its teller's voice, which belongs to its world. read: a reader's own reading of any page. */
 export type Recording = { kind: "told" | "read"; world: string; clips: Record<string, Clip[]> };
 const at = (r: Pick<Recording, "kind" | "world">, piece: number | "" = "") => `${r.kind}:${r.world}:${piece}`;
