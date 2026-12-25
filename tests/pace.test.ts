@@ -25,8 +25,11 @@ function read(o: { rate: number; seconds: number; total?: number; walls?: number
 }
 
 describe("the painting keeps the reader's own pace", () => {
-  it("paints nothing until the reader has really been heard", () => {
-    expect(read({ rate: 2.5, seconds: 12, deaf: true }).last.shown).toBe(0);
+  it("starts with the voice, but goes only a few words before it has understood any", () => {
+    const { rows, last } = read({ rate: 2.5, seconds: 12, deaf: true });
+    expect(rows.find((r) => r.shown > 0)!.t).toBeLessThan(1.2);
+    expect(last.shown).toBe(3);
+    expect(read({ rate: 2.5, seconds: 12, deaf: true, speaks: () => false }).last.shown).toBe(0);
   });
   it.each([0.6, 1.2, 2.5, 4])("stays with someone who reads %f words a second", (rate) => {
     const { ahead, behind } = read({ rate, seconds: 40 });
