@@ -4,22 +4,27 @@
 
 [![CI](https://github.com/whyparamvir/SMRITI/actions/workflows/ci.yml/badge.svg)](https://github.com/whyparamvir/SMRITI/actions/workflows/ci.yml)
 
-![A page of The Wonderful Wizard of Oz. The lines already read have faded, and their letters stream across to paint the Emerald City, with a cyclone, a lion, a tin man, a scarecrow and Dorothy beside it.](docs/screens/book.jpg)
+![A moving picture. As a page of Peter Pan is read, its words fly into the painting beside it: a black ship rises before the moon, Peter and Hook cross swords, Hook falls overboard, and a crocodile with a clock comes up to meet him.](docs/screens/live.webp)
 
-*Read a page aloud. The words leave it as you speak them, and paint the story beside it.*
+*Read a page aloud. Each word flies off it as you speak, and what it says happens. This is the last chapter of Peter Pan, at reading speed.*
 
-*Smriti* means memory. It is a shelf of books that paint themselves. You read one aloud, chapter by chapter, and your voice turns the words into a picture made of Indian letters. You can stop there: it is a book. Or you can turn on memory mode. Then the page disappears, the colour drains out, and the letters blow away. To bring the picture back, you say what you remember, in your own language. The parts you remember return. The parts you miss stay as faint outlines until you answer a question about them. If you never come back, the book fades on its shelf.
+*Smriti* means memory. It is a shelf of books that paint themselves. You read one aloud, chapter by chapter. Say “Rabbit”, and the word flies into the picture, bursts into letters, and a rabbit runs in. Say that the Cat vanished, and it does, from the tip of its tail to its grin. You can stop there: it is a book. Or you can turn on memory mode. Then the page disappears, the colour drains out, and the letters blow away. To bring the picture back, you say what you remember, in your own language. The parts you remember return. The parts you miss stay as faint outlines until you answer a question about them. If you never come back, the book fades on its shelf.
 
 **Open it on a laptop: [smriti-ten-pi.vercel.app](https://smriti-ten-pi.vercel.app/).** A short video is coming this week.
 
 ## What you can do in it
 
 - **Choose from painted covers.** The start page shows one book large, with its painting alive behind it, and all others below as covers: the ones you have begun, books, stories, and your own. A gold line shows how far you have read. A cover loses its colours as you forget the book.
-- **See the chapters.** Every book opens on its own page, with four things to do: read, listen, share, or test your memory. Below them are its chapters, each with its own piece of the painting. A chapter is a pencil sketch until you have read it.
-- **Read a book that paints itself.** Read the page aloud, and SMRITI follows your voice. Each word you speak fades from the paper and becomes part of the picture, a little like watching a film while you read. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready, each retold in six short chapters: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
-- **Read a child's story.** *The Monkey and the Crocodile*, from the Panchatantra. *How a Leaf Makes Food*. *The Water Cycle*. One passage at a time, each with its own part of the picture, read aloud by a narrator.
+- **See the chapters.** Every book opens on its own page, with four things to do: read, listen, share, or memorize. Below them are its chapters in a list, each with its piece of the painting, its first lines, and two buttons: read it, or memorize it. A chapter is a pencil sketch until you have read it.
+- **Read a book that paints itself.** The page starts beside bare paper. Read it aloud, and SMRITI follows your voice, word by word. What you name comes into the picture and moves there, the camera goes close to it, and what happens in the story happens before your eyes: Alice shrinks beside the bottle, a cyclone takes the house, a tiger comes to the cave. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready, each retold in six short chapters: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
+
+  ![Four moments. The Cheshire Cat lies on its branch. Its tail and back are gone. Half its face is gone. Only the grin is left.](docs/screens/vanish.jpg)
+
+  *“Then it vanished, very slowly, beginning with the end of its tail. The grin went last.”*
+
+- **Read a child's story.** *The Monkey and the Crocodile*, from the Panchatantra. *How a Leaf Makes Food*. *The Water Cycle*. One short passage at a time, in large letters. A child can read it aloud, or let the narrator do it.
 - **Listen.** The pages turn by themselves while the picture grows. Nothing is asked. A child can hear the same story every night.
-- **Use memory mode.** It is about the chapters you have read, one or all of them. The picture is taken away, and comes back as you tell it.
+- **Memorize a chapter, or the whole book.** The picture is taken away, and comes back as you tell it.
 - **Choose a reading language.** English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi or Odia. In English, Hindi, Punjabi, Gujarati and Tamil the built-in books are written out in full. In the other six they are translated when you open them.
 - **Remember it out loud, or type.** Hold the round button or the space bar and speak. Parts of the world start to come back while you are still talking.
 - **Answer the characters.** If you miss something, a character from it asks you about it, in a voice of its own. After two tries the world tells you, and that part is not counted as one you remembered.
@@ -29,7 +34,7 @@
   - **Hold up a drawing.** It is repainted in letters. AI makes up a short story about what it can see, and each thing in the drawing belongs to one memory. Forget the kite, and the kite is gone from the paper.
   - **Hold up a page, or open a photo, a PDF or a Word file.** You check the words before they become a world. For a longer book, you choose the page to start at. While you read the first pages, the next ones are prepared in the background, and "Read the next pages" opens them.
   - **Open a voice note**, such as one a grandmother sent on WhatsApp. It becomes a world told in her voice.
-  - **Type or paste** anything from a few sentences to a whole chapter. The passages are always your own sentences, not rewritten. They open as a book, and its people, places and things are painted into one landscape as you read.
+  - **Type or paste** anything from a few sentences to a whole chapter. The passages are always your own sentences, not rewritten. They open as a book. AI goes through them like a film director: who and what is seen, at which word each comes in, and at which word it leaps, fights, falls or vanishes. Somebody who comes back walks on from one passage into the next.
 - **Lend your voice.** Read one line aloud, in which you agree to it, and every story can be told in your voice, even ones you never recorded. If the line is not there, the voice is refused. "Take my voice back" deletes it.
 - **Come back.** A remembered book falls due after 1, 3, 7, then 16 days. Until then its cover slowly goes grey, and the letters of its painting drift off. Drag the clock on the start page to see how your shelves will look in a week if you do not come back. Reviewing early does not push the date further out.
 - **Open the memory book.** It is for parents and teachers. For every reader it shows what came back, what was mixed up, what had to be told, what the reader said in their own words, and which words of the story they now use themselves.
@@ -53,10 +58,10 @@
 | *The Jungle Book* | *Dracula* |
 | ![Mini at her window, a tall man with a sack, a bride, a cell with eight bars, mountains and the print of a small hand](docs/screens/kabuliwala.jpg) | ![Inside a leaf, water climbs, sunlight falls and gases flow](docs/screens/leaf.jpg) |
 | *The Kabuliwala: eight bars, one for each year* | *Science: inside a leaf* |
-| ![The page of The Wonderful Wizard of Oz: its painting, four round buttons, and six chapters. Four are in colour, and two are still pencil sketches](docs/screens/chapters.jpg) | ![A cream page: a reader's name, two stories, how each part came back, and a quotation](docs/screens/memory-book.jpg) |
+| ![The page of The Wonderful Wizard of Oz: its painting, four buttons, and a list of chapters, each with a small picture, its first lines, and buttons to read or memorize it](docs/screens/chapters.jpg) | ![A cream page: a reader's name, two stories, how each part came back, and a quotation](docs/screens/memory-book.jpg) |
 | *A book and its chapters. Two have not been read yet* | *The memory book, with an invented reader* |
-| ![A crayon drawing of a girl with a kite, repainted in letters on a sheet of paper](docs/screens/drawing.jpg) | ![A pasted page beside the picture made from it: a girl, a wizard, a castle, a brick wall, a peach tree and a snowflake](docs/screens/page.jpg) |
-| *A drawing, repainted in letters. This one was drawn by a script, to test with* | *A pasted page of Oscar Wilde’s “The Selfish Giant”, painted from its own words* |
+| ![A crayon drawing of a girl with a kite, repainted in letters on a sheet of paper](docs/screens/drawing.jpg) | ![A pasted story beside the picture made from it. A wolf leaps at a sheep, the sheep runs, and a shepherd stands before his huts and a pine tree](docs/screens/page.jpg) |
+| *A drawing, repainted in letters. This one was drawn by a script, to test with* | *A pasted story, while it is read. Nobody prepared this picture* |
 
 ## Which Sarvam product does what
 
@@ -66,7 +71,7 @@ Every call to Sarvam goes through one file, [`src/lib/sarvam.ts`](src/lib/sarvam
 |---|---|---|
 | **Saaras v4** | Turns speech into text and detects the language. It also follows a reader down the page, word by word | [`api/listen/route.ts`](src/app/api/listen/route.ts), with the recorder in [`ear.ts`](src/engine/ear.ts) and the follower in [`follower.ts`](src/engine/follower.ts) |
 | **Sarvam Prism** | Judges which facts a retelling or an answer contains, and which it contradicts. Also decides whether a pasted page is fit to become a world | [`recall.ts`](src/lib/recall.ts), used by [`api/recall/route.ts`](src/app/api/recall/route.ts) and [`api/answer/route.ts`](src/app/api/answer/route.ts) |
-| **Sarvam 105B** | Goes through a told, typed or photographed page part by part, and writes the fact to remember, the question to ask and the things to paint. Uses the conversational version, which answers in about a second | [`anypage.ts`](src/lib/anypage.ts), used by [`api/world/route.ts`](src/app/api/world/route.ts) |
+| **Sarvam 105B** | Works on a told, typed or photographed page in two jobs at once. As a writer, it notes the fact to remember in each part and the question to ask. As a director, it decides what is seen at which word, and what it does there. Uses the conversational version, which answers in about a second | [`anypage.ts`](src/lib/anypage.ts), used by [`api/world/route.ts`](src/app/api/world/route.ts) |
 | **Bulbul v3** | Speaks as the narrator and the characters | [`speakers.ts`](src/lib/speakers.ts) and [`api/speak/route.ts`](src/app/api/speak/route.ts). English lines for the built-in worlds are recorded once by [`voices.mjs`](scripts/voices.mjs) |
 | **Sarvam Translate** | Translates the built-in worlds into six more languages, and the story of a drawing into the reader's | [`api/translate/route.ts`](src/app/api/translate/route.ts), [`drawing.ts`](src/lib/drawing.ts) |
 | **Sarvam Vision** (Document AI) | Reads photographed pages and PDFs, printed or handwritten | [`api/look/route.ts`](src/app/api/look/route.ts) |
@@ -155,7 +160,8 @@ Without a key you can still read the built-in worlds, and hear them in English. 
 - **The request limiter is per server instance:** 700 requests in 10 minutes for each address. It slows abuse down. It is not a hard cap across a whole deployment.
 - **A retelling can last up to 100 seconds,** a story you tell up to 200, and a book you read aloud up to ten minutes. Then the microphone stops.
 - **Everything stays in one browser.** Clear its data and it is gone. The shelf holds twenty worlds of your own.
-- **Worlds from a page look simpler** than the built-in ones. The model picks emoji for each part. Some of them become figures we painted for our own books, and the rest are emoji redrawn in letters.
+- **Worlds from a page look simpler** than the built-in ones. The model picks emoji for each part. Some of them become figures we painted for our own books, and the rest are emoji redrawn in letters. It also picks what each of them does, from eleven movements, and is sometimes wrong.
+- **What happens in the built-in books was staged by hand,** with AI, for each chapter. The scenes are not generated while you read.
 - **The classics are retellings,** written with AI, in about 430 words each. The originals are out of copyright in India and free to read.
 
 ## In progress
@@ -172,13 +178,13 @@ src/
   engine/       the painted world, sound, microphone, and the director that runs them
   lib/          game rules, scoring, reviews, the memory book, links, world text, consent, Sarvam client
 tests/          unit tests
-scripts/        recording the voices, checking them, running the benchmark
+scripts/        recording the voices, checking them, painting covers, matching words across languages, running the benchmark
 bench/          recall benchmark: retellings, raw scores and results
 public/voice/   recorded Bulbul lines
 docs/           architecture, screenshots, and concept sketches made just before kickoff
 ```
 
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) shows how the parts fit together.
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) shows how the parts fit together, [`docs/choreography.md`](docs/choreography.md) how a chapter comes alive, and [`docs/design.md`](docs/design.md) why the app looks the way it does.
 
 Built with Next.js, React, TypeScript, Three.js, Zod and Vitest.
 
