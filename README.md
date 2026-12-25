@@ -10,11 +10,15 @@
 
 *Smriti* means memory. It is a shelf of books that paint themselves. You read one aloud, chapter by chapter. Say “Rabbit”, and a rabbit runs in, painted in letters. Say that the Cat vanished, and it does, from the tip of its tail to its grin. You can stop there: it is a book. Or you can turn on memory mode. Then the page disappears, the colour drains out, and the letters blow away. To bring the picture back, you say what you remember, in your own language. The parts you remember return. The parts you miss stay as faint outlines until you answer a question about them. If you never come back, the book fades on its shelf.
 
-**Open it on a laptop: [smriti-ten-pi.vercel.app](https://smriti-ten-pi.vercel.app/).** Or [watch it for a minute](https://smriti-ten-pi.vercel.app/demo.mp4). The clip is silent, and its reader is simulated at a normal reading pace.
+**Open it on a laptop: [smriti-ten-pi.vercel.app](https://smriti-ten-pi.vercel.app/).** Or [watch the film](https://smriti-ten-pi.vercel.app/demo.mp4), a little over two minutes, with sound and subtitles. Its screens are the real app, driven by a script and filmed frame by frame. Its voices (Bulbul v4) and its music were made by AI, and the people in it are examples.
+
+[![A family painted in letters: a grandmother in a red sari and a grandfather with a white moustache, with mother, father, a girl and a boy, before a rising sun. A sign to press plays the film.](docs/screens/film.jpg)](https://smriti-ten-pi.vercel.app/demo.mp4)
 
 ## Why
 
 “Read more” is on many New Year lists, and it has two problems. A page keeps still while a phone does not. And a few weeks after a book is finished, most of it is gone. In SMRITI the page moves too, but only for as long as you read. And what you have read stays with you, because the book asks for it back.
+
+The best stories are often in no book at all. A grandmother can tell one from her childhood, in her own language, and a moment later it is a book: painted from her words, told in her voice, and ready for her grandchildren.
 
 ## Try it in two minutes
 
@@ -111,6 +115,8 @@ Prism gives a probability for each. [`src/lib/recall.ts`](src/lib/recall.ts) tur
 
 A contradiction always beats a match, so a fact scored as contradicted is never shown as remembered, however well the rest matches.
 
+Stopping early is not a mistake. "They became friends" contradicts "the friendship ended", but a child who has only told the beginning is right. So when a contradiction comes after the last part that was told rightly, Prism is asked once more whether that part was really told wrongly.
+
 Your retelling is compared with the fact directly. It is not translated first. While you are still speaking, a part can come back but cannot break, because you may be mid-sentence. When a character asks a question, Prism sees the question together with your answer, so a one-word reply can be enough. Where a short reply would not match the fact, the part has a second wording just for answers.
 
 ### How often it is right
@@ -121,8 +127,9 @@ We tested it on 60 short retellings in English, Hindi, Tamil, Punjabi and Bengal
 |---|---|
 | First run, never seen before | 144 (90%) |
 | After we reworded five facts, on the same retellings | 156 (98%) |
+| Now that stopping early is no mistake, same retellings again | 153 (96%) |
 
-The 90% is the only fully clean number, because the second run reused retellings we had already looked at. When it fails, it mostly overlooks a mistake: it caught 18 of 21 wrong facts, and showed 2 of them as remembered. The retellings and their labels were written by an AI and not checked by native speakers. The six classics came later and are not in this test. Every miss is listed in [`bench/RESULTS.md`](bench/RESULTS.md).
+The 90% is the only fully clean number, because the later runs reused retellings we had already looked at. When it fails, it mostly overlooks a mistake: it now catches 15 of 21 wrong facts, where it caught 18 before, and shows 2 of them as remembered. In return it no longer blames a reader who stops early: with any one of the 52 built-in facts told alone, none of the others is called wrong. The retellings and their labels were written by an AI and not checked by native speakers. The six classics came later and are not in this test. Every miss is listed in [`bench/RESULTS.md`](bench/RESULTS.md).
 
 The rules of the game are in [`src/lib/game.ts`](src/lib/game.ts), as plain functions with no network or graphics.
 
