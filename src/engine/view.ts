@@ -12,12 +12,17 @@ import { WORLDS } from "@/lib/worlds";
 
 /** A passage, its question, and, in a translation, at which word each cue of the picture comes. */
 export type Lines = Record<string, { passage: string; question: string; places?: Record<string, number> }>;
+export const SHELVES = ["All", "Classics", "For school", "Yours"] as const;
+export type Shelf = (typeof SHELVES)[number];
 export type View = {
   ready: boolean;
   screen: "title" | "home" | "cover" | "make" | "library" | "lend" | "send" | "gift" | "book" | "world";
   game: Game;
   worlds: World[];
+  /** The book that was taken off its shelf last. */
   focus: number;
+  /** Which books are standing on the start page. */
+  shelf: Shelf;
   journal: Journal;
   /** What the current reader remembers, taken from the journal. */
   memories: Memories;
@@ -60,6 +65,8 @@ export type View = {
   asksCalm: boolean;
   demo: boolean;
   failed: boolean;
+  /** The page is open, to write on or to be told a story. */
+  writing: boolean;
   /** The story being made: told aloud, typed, or both. */
   draft: string;
   telling: boolean;
@@ -93,6 +100,7 @@ export const FIRST: View = {
   game: START,
   worlds: WORLDS,
   focus: 0,
+  shelf: "All",
   journal: newJournal(),
   memories: {},
   progress: {},
@@ -119,6 +127,7 @@ export const FIRST: View = {
   asksCalm: false,
   demo: false,
   failed: false,
+  writing: false,
   draft: "",
   telling: false,
   told: false,
@@ -135,9 +144,6 @@ export const FIRST: View = {
   held: false,
   skipped: false,
 };
-
-/** The reader is saying something beside the book, and the book waits. */
-export const aside = (v: View) => v.noting !== "no" || !!v.talk;
 
 /** What went wrong, in words a reader can use. */
 export const SAY: Record<string, string> = {

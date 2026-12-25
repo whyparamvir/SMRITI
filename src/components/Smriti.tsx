@@ -57,9 +57,9 @@ function Laptop({ fonts, canTalk }: Props) {
       if (e.key === "Escape") return director.back();
       if (e.repeat || (e.target instanceof HTMLElement && e.target.closest("input, textarea, select"))) return;
       const { screen, game, auto, ready } = director.snapshot();
-      if (screen === "title" && ready && e.key === "Enter" && e.target === document.body) return director.goHome();
-      if (screen === "world" && game.phase === "read" && !auto && e.key === "ArrowRight") void director.next();
-      else if (screen === "world" && auto && e.key === " ") {
+      if (screen === "title" && ready && e.key === "Enter" && e.target === document.body) return director.begin();
+      if (screen === "world" && game.phase === "read" && e.key === "ArrowRight") void director.next();
+      else if (screen === "world" && auto && e.key === " " && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
         director.hold();
       }
@@ -118,6 +118,7 @@ function Corner({ v, d }: { v: View; d: Director }) {
       {v.demo && <span className="tag">Demonstration, with Sarvam Bulbul voices</span>}
       <div>
         {menu && <Choices v={v} d={d} />}
+        {v.screen === "world" && v.game.phase === "read" && !v.demo && <Act quiet name="chapters" label="Chapters" onClick={() => void d.leave("cover")} />}
         {v.asksCalm && <Act quiet name={v.calm ? "still" : "motion"} label={v.calm ? "Less motion" : "All motion"} onClick={d.toggleMotion} />}
         {v.screen === "home" && <Act quiet name="journal" label="Memory book" onClick={d.openBook} />}
         <Act quiet name={v.muted ? "silent" : "sound"} label={v.muted ? "Sound off" : "Sound on"} pressed={v.muted} onClick={d.toggleMute} />

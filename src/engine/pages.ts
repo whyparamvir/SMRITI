@@ -6,7 +6,7 @@ import { Follower } from "./follower";
 import { nextPages } from "./rest";
 import { keepRecording, readingOf, saveReading } from "./shelf";
 import { Talking } from "./talk";
-import { aside, pause, SAY } from "./view";
+import { pause, SAY } from "./view";
 
 /** Opens a world and reads through it: page by page, aloud, or being read to. */
 export abstract class Pages extends Talking {
@@ -18,6 +18,7 @@ export abstract class Pages extends Talking {
     if (this.view.moving) return;
     const world = this.view.worlds[this.view.focus];
     const chapter = from ?? nextChapter(this.view.progress, world);
+    this.stopAll();
     this.mine = inMyVoice || this.view.teller === "mine" ? readingOf(world.id, this.speaksIn(world)) : null;
     this.set({ auto: mode === "listen", readByYou: inMyVoice });
     const here = await this.dive(world, () => this.send({ type: "OPEN", world, from: chapter }), "read", world.beats.map((_, i) => i < chapter));
@@ -32,7 +33,8 @@ export abstract class Pages extends Talking {
     if (this.view.moving) return;
     const world = this.view.worlds[this.view.focus];
     const known = chapter ? [chapter] : this.known(world);
-    this.set({ auto: false, readByYou: false });
+    this.stopAll();
+    this.set({ readByYou: false });
     if (await this.dive(world, () => this.send({ type: "RECALL", world, known }), "recall", world.beats.map((b) => known.includes(b.id)))) this.set({ moving: false });
   };
 
@@ -65,22 +67,43 @@ export abstract class Pages extends Talking {
     return this.view.demo || !done.length ? ids : done;
   }
 
-  /** On to the next chapter. After the last one the picture is whole, and nothing more is asked. */
+  /** A voice, a microphone or a talk ends where it is. What was read stays read. */
+  protected stopAll() {
+    if (this.view.auto) {
+      this.set({ auto: false, held: false });
+      this.sound.hold(false);
+      this.skip();
+    }
+    if (this.follower) {
+      this.follower.cancel();
+      this.follower = null;
+      this.level(0);
+      this.set({ reading: false });
+    }
+    return super.stopAll();
+  }
+
+  /**
+   * On to the next chapter. After the last one the picture is whole, and nothing more is asked.
+   * Whoever was reading aloud, or being read to, goes on doing so there.
+   */
   next = async () => {
-    const { game, moving, reading } = this.view;
+    const { game, moving, reading, auto, demo } = this.view;
     const { world, step } = game;
-    if (game.phase !== "read" || moving || !world || reading || aside(this.view)) return;
+    if (game.phase !== "read" || moving || !world || demo) return;
     // Someone who turns the pages quickly must not close the book by accident.
     const now = performance.now();
     const last = step === world.beats.length - 1;
     if (last && now - this.turned < 1100) return;
     this.turned = now;
-    this.hush();
-    this.set({ at: 0, auto: false });
+    if (reading) return this.readTo(step, this.wordsIn(step).length);
+    this.stopAll();
+    this.set({ at: 0 });
     // Whoever turns the page early still gets the whole picture.
     this.stage?.skip(step);
     if (last) return this.end();
     this.send({ type: "NEXT" });
+    if (auto) await this.readToMe();
   };
   protected end() {
     void this.stage?.whole();
@@ -149,15 +172,15 @@ export abstract class Pages extends Talking {
   /** The reader reads aloud. SMRITI follows, and keeps the recording. */
   readMyself = async () => {
     const { game, moving } = this.view;
-    if (this.opening || this.follower || moving || aside(this.view) || game.phase !== "read" || !game.world) return;
-    this.opening = true;
-    this.hush();
+    if (moving || game.phase !== "read" || !game.world) return;
+    const { visit } = this;
+    const turn = this.stopAll();
+    const late = () => visit !== this.visit || turn !== this.turn;
     this.sound.wake();
-    this.set({ notice: "", auto: false });
-    const visit = this.visit;
+    this.set({ notice: "" });
     const { all, starts } = this.wording;
     const reach = (n: number) => {
-      if (visit !== this.visit || this.view.game.phase !== "read") return;
+      if (late() || this.view.game.phase !== "read") return;
       if (this.cover(n)) void this.stopReading();
     };
     try {
@@ -167,28 +190,26 @@ export abstract class Pages extends Talking {
         level: this.level,
         limit: () => void this.stopReading(),
         deaf: () => {
-          if (visit !== this.visit || !this.view.reading) return;
+          if (late() || !this.view.reading) return;
           this.follower?.cancel();
           this.follower = null;
           this.level(0);
           this.set({ reading: false, notice: SAY.deaf });
         },
       });
-      if (visit !== this.visit) return follower.cancel();
+      if (late()) return follower.cancel();
       this.follower = follower;
       this.reach(this.view.game.step, this.view.at);
       this.set({ reading: true });
     } catch {
-      this.set({ notice: "I can’t reach a microphone. Let the narrator read it to you." });
-    } finally {
-      this.opening = false;
+      if (!late()) this.set({ notice: "I can’t reach a microphone. Let the narrator read it to you." });
     }
   };
 
   /** The reader presses a word: everything up to it has been read. It works with or without a microphone. */
   readTo = (step: number, word: number) => {
-    const { game, moving, auto } = this.view;
-    if (moving || auto || aside(this.view) || game.phase !== "read" || step < game.step) return;
+    const { game, moving, auto, noting, talk } = this.view;
+    if (moving || auto || talk || noting === "hearing" || game.phase !== "read" || step < game.step) return;
     const words = this.wording.starts[step] + word;
     this.follower?.move(words);
     if (!this.cover(words)) return;
@@ -223,9 +244,10 @@ export abstract class Pages extends Talking {
 
   /** The narrator takes over from the passage the reader is at. */
   readToMe = async () => {
-    if (this.view.moving || this.view.reading || this.view.auto || aside(this.view) || this.view.game.phase !== "read") return;
+    if (this.view.moving || this.view.game.phase !== "read") return;
+    this.stopAll();
     this.sound.wake();
-    this.set({ auto: true, held: false, notice: "" });
+    this.set({ auto: true, notice: "" });
     await this.playThrough();
   };
 
@@ -250,7 +272,8 @@ export abstract class Pages extends Talking {
 
   /** Resolves to whether the story was told to its end. */
   protected async tellAll(): Promise<boolean> {
-    const visit = this.visit;
+    const { visit, turn } = this;
+    const here = () => visit === this.visit && turn === this.turn;
     const cut = new Promise<void>((done) => (this.skip = done));
     const world = this.view.game.world!;
     const beats = world.beats;
@@ -260,7 +283,7 @@ export abstract class Pages extends Talking {
       if (this.view.skipped) {
         this.stage?.skip(i);
         await pause(600);
-        if (visit !== this.visit) return false;
+        if (!here()) return false;
         continue;
       }
       const text = this.view.lines[beats[i].id]?.passage ?? "";
@@ -268,7 +291,7 @@ export abstract class Pages extends Talking {
       const slow = 1200 + text.length * 62;
       let silent = 0;
       const read = this.readAloud(beats[i]).then((spoke) => {
-        if (spoke || !this.view.auto) return;
+        if (spoke || !here()) return;
         silent = performance.now();
         return pause(slow);
       });
@@ -276,11 +299,11 @@ export abstract class Pages extends Talking {
       const stop = this.paintAlong(i, () => (silent ? (performance.now() - silent) / slow : 0));
       await Promise.race([Promise.all([read, pause(3600)]), cut]);
       stop();
-      if (visit !== this.visit || !this.view.auto) return false;
+      if (!here()) return false;
       this.reach(i, this.wordsIn(i).length);
-      while (this.view.held && visit === this.visit) await pause(120);
+      while (this.view.held && here()) await pause(120);
       await pause(i === beats.length - 1 ? 1500 : 650);
-      if (visit !== this.visit || !this.view.auto) return false;
+      if (!here()) return false;
     }
     return true;
   }

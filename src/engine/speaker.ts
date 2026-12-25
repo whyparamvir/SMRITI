@@ -22,6 +22,14 @@ export abstract class Speaker extends Library {
     this.sound.hush();
   }
 
+  /** Changes whenever the reader turns to something else. Whatever was still on its way then comes too late. */
+  protected turn = 0;
+  /** The reader has pressed something, so whatever was going on at this page makes room for it. */
+  protected stopAll(): number {
+    this.hush();
+    return ++this.turn;
+  }
+
   protected speaksIn(world: World): Lang {
     return world.madeByAI ? langOf(world.beats.map((b) => b.passage).join(" ")) : this.view.lang;
   }

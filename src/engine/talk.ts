@@ -4,20 +4,20 @@ import { figureOf, guestOf } from "@/lib/guests";
 import { READ_MAX } from "@/lib/page-limits";
 import { Line } from "./line";
 import { Margin } from "./margin";
-import { aside, explain } from "./view";
+import { explain } from "./view";
 
 /** Somebody on the page talks with the reader. They know what has been read so far, and nothing more. */
 export abstract class Talking extends Margin {
   private line: Line | null = null;
 
   startTalk = async () => {
-    const { game, moving, reading, auto, lines, canTalk } = this.view;
+    const { game, moving, lines, canTalk } = this.view;
     const { world, step, phase } = game;
-    if (!canTalk || this.opening || moving || reading || auto || aside(this.view) || !world || (phase !== "read" && phase !== "heard")) return;
-    this.opening = true;
-    this.hush();
-    this.sound.wake();
+    if (!canTalk || moving || !world || (phase !== "read" && phase !== "heard")) return;
     const { visit } = this;
+    const turn = this.stopAll();
+    const late = () => visit !== this.visit || turn !== this.turn;
+    this.sound.wake();
     const guest = guestOf(world, step);
     const passages = world.beats.slice(0, step + 1).map((b) => lines[b.id]?.passage ?? b.passage);
     const page = passages.pop()!;
@@ -26,7 +26,7 @@ export abstract class Talking extends Margin {
     const words = wordsOf(page).length;
     if (phase === "read") this.stage?.read(step, words, words);
     this.stage?.face(step, guest?.cues ?? []);
-    const speaks = (said: string) => this.view.talk && this.set({ talk: { ...this.view.talk, said } });
+    const speaks = (said: string) => !late() && this.view.talk && this.set({ talk: { ...this.view.talk, said } });
     try {
       const { line, call } = await Line.open(() => callUp({ book: world.title, read: passages.join("\n\n").slice(-READ_MAX), page, guest, lang: this.speaksIn(world) }), {
         onWords: speaks,
@@ -37,25 +37,25 @@ export abstract class Talking extends Margin {
         },
         onInterrupt: () => this.hush(),
         // The last word is still on its way to the loudspeaker.
-        onEnd: () => setTimeout(() => visit === this.visit && this.endTalk(), 500),
+        onEnd: () => setTimeout(() => !late() && this.endTalk(), 500),
       });
-      if (visit !== this.visit || !this.view.talk) return line.close();
+      if (late() || !this.view.talk) return line.close();
       this.line = line;
       if (!guest) this.stage?.face(step, figureOf(world, step, call.name));
       this.set({ talk: { name: call.name, said: this.view.talk.said || call.start.initial_bot_message || "", there: true } });
     } catch (e) {
-      if (visit !== this.visit || !this.view.talk) return;
+      if (late()) return;
       this.hangUp();
       this.set({ notice: e instanceof DOMException ? "I can’t reach a microphone. Allow it in the address bar to talk." : explain(e) });
-    } finally {
-      this.opening = false;
     }
   };
 
-  endTalk = () => {
-    this.hush();
+  endTalk = () => void this.stopAll();
+
+  protected stopAll() {
     this.hangUp();
-  };
+    return super.stopAll();
+  }
 
   /** The reader goes on, and the line is let go. */
   protected hangUp() {

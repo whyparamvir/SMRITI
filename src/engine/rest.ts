@@ -12,7 +12,7 @@ import { vault } from "@/lib/vault";
 export type Rest = { text: string; file?: Blob; page?: number; book?: Volume };
 /** A book from a library keeps its own name, however many parts it is read in. */
 export type Volume = { title: string; author: string; note: string; part: number };
-export const nameOf = ({ title, author, note, part }: Volume) => ({ title: part > 1 ? `${title}, part ${part}` : title, subtitle: author, note });
+export const nameOf = ({ title, author, note, part }: Volume) => ({ title: part > 1 ? `${title}, part ${part}` : title, subtitle: author, note, classic: true });
 const restOf = (world: string) => `rest:${world}`;
 const nextOf = (world: string) => `next:${world}`;
 

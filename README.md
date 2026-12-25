@@ -28,13 +28,13 @@ Everybody means to read more, and then the evening goes to a screen that moves. 
 3. Press **Read aloud**, allow the microphone, and read at your own pace. No microphone? Press the words as you go.
 4. Under the page, press **Talk to the Cheshire Cat**, and ask it something. It answers aloud, in your language.
 5. At the end, press **Memorize**, and tell it back in English or any of ten Indian languages.
-6. Under *Yours*, press **Any other classic** and say what you feel like reading, in any language.
+6. Go back to the start page, press **Any other classic**, and say what you feel like reading, in any language.
 
 In a hurry? **Watch it happen** on the first page shows the memory part by itself.
 
 ## What you can do in it
 
-- **Choose from painted covers.** The start page shows one book large, with its painting alive behind it, and all others below as covers: the ones you have begun, books, your own, and a few for school. A gold line shows how far you have read. A cover loses its colours as you forget the book.
+- **Choose from painted covers.** On the start page every book is closed, and each one stands there once: first what is new, then what you read last. *Classics*, *For school* and *Yours* show only those. A gold line shows how far you have read. A cover loses its colours as you forget the book.
 - **See the chapters.** Every book opens on its own page, with four things to do: read, listen, share, or memorize. Below them are its chapters in a list, each with its piece of the painting and its first lines. Press one to read it, or memorize just that one. Those you have read carry a gold tick.
 - **Read a book that paints itself.** The page starts beside bare paper. Read it aloud, and SMRITI follows your voice, word by word. What you name comes into the picture and moves there, the camera goes close to it, and what happens on the page happens before your eyes: Alice shrinks until the bottle is taller than she is, a cyclone takes the house, a tiger comes to the cave. The picture goes where the book goes: down the rabbit hole, into the Count’s chamber, before the throne of Oz. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready, each retold in six short chapters: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
 
@@ -51,22 +51,22 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
   *Four real answers. Asked in Punjabi what is in his big bag, Rahmat laughs: "There is an elephant in it!"*
 
 - **Read for school.** *How a Leaf Makes Food*. *The Water Cycle*. *The Monkey and the Crocodile*, a fable from the Panchatantra. One short passage at a time, in large letters. A child can read it aloud, or let the narrator do it.
-- **Leave a note in the margin.** Press *Leave a note* under a passage and say what it makes you think of. Your words are written beside it, without the ums, in the language you spoke. They travel with the book when you send it. A reader who does not know that language presses the note and reads it in their own.
+- **Leave a note in the margin.** Press *Leave a note* under a passage and say what it makes you think of. Your words are written beside it, without the ums, in the language you spoke. They travel with the book when you send it. Changed your mind? Press *Cancel*. A reader who does not know that language presses the note and reads it in their own.
 
   ![A page of The Kabuliwala with a note in red beside it, in Gujarati, signed by Nani](docs/screens/margin.jpg)
 
-- **Listen.** The pages turn by themselves while the picture grows. Nothing is asked.
+- **Listen.** The pages turn by themselves while the picture grows. Nothing is asked. Every button stays where it is, so you can take over in the middle: read on yourself, turn the page, leave a note, or talk to somebody.
 - **Memorize a chapter, or the whole book.** The picture is taken away, and comes back as you tell it.
 - **Choose a reading language.** English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi or Odia. In English, Hindi, Punjabi, Gujarati and Tamil the built-in books are written out in full. In the other six they are translated when you open them.
 - **Remember it out loud, or type.** Hold the round button or the space bar and speak. Parts of the world start to come back while you are still talking.
 - **Answer the characters.** If you miss something, a character from it asks you about it, in a voice of its own. After two tries the world tells you, and that part is not counted as one you remembered.
 - **Get something wrong and see it.** A part you contradict comes back red, anything that flows in it runs backwards, and you are asked about it first.
-- **Make a book of your own.** Every one of these becomes a book you can read, watch, listen to and remember:
-  - **Tell it aloud**, in your own language. It is written down as you speak, and your recording is kept with it, so the book is read in your voice.
-  - **Hold up a drawing.** It is repainted in letters. AI writes a few lines about what it can see, and each thing in the drawing belongs to one memory. Forget the kite, and the kite is gone from the paper.
-  - **Hold up a page, or open a photo, a PDF or a Word file.** You check the words before they become a book. For a longer book, you choose the page to start at. While you read the first pages, the next ones are prepared in the background, and "Read the next pages" opens them.
-  - **Open a voice note**, such as one a grandmother sent on WhatsApp. It becomes a book in her voice.
-  - **Type or paste** anything from a few sentences to a whole chapter. The passages are always your own sentences, not rewritten. They open as a book. AI goes through them like a film director: who and what is seen, at which word each comes in, and at which word it leaps, fights, falls or vanishes. Somebody who comes back walks on from one passage into the next. It also decides where each passage takes place, and the picture goes there: a palace, a street, the deck of a ship, the bottom of the sea, or one of ten others.
+- **Make a book of your own.** Press *Make your own book*, and choose: write, upload or record. Whatever you bring becomes a book you can read, watch, listen to and remember:
+  - **Record a story**, in your own language. It is written down as you speak, and your recording is kept with it, so the book is read in your voice.
+  - **Upload a drawing**, or hold it up to the camera. It is repainted in letters. AI writes a few lines about what it can see, and each thing in the drawing belongs to one memory. Forget the kite, and the kite is gone from the paper.
+  - **Upload a page: a photo, a PDF or a Word file.** You check the words before they become a book. For a longer book, you choose the page to start at. While you read the first pages, the next ones are prepared in the background, and "Read the next pages" opens them.
+  - **Upload a voice note**, such as one a grandmother sent on WhatsApp. It becomes a book in her voice.
+  - **Write or paste** anything from a few sentences to a whole chapter. The passages are always your own sentences, not rewritten. They open as a book. AI goes through them like a film director: who and what is seen, at which word each comes in, and at which word it leaps, fights, falls or vanishes. Somebody who comes back walks on from one passage into the next. It also decides where each passage takes place, and the picture goes there: a palace, a street, the deck of a ship, the bottom of the sea, or one of ten others.
 
     ![Four of the places. The same king, girl and dog stand in a palace by night, in a street with stalls and lamps, on a moon among planets, and among corals under the sea.](docs/screens/places.jpg)
 - **Lend your voice.** Read one line aloud, in which you agree to it, and every book can be read in your voice, even ones you never recorded. If the line is not there, the voice is refused. "Take my voice back" deletes it.
@@ -76,9 +76,9 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 - **Give a book to a class.** Send it to "Class 4B". Each pupil opens the link, signs with a name, reads, forgets and tells it back. At the end they send their telling to the teacher, whose memory book collects the class on one page.
 - **Watch it happen.** A labelled demonstration plays a short fable and remembers it in Hindi, Tamil and Bengali with Bulbul voices. No microphone needed. The scoring is the real one. If Sarvam cannot be reached, it uses saved scores.
 
-![The start page. Alice in Wonderland is large, with the Cheshire Cat grinning behind its title. Below it are the painted covers of six classics, and an empty shelf for your own.](docs/screens/home.jpg)
+![The start page. A planet made of letters rises behind two even rows: nine painted covers, a way to any other classic, and one to make your own book by writing, uploading or recording.](docs/screens/home.jpg)
 
-*The start page: covers painted in letters*
+*The start page: every book closed, each cover painted in letters*
 
 | | |
 |---|---|

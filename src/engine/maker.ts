@@ -25,19 +25,24 @@ export abstract class Maker extends Keeper {
   private rest: Rest | null = null;
 
   openMake = () => {
-    this.set({ screen: "make", notice: "", book: 0 });
+    this.set({ screen: "make", notice: "", book: 0, writing: false });
     void this.stage?.showMaking().then(() => this.write(this.view.draft));
   };
 
-  /** Whatever was still being made is let go. */
+  /** One step back: whatever was still being made is let go, then the page is, and then the screen. */
   protected closeMake = () => {
+    const { screen, writing, telling, thinking, book } = this.view;
     this.visit++;
     this.teller?.cancel();
     this.teller = null;
     this.level(0);
     this.set({ telling: false, thinking: false });
-    this.goHome();
+    if (screen === "make" && (writing || thinking || book)) this.set({ writing: writing && thinking && !telling, book: 0, notice: "" });
+    else this.goHome();
   };
+
+  /** Opens the page, to type or paste a story. */
+  startWriting = () => this.set({ writing: true, notice: "" });
 
   write = (draft: string) => {
     if (!draft.trim()) this.rest = null;
@@ -60,9 +65,9 @@ export abstract class Maker extends Keeper {
       if (this.view.screen !== "make") return teller.cancel();
       this.teller = teller;
       this.recorded = null;
-      this.set({ telling: true, draft: "", told: false });
+      this.set({ telling: true, writing: true, draft: "", told: false });
     } catch {
-      this.set({ notice: "I can’t reach a microphone. Allow it in the address bar, or write it below." });
+      this.set({ notice: "I can’t reach a microphone. Allow it in the address bar, or write your story instead." });
     } finally {
       this.opening = false;
     }
@@ -78,7 +83,7 @@ export abstract class Maker extends Keeper {
     try {
       const told = await teller.finish();
       if (visit !== this.visit) return;
-      if (!told.text) return this.set({ thinking: false, notice: "I didn’t hear any words. Try again, or type it." });
+      if (!told.text) return this.set({ thinking: false, writing: false, notice: "I didn’t hear any words. Try again, or write it." });
       this.recorded = told;
       this.write(told.text);
       this.set({ thinking: false, told: true });
@@ -205,7 +210,7 @@ export abstract class Maker extends Keeper {
     if (!told.text) return this.set({ thinking: false, notice: "I didn’t hear any words in that recording." });
     this.recorded = told;
     this.write(told.text);
-    this.set({ thinking: false, told: true });
+    this.set({ thinking: false, writing: true, told: true });
   }
 
   /** Words that were read for the reader wait in the draft, to be checked first. */
@@ -214,7 +219,7 @@ export abstract class Maker extends Keeper {
     const notice = text.length < PAGE_MIN ? "I found only a few words there. Add a little more." : rest ? "Here are the first pages. Check the words, then make it a book. The next pages will follow while you read." : "Here is what I read. Check the words, then make it.";
     this.write(text);
     this.rest = { text: rest };
-    this.set({ thinking: false, told: false, book: 0, notice });
+    this.set({ thinking: false, writing: true, told: false, book: 0, notice });
   }
 
   // ---- lending a voice ----

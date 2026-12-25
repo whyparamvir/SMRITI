@@ -1,7 +1,7 @@
 "use client";
 
 import type { Director } from "@/engine/director";
-import { aside, type View } from "@/engine/view";
+import type { View } from "@/engine/view";
 import { nameIn } from "@/lib/chapters";
 import { wordsOf } from "@/lib/follow";
 import { tagOf } from "@/lib/language";
@@ -9,9 +9,9 @@ import { titleIn } from "@/lib/translations";
 import type { Beat } from "@/lib/types";
 import { Act } from "./Icon";
 import { Notice } from "./Make";
-import { Margin, Noting } from "./Margin";
+import { LeaveNote, Margin } from "./Margin";
 import { Orb } from "./Orb";
-import { Said, Talking, whom } from "./Talk";
+import { Said, Talk } from "./Talk";
 import { Text } from "./Text";
 
 const passage = (v: View, b: Beat) => v.lines[b.id]?.passage ?? b.passage;
@@ -28,42 +28,35 @@ function Words({ v, d, text }: { v: View; d: Director; text: string }) {
   ));
 }
 
-/** Read aloud, be read to, or turn the page. */
+/** Read aloud, be read to, or turn the page. All three are always there: pressing one ends the other. */
 function Reading({ v, d }: { v: View; d: Director }) {
   const last = v.game.step === v.game.world!.beats.length - 1;
-  const busy = v.reading || v.auto;
-  if (v.noting !== "no") return <Noting v={v} d={d} />;
-  if (v.talk) return <Talking v={v} d={d} />;
   if (v.demo) return <div className="acts">{!v.skipped && <Act name="next" label="Skip ahead" disabled={v.moving} onClick={d.skipAhead} />}</div>;
   return (
     <div className="acts">
+      <Orb on={v.reading} disabled={v.moving} start={() => void d.readMyself()} stop={() => void d.stopReading()} label="Read aloud">
+        {v.reading ? "Stop" : "Read aloud"}
+      </Orb>
       {v.auto ? (
-        <Hold v={v} d={d} />
+        <Act main name={v.held ? "play" : "pause"} label={v.held ? "Go on" : "Pause"} disabled={v.moving} onClick={d.hold} />
       ) : (
-        <Orb on={v.reading} disabled={v.moving} start={() => void d.readMyself()} stop={() => void d.stopReading()} label="Read aloud">
-          {v.reading ? "Listening" : "Read aloud"}
-        </Orb>
+        <Act name="listen" label="Listen" disabled={v.moving} onClick={() => void d.readToMe()} />
       )}
-      {!busy && <Act name="listen" label="Listen" disabled={v.moving} onClick={() => void d.readToMe()} />}
-      {!busy && <Act name={last ? "check" : "next"} label={last ? "The end" : "Next"} disabled={v.moving} onClick={() => void d.next()} />}
+      <Act name={last ? "check" : "next"} label={last ? "The end" : "Next"} disabled={v.moving} onClick={() => void d.next()} />
     </div>
   );
 }
-
-const Hold = ({ v, d }: { v: View; d: Director }) => <Act main name={v.held ? "play" : "pause"} label={v.held ? "Go on" : "Pause"} onClick={d.hold} />;
 
 /** Notes and answers stand beside the print, and under them what else can be done with this page. */
 function Beside({ v, d }: { v: View; d: Director }) {
   if (v.demo) return null;
   return (
     <div className="beside">
-      {v.talk ? <Said v={v} /> : <Margin v={v} d={d} />}
-      {!v.reading && !v.auto && !aside(v) && (
-        <div className="acts">
-          <Act plain name="pen" label="Leave a note" disabled={v.moving} onClick={() => void d.startNote()} />
-          {v.canTalk && <Act plain name="chat" label={whom(v)} disabled={v.moving} onClick={() => void d.startTalk()} />}
-        </div>
-      )}
+      {v.talk ? <Said talk={v.talk} /> : <Margin v={v} d={d} />}
+      <div className="acts">
+        <LeaveNote v={v} d={d} />
+        <Talk plain v={v} d={d} />
+      </div>
     </div>
   );
 }
@@ -112,21 +105,14 @@ export function Onward({ v, d }: { v: View; d: Director }) {
 /** The story is over and nothing was asked. The picture stays whole for as long as anybody likes. */
 export function Heard({ v, d }: { v: View; d: Director }) {
   const world = v.game.world!;
-  if (v.talk)
-    return (
-      <section className="heard-out">
-        <Said v={v} />
-        <Talking v={v} d={d} />
-      </section>
-    );
   return (
     <section className="heard-out">
       {v.readByYou && !v.auto ? <h2>You read it all.</h2> : <h2 lang={tagOf(heading(v))}>{heading(v)}</h2>}
-      {world.note && <p className="quiet">{world.note}</p>}
+      {v.talk ? <Said talk={v.talk} /> : world.note && <p className="quiet">{world.note}</p>}
       <div className="acts">
         <Act main name="memory" label="Memorize" disabled={v.moving} onClick={() => void d.letGo()} />
         <Act name="again" label={v.readByYou ? "Hear yourself" : "Again"} disabled={v.moving} onClick={() => void d.again()} />
-        {v.canTalk && <Act name="chat" label={whom(v)} disabled={v.moving} onClick={() => void d.startTalk()} />}
+        <Talk v={v} d={d} />
         <Onward v={v} d={d} />
       </div>
       {!world.more && v.notice && <p className="notice">{v.notice}</p>}

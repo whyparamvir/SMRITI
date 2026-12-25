@@ -9,6 +9,7 @@ The rules behind every screen. They were put together from the guides at the end
 - **At least 44 pixels high**, with the sign before the word, on one line.
 - **It says what happens**, starting with a verb: Read, Continue, Listen, Memorize, Copy the link.
 - **It answers at once.** Lighter when pointed at, a little smaller while pressed, in less than a fifth of a second.
+- **Nothing that can be pressed goes away.** While a book is read to you, or listens to you, every button stays in its place. The one that began it now ends it, and any other one takes over. What is listening is red.
 - **What is only offered on the side has no ground** until it is pointed at: a note, a talk, one chapter to memorize. A column of six filled buttons is a wall.
 - **The keyboard has a ring of its own**, 2 pixels wide, in the shape of the button. It is not there for somebody with a mouse, and nothing is ringed when a page opens.
 - A list to choose from has an arrow. Whoever is chosen in a list has a tint, not a line.
@@ -23,6 +24,7 @@ The rules behind every screen. They were put together from the guides at the end
 
 ## Space and motion
 
+- **The start page is a place of its own.** Going back closes the book: its painting is gone, and no title is left over. Each book stands there once, and the last tile fills its row, so the block is even with any number of books.
 - Space separates, lines hardly ever do. Five steps of space, one edge.
 - **Every book has the same page.** Its title and chapter at the top, the words in letters as large as the page allows, and what can be pressed at the foot, where it never moves. Nothing on the paper touches the painting.
 - Words beside a globe or a painting stand on night of their own. What scrolls is gone before it reaches the signs in the corners.

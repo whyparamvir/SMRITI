@@ -4,12 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
 import { PAGE_MIN } from "@/lib/page-limits";
-import { Act } from "./Icon";
+import { Act, Icon } from "./Icon";
 import { Orb } from "./Orb";
 
 const ACCEPT = "image/*,audio/*,.opus,.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-/** A world of the reader's own: told aloud, typed, drawn, or taken from a book. */
+/** Three ways to begin a book. The same three signs stand on the start page. */
+export const WAYS = [
+  { name: "Write", icon: "pen", about: "Type it, or paste it" },
+  { name: "Upload", icon: "upload", about: "A PDF, a picture, a Word file or a recording" },
+  { name: "Record", icon: "mic", about: "Tell it aloud, in any language" },
+] as const;
+
+/** A book of the reader's own: written, uploaded or told aloud. */
 export function Make({ v, d }: { v: View; d: Director }) {
   const [camera, setCamera] = useState(false);
   const [over, setOver] = useState(false);
@@ -17,6 +24,7 @@ export function Make({ v, d }: { v: View; d: Director }) {
   const page = useRef<HTMLTextAreaElement>(null);
   const n = v.draft.trim().length;
   const busy = v.thinking || v.telling;
+  const ways = !v.writing && !v.thinking && v.book === 0;
 
   // While a story is told, the newest words stay in sight.
   useEffect(() => {
@@ -52,6 +60,7 @@ export function Make({ v, d }: { v: View; d: Director }) {
       </>
     );
 
+  const begin = { Write: d.startWriting, Upload: () => file.current?.click(), Record: () => void d.tellStory() };
   return (
     <form
       className="make"
@@ -77,53 +86,54 @@ export function Make({ v, d }: { v: View; d: Director }) {
     >
       {choose}
       <h2>Make your own book</h2>
-      {v.book > 0 ? (
-        <StartAt pages={v.book} busy={v.thinking} read={(p) => void d.readFrom(p)} />
-      ) : (
+      <Notice v={v} />
+      {ways && (
         <>
-          {!v.thinking && (
-            <Orb on={v.telling} start={() => void d.tellStory()} stop={() => void d.endStory()} label="Tell it aloud">
-              {v.telling ? "Listening" : "Tell it aloud"}
-              <small>{v.telling ? "Tap when it ends" : "in any language"}</small>
-            </Orb>
-          )}
-          <Notice v={v} />
-          {(!v.thinking || n > 0) && (
-            <textarea
-              ref={page}
-              aria-label="The words of your book"
-              value={v.draft}
-              readOnly={busy}
-              onChange={(e) => d.write(e.target.value)}
-              placeholder={v.telling ? "Go on" : "or write it here"}
-            />
-          )}
+          <ul className="ways">
+            {WAYS.map(({ name, icon, about }) => (
+              <li key={name}>
+                <button type="button" data-way={name} onClick={begin[name]}>
+                  <Icon name={icon} />
+                  <strong>{name}</strong>
+                  <small>{name === "Write" && n > 0 ? "Go on where you stopped" : about}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Act plain name="camera" label="Or hold a page up to the camera" onClick={() => setCamera(true)} />
         </>
+      )}
+      {v.book > 0 && <StartAt pages={v.book} busy={v.thinking} read={(p) => void d.readFrom(p)} />}
+      {v.telling && (
+        <Orb on start={() => {}} stop={() => void d.endStory()} label="Record">
+          Listening
+          <small>Tap when it ends</small>
+        </Orb>
+      )}
+      {v.writing && (
+        <textarea
+          ref={page}
+          aria-label="The words of your book"
+          autoFocus={!v.telling}
+          value={v.draft}
+          readOnly={busy}
+          onChange={(e) => d.write(e.target.value)}
+          placeholder={v.telling ? "Go on" : "Write or paste it here"}
+        />
       )}
       {v.thinking && (
         <p className="busy" role="status">
           {v.doing}
         </p>
       )}
-      {!busy && v.book === 0 && (
-        <>
-          {n >= PAGE_MIN ? (
-            <div className="acts">
-              <Act main submit name="read" label="Make it a book" />
-            </div>
-          ) : n > 0 ? (
-            <p className="quiet">A few sentences more</p>
-          ) : (
-            <div className="acts">
-              <Act name="camera" label="Use the camera" onClick={() => setCamera(true)} />
-              <Act name="file" label="Open a file" onClick={() => file.current?.click()} />
-            </div>
-          )}
-          <p className="quiet">
-            {v.told ? "Told in the voice of this recording. It stays in this browser." : `${n ? "" : "A page, a drawing, a PDF or a recording. "}Read by Sarvam AI, kept only in this browser.`}
-          </p>
-        </>
+      {v.writing && !busy && n >= PAGE_MIN && (
+        <div className="acts">
+          <Act main submit name="read" label="Make it a book" />
+          {v.told && <Act name="again" label="Record again" onClick={() => void d.tellStory()} />}
+        </div>
       )}
+      {v.writing && !busy && n > 0 && n < PAGE_MIN && <p className="quiet">A few sentences more</p>}
+      {!busy && v.book === 0 && <p className="quiet">{v.writing && v.told ? "Told in the voice of this recording. It stays in this browser." : "Read by Sarvam AI, kept only in this browser."}</p>}
     </form>
   );
 }

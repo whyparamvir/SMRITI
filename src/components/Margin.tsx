@@ -8,16 +8,17 @@ import { langOf, tagOf } from "@/lib/language";
 import { beside, type Note } from "@/lib/notes";
 import type { Lang } from "@/lib/types";
 import { Act } from "./Icon";
-import { Orb } from "./Orb";
 
 /** What others said about the passage that is open, in their own words. */
 export function Margin({ v, d }: { v: View; d: Director }) {
   const world = v.game.world!;
   const notes = v.demo ? [] : beside(v.notes, world.id, world.beats[v.game.step].id);
-  if (!notes.length) return null;
+  const saying = v.noting === "hearing";
+  if (!notes.length && !saying) return null;
   return (
     <aside className="margin" aria-label="Notes in the margin">
-      {notes.slice(-2).map((n) => (
+      {saying && <p role="status">I am listening. What does this page make you think of?</p>}
+      {notes.slice(saying ? -1 : -2).map((n) => (
         <Beside key={n.id} n={n} lang={v.lang} drop={() => d.dropNote(world.id, n.id)} />
       ))}
     </aside>
@@ -41,18 +42,13 @@ function Beside({ n, lang, drop }: { n: Note; lang: Lang; drop: () => void }) {
   );
 }
 
-/** Somebody is saying a note, or it is being written down. */
-export const Noting = ({ v, d }: { v: View; d: Director }) => (
-  <div className="acts">
-    {v.noting === "hearing" ? (
-      <Orb on start={() => {}} stop={() => void d.endNote()} label="Leave a note">
-        Your note
-        <small>Tap when you have said it</small>
-      </Orb>
-    ) : (
-      <p className="busy" role="status">
-        Writing it in the margin
-      </p>
-    )}
-  </div>
-);
+/** Leaves a note. While it is being said, the same place keeps it, and the one beside it lets it go. */
+export const LeaveNote = ({ v, d }: { v: View; d: Director }) =>
+  v.noting === "hearing" ? (
+    <>
+      <Act plain on name="mic" label="Keep it" onClick={() => void d.endNote()} />
+      <Act plain name="close" label="Cancel" onClick={d.letNoteGo} />
+    </>
+  ) : (
+    <Act plain name="pen" label={v.noting === "writing" ? "Writing it down" : "Leave a note"} disabled={v.moving || v.noting === "writing"} onClick={() => void d.startNote()} />
+  );

@@ -3,7 +3,7 @@ import type { Look } from "@/lib/covers";
 import type { World } from "@/lib/types";
 import { ATLAS_SIDE, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
 import { CAMERA, hex, PARTS, ROOM, SCENERY, THINGS, type Buffers, type Deed, type Live, type Room } from "./paint";
-import { asideY, BLANK, driftOf, skyScene, worldScene, type Emblem } from "./scenes";
+import { asideY, BLANK, driftOf, shelfScene, skyScene, worldScene, type Emblem } from "./scenes";
 import { MOODS } from "./scenes/tools";
 import { blurFragment, CELL, finalFragment, INK_LEVELS, LATTICE, lattice, letterFragment, letterVertex, paperFragment, skyFragment, skyVertex } from "./shaders";
 
@@ -86,6 +86,8 @@ const SPREAD = 1.5;
 
 /** Where a globe hangs, beside words, and its size. */
 const GLOBE_AT = [3.1, 0.1, 0, 0.98];
+const MIDDLE = [0, 0, 0, 1];
+const SHELVES = "shelves";
 /** Behind the menu, the painting is this much smaller, in the upper right corner. */
 const FEATURED = 0.76;
 /** The piece of the sheet that becomes a cover, in its pixels, and the size of the cover itself. */
@@ -189,7 +191,7 @@ export class Stage {
   private disposed = false;
   /** How bright each part is, before its world moves it. */
   private lights = new Array<number>(PARTS).fill(1);
-  /** The world whose painting hangs behind the menu. */
+  /** The world whose painting hangs behind the menu, or the sky in which every book is closed. */
   private featured = "";
   /** Globes hang where they were put. Worlds lie on the sheet. */
   private globes = false;
@@ -288,17 +290,17 @@ export class Stage {
     this.u.uCalm.value = calm ? 1 : 0;
   }
 
-  /** Hangs globes beside words: the sign of a world, or the empty book. */
-  private async hang(emblems: Emblem[], lights: number[], gone = 0) {
+  /** Hangs letters in the night, where nothing carries them off: a planet, or a globe beside words. */
+  private async hang(id: string, make: () => Buffers, lights: number[], gone = 0, at = GLOBE_AT) {
     const scene = await this.clear(0.65);
     if (scene === null) return false;
-    this.load(`sky:${emblems.map((w) => w.id).join()}`, () => skyScene(emblems));
+    this.load(`sky:${id}`, make);
     this.globes = true;
     for (let i = 0; i < PARTS; i++) {
       this.part(i).set(1, i === SCENERY ? 0 : gone, 0, 0);
       this.u.uInk.value[i] = 0;
       this.lights[i] = lights[i] ?? 1;
-      (this.u.uPlace.value[i] as THREE.Vector4).fromArray(i === SCENERY ? [0, 0, 0, 1] : GLOBE_AT);
+      (this.u.uPlace.value[i] as THREE.Vector4).fromArray(i === SCENERY ? MIDDLE : at);
     }
     this.sky.uniforms.uVoid.value = 1;
     this.dolly = -2.5;
@@ -307,7 +309,7 @@ export class Stage {
   }
   async showGlobe(world: Emblem, v?: Vitality) {
     const { light, gone } = fading(v);
-    if (!(await this.hang([world], [light], gone))) return;
+    if (!(await this.hang(world.id, () => skyScene([world]), [light], gone))) return;
     // There is enough to see, and to press, well before the last star is out.
     void this.fade(1, 1.4);
     await this.wait(0.45);
@@ -315,10 +317,21 @@ export class Stage {
 
   /** An empty book waits beside whoever is making a world. A second one, still unwritten, lies over it. */
   async showMaking() {
-    if (!(await this.hang([BLANK, BLANK], [WAITING]))) return;
+    if (!(await this.hang("blank", () => skyScene([BLANK, BLANK]), [WAITING]))) return;
     this.part(1).x = 0;
     void this.fade(1, 1.4);
     await this.wait(0.45);
+  }
+  /** Every book is closed, and the night is empty but for the edge of a planet. */
+  async shelve() {
+    if (this.featured === SHELVES) return;
+    if (!(await this.hang(SHELVES, shelfScene, [], 0, MIDDLE))) return;
+    this.featured = SHELVES;
+    const place = this.u.uPlace.value[0] as THREE.Vector4;
+    if (!this.calm) place.y = -1.4;
+    void this.to(() => place.y, (v) => (place.y = v), 0, 2.6, outCubic);
+    void this.fade(1, 1.2);
+    await this.wait(0.35);
   }
   /** The book warms as its story grows, from 0 to 1. */
   warm(story: number) {
@@ -382,7 +395,7 @@ export class Stage {
 
   /** The painting behind the menu fades or brightens. */
   setVital(v: Vitality) {
-    if (!this.featured) return;
+    if (!this.featured || this.featured === SHELVES) return;
     const { light, gone } = fading(v);
     for (let i = 0; i < PARTS; i++) {
       const p = this.part(i);
@@ -865,7 +878,7 @@ export class Stage {
     this.final.uniforms.uSize.value.set(W, H);
     this.u.uHeight.value = H;
     this.sky.uniforms.uAspect.value = aspect;
-    this.lay(this.featured ? FEATURED : 1);
+    this.lay(this.featured && this.featured !== SHELVES ? FEATURED : 1);
   };
 
   private move = (e: PointerEvent) => {

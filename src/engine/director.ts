@@ -31,12 +31,10 @@ export class Director extends Pages {
       this.readMotion();
       this.set({ canTalk, worlds: [...WORLDS, ...loadShelf()], notes: readNotes(), now: Date.now() });
       this.keepJournal(readJournal());
-      this.set({ focus: this.likeliest() });
+      this.set({ focus: this.mostFaded() });
       await Promise.all(this.view.worlds.map(openPicture));
       if (visit !== this.visit) return;
-      const fading = this.view.worlds[this.view.focus];
-      if (this.view.memories[fading.id]?.due <= this.view.now) void stage.showGlobe(fading, this.vital());
-      else void stage.showGlobe(WORLDS[0]);
+      void stage.showGlobe(this.view.worlds[this.view.focus], this.fades() ? this.vital() : undefined);
       this.set({ ready: true, moving: false });
       void this.paintCovers();
       addEventListener("hashchange", this.arrive);
@@ -72,17 +70,23 @@ export class Director extends Pages {
     this.stage = null;
   }
 
-  /** One step back, from wherever the reader is. */
+  /** From the title: to the book that is fading, or to all of them. */
+  begin = () => (this.fades() ? this.look(this.view.focus) : this.goHome());
+  private fades = () => this.view.memories[this.view.worlds[this.view.focus].id]?.due <= this.view.now;
+
+  /** One step back, from wherever the reader is. Whoever leaves a book has closed it. */
   back = () => {
     const { screen } = this.view;
-    if (screen === "world") void this.leave();
+    if (this.view.noting === "hearing") this.letNoteGo();
+    else if (this.view.talk) this.endTalk();
+    else if (screen === "world") void this.leave();
     else if (screen === "make" || screen === "library") this.closeMake();
     else if (screen === "lend") this.closeLend();
     else if (screen === "send") this.comeBack();
     else if (screen === "cover" || screen === "gift" || screen === "book") this.goHome();
   };
 
-  leave = async () => {
+  leave = async (to: "home" | "cover" = "home") => {
     const visit = ++this.visit;
     const ear = this.ear;
     this.ear = null;
@@ -96,11 +100,11 @@ export class Director extends Pages {
     this.level(0);
     this.set({ moving: true, landing: false, leaving: true, listening: false, thinking: false, notice: "", heard: "", reading: false });
     this.sound.hold(false);
-    const shown = this.stage?.feature(this.view.worlds[this.view.focus], this.vital());
+    const shown = to === "home" ? this.stage?.shelve() : this.feature();
     await pause(700);
     if (visit !== this.visit) return;
     this.send({ type: "LEAVE" });
-    this.set({ screen: "cover", leaving: false, demo: false, auto: false, held: false, now: Date.now() });
+    this.set({ screen: to, leaving: false, demo: false, auto: false, held: false, now: Date.now() });
     await shown;
     if (visit === this.visit) this.set({ moving: false });
   };

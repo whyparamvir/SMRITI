@@ -70,6 +70,8 @@ export type World = {
   /** Shown when the world is complete. */
   note?: string;
   madeByAI?: boolean;
+  /** It came from a library, so it stands with the classics. */
+  classic?: boolean;
   /** The book it came from goes on after this. */
   more?: boolean;
   /** The reader's own drawing, as a small data URL. It is painted in letters and never leaves this browser again. */

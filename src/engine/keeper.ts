@@ -14,10 +14,9 @@ import { dropRest } from "./rest";
 import { dropRecordings, saveShelf, SHELF_MAX, unpack } from "./shelf";
 import { Sound } from "./sound";
 import { Stage } from "./stage";
-import { FIRST, SAY, type View } from "./view";
+import { FIRST, SAY, type Shelf, type View } from "./view";
 
 /** The book that a new visitor sees first. */
-const FEATURED = "alice";
 
 /**
  * Keeps what a reader has: the worlds on their shelves, the book of who remembered what, and the
@@ -72,20 +71,23 @@ export abstract class Keeper {
     return vitality(this.view.memories[world.id], Date.now() + this.view.ahead * DAY);
   }
   /** Hangs the painting of the world in focus behind the menu. */
-  protected feature = () => void this.stage?.feature(this.view.worlds[this.view.focus], this.vital());
+  protected feature = () => this.stage?.feature(this.view.worlds[this.view.focus], this.vital());
 
+  /** To the shelves, where every book is closed. */
   goHome = () => {
     this.sound.wake();
     this.set({ screen: "home", notice: "", gift: null, now: Date.now() });
-    this.feature();
+    void this.stage?.shelve();
   };
+
+  arrange = (shelf: Shelf) => this.set({ shelf });
 
   /** Takes a book off the shelf, to see its chapters. */
   look = (i: number) => {
     if (this.view.moving) return;
     this.sound.wake();
     this.set({ screen: "cover", notice: "", focus: i });
-    this.feature();
+    void this.feature();
   };
 
   /** Shows how the shelves will look some days from now, if nobody comes back. */
@@ -94,13 +96,11 @@ export abstract class Keeper {
     this.stage?.setVital(this.vital());
   };
 
-  /** What a reader most likely came for: the world that has faded most, or the one they were reading last. */
-  protected likeliest(): number {
-    const { worlds, memories, progress, now } = this.view;
+  /** The world that has faded most, or the first. */
+  protected mostFaded(): number {
+    const { worlds, memories, now } = this.view;
     const due = worlds.filter((w) => memories[w.id]?.due <= now).sort((a, b) => memories[a.id].due - memories[b.id].due);
-    const begun = worlds.filter((w) => progress[w.id]).sort((a, b) => progress[b.id].at - progress[a.id].at);
-    const first = due[0] ?? begun[0];
-    return worlds.findIndex((w) => (first ? w === first : w.id === FEATURED));
+    return due.length ? worlds.indexOf(due[0]) : 0;
   }
 
   setLang = (lang: Lang) => this.set({ lang });

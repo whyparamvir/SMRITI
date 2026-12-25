@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
 import { chapterIn, underName } from "@/lib/chapters";
@@ -8,14 +8,37 @@ import { coverOf } from "@/lib/covers";
 import { wordsOf } from "@/lib/follow";
 import { tagOf } from "@/lib/language";
 import { isDone, nextChapter, shareRead } from "@/lib/progress";
-import { TOLD, type Told } from "@/lib/translations";
+import { DAY, dueText } from "@/lib/review";
+import { titleIn, TOLD, type Told } from "@/lib/translations";
 import type { Lang, World } from "@/lib/types";
-import { Hero, piece } from "./Home";
+import { piece } from "./Home";
 import { Act, Icon } from "./Icon";
 
 /** Words read aloud in a minute, without hurry. */
 const PACE = 130;
 const minutes = (w: World) => Math.max(1, Math.round(wordsOf(w.beats.map((b) => b.passage).join(" ")).length / PACE));
+
+/** The name of the book whose painting hangs behind, and what can be done with it. */
+function Hero({ v, d, children }: { v: View; d: Director; children?: ReactNode }) {
+  const world = v.worlds[v.focus];
+  const memory = v.memories[world.id];
+  const title = titleIn(world, v.lang);
+  const begun = nextChapter(v.progress, world) > 0;
+  const due = !!memory && memory.due <= v.now + v.ahead * DAY;
+  return (
+    <header className="hero" key={world.id} aria-live="polite">
+      <h2 lang={tagOf(title)} data-long={title.length > 34 ? "" : undefined}>
+        {title}
+      </h2>
+      <p className="line">{memory ? dueText(memory, v.now, v.ahead) : world.subtitle}</p>
+      <div className="acts">
+        {due && <Act main name="memory" label="Remember" disabled={v.moving} onClick={() => void d.recallIt()} />}
+        <Act main={!due} name="read" label={begun ? "Continue" : "Read"} disabled={v.moving} onClick={() => void d.open("read")} />
+        {children}
+      </div>
+    </header>
+  );
+}
 
 /** A book, taken from its shelf: what can be done with it, and its chapters. */
 export function Cover({ v, d }: { v: View; d: Director }) {

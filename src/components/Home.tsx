@@ -1,17 +1,18 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Director } from "@/engine/director";
-import type { View } from "@/engine/view";
+import { SHELVES, type Shelf, type View } from "@/engine/view";
 import { coverOf, type Look } from "@/lib/covers";
 import { FURTHEST_DAYS } from "@/lib/journal";
 import { tagOf } from "@/lib/language";
-import { nextChapter, shareRead } from "@/lib/progress";
-import { DAY, dueText, vitality } from "@/lib/review";
+import { shareRead } from "@/lib/progress";
+import { DAY, vitality } from "@/lib/review";
 import { titleIn } from "@/lib/translations";
 import type { World } from "@/lib/types";
 import { FIRST_BOOK, WORLDS } from "@/lib/worlds";
 import { Act, Icon } from "./Icon";
+import { WAYS } from "./Make";
 
 export function Title({ v, d }: { v: View; d: Director }) {
   const world = v.worlds[v.focus];
@@ -26,7 +27,7 @@ export function Title({ v, d }: { v: View; d: Director }) {
       <p>{fading ? `“${world.title}” is fading. Tell it once more.` : "Read one aloud, and every scene paints itself."}</p>
       {v.ready ? (
         <div className="acts">
-          <Act main label={fading ? "Bring it back" : "Enter"} onClick={d.goHome} />
+          <Act main label={fading ? "Bring it back" : "Enter"} onClick={d.begin} />
           <Act name="play" label="Watch it happen" onClick={() => void d.watch()} />
         </div>
       ) : (
@@ -41,28 +42,6 @@ export function Title({ v, d }: { v: View; d: Director }) {
         </p>
       )}
     </section>
-  );
-}
-
-/** The name of the world whose painting hangs behind the menu, and what can be done with it. */
-export function Hero({ v, d, children }: { v: View; d: Director; children?: React.ReactNode }) {
-  const world = v.worlds[v.focus];
-  const memory = v.memories[world.id];
-  const title = titleIn(world, v.lang);
-  const begun = nextChapter(v.progress, world) > 0;
-  const due = !!memory && memory.due <= v.now + v.ahead * DAY;
-  return (
-    <header className="hero" key={world.id} aria-live="polite">
-      <h2 lang={tagOf(title)} data-long={title.length > 34 ? "" : undefined}>
-        {title}
-      </h2>
-      <p className="line">{memory ? dueText(memory, v.now, v.ahead) : world.subtitle}</p>
-      <div className="acts">
-        {due && <Act main name="memory" label="Remember" disabled={v.moving} onClick={() => void d.recallIt()} />}
-        <Act main={!due} name="read" label={begun ? "Continue" : "Read"} disabled={v.moving} onClick={() => void d.open("read")} />
-        {children}
-      </div>
-    </header>
   );
 }
 
@@ -91,62 +70,72 @@ function Card({ v, d, world }: { v: View; d: Director; world: World }) {
   );
 }
 
-const KEPT = "Keep going";
 /** Covers beside each other. */
 const ROW = 6;
 
-/** One book large, and every other one below it, by kind. */
+/** Something to do that stands among the covers. The last one in a list is as wide as it takes to fill the row. */
+function Door({ label, wide = 1, disabled, onClick, children }: { label: string; wide?: number; disabled: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button className="card door" disabled={disabled} onClick={onClick} style={{ gridColumn: `span ${wide}` }}>
+      <strong>{children}</strong>
+      <span>{label}</span>
+    </button>
+  );
+}
+
+/** Every book, closed. All of them stand in one even block, each of them once: first what is new, then what was read last. */
 export function Home({ v, d }: { v: View; d: Director }) {
-  const begun = v.worlds.filter((w) => v.memories[w.id] || (shareRead(v.progress, w) > 0 && shareRead(v.progress, w) < 1));
-  const last = (w: World) => Math.max(v.progress[w.id]?.at ?? 0, v.memories[w.id]?.last ?? 0);
-  const shelves = [
-    { name: KEPT, worlds: begun.sort((a, b) => last(b) - last(a)) },
-    { name: "Books", worlds: v.worlds.slice(FIRST_BOOK, WORLDS.length) },
-    { name: "Yours", worlds: v.worlds.slice(WORLDS.length) },
-    { name: "For school", worlds: v.worlds.slice(0, FIRST_BOOK) },
-  ];
+  const last = (w: World) => Math.max(v.progress[w.id]?.at ?? 0, v.memories[w.id]?.last ?? 0) || (w.madeByAI ? Number.MAX_SAFE_INTEGER : 0);
+  const own = v.worlds.slice(WORLDS.length).reverse();
+  const kinds: Record<Exclude<Shelf, "All">, World[]> = {
+    Classics: [...WORLDS.slice(FIRST_BOOK), ...own.filter((w) => w.classic)],
+    "For school": WORLDS.slice(0, FIRST_BOOK),
+    Yours: own.filter((w) => !w.classic),
+  };
+  const books = v.shelf === "All" ? SHELVES.slice(1).flatMap((s) => kinds[s as keyof typeof kinds]) : kinds[v.shelf];
+  const find = v.shelf === "All" || v.shelf === "Classics";
+  const make = v.shelf !== "Classics";
+  const left = ROW - ((books.length + (find && make ? 1 : 0)) % ROW);
   return (
     <section className="home">
-      <Hero v={v} d={d}>
-        <Act name="chapters" label="Chapters" disabled={v.moving} onClick={() => d.look(v.focus)} />
-      </Hero>
-      <div className="shelves">
-        {shelves.map(({ name, worlds }) => {
-          const make = name === "Yours";
-          if (!worlds.length && !make) return null;
-          const wide = name === KEPT ? ROW : Math.min(ROW, worlds.length + (make ? 2 : 0));
-          return (
-            <section key={name} aria-label={name} style={{ "--n": wide } as CSSProperties}>
-              <header>
-                <h3>{name}</h3>
-                {name === KEPT && Object.keys(v.memories).length > 0 && (
-                  <label className="ahead">
-                    <Icon name="ahead" />
-                    <input type="range" aria-label="Look ahead, in days" min={0} max={FURTHEST_DAYS} value={v.ahead} onChange={(e) => d.lookAhead(Number(e.target.value))} />
-                    <output>{v.ahead === 0 ? "Today" : v.ahead === 1 ? "Tomorrow" : `In ${v.ahead} days`}</output>
-                  </label>
-                )}
-              </header>
-              <div className="covers">
-                {worlds.map((w) => (
-                  <Card key={w.id} v={v} d={d} world={w} />
-                ))}
-                {make && (
-                  <>
-                    <button className="card make-one" disabled={v.moving} onClick={d.openLibrary}>
-                      <Icon name="search" />
-                      <span>Any other classic</span>
-                    </button>
-                    <button className="card make-one" disabled={v.moving} onClick={d.openMake}>
-                      <Icon name="plus" />
-                      <span>Make your own</span>
-                    </button>
-                  </>
-                )}
-              </div>
-            </section>
-          );
-        })}
+      <h2>What will you read?</h2>
+      <header>
+        <div role="group" aria-label="Which books">
+          {SHELVES.map((s) => (
+            <button key={s} aria-pressed={s === v.shelf} onClick={() => d.arrange(s)}>
+              {s}
+            </button>
+          ))}
+        </div>
+        {Object.keys(v.memories).length > 0 && (
+          <label className="ahead">
+            <Icon name="ahead" />
+            <input type="range" aria-label="Look ahead, in days" min={0} max={FURTHEST_DAYS} value={v.ahead} onChange={(e) => d.lookAhead(Number(e.target.value))} />
+            <output>{v.ahead === 0 ? "Today" : v.ahead === 1 ? "Tomorrow" : `In ${v.ahead} days`}</output>
+          </label>
+        )}
+      </header>
+      <div className="covers" key={v.shelf}>
+        {books
+          .sort((a, b) => last(b) - last(a))
+          .map((w) => (
+            <Card key={w.id} v={v} d={d} world={w} />
+          ))}
+        {find && (
+          <Door label="Any other classic" wide={make ? 1 : left} disabled={v.moving} onClick={d.openLibrary}>
+            <Icon name="search" />
+          </Door>
+        )}
+        {make && (
+          <Door label="Make your own book" wide={left} disabled={v.moving} onClick={d.openMake}>
+            {WAYS.map(({ name, icon }) => (
+              <small key={name}>
+                <Icon name={icon} />
+                <em>{name}</em>
+              </small>
+            ))}
+          </Door>
+        )}
       </div>
     </section>
   );

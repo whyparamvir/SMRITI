@@ -17,11 +17,12 @@ const PATHS = {
   play: "M8 5.400v13.200L18.800 12z",
   again: "M4.600 12a7.400 7.400 0 1 0 2.400-5.500 M4.400 4.200v4.200h4.200",
   remove: "M5 7h14 M9.600 7V4.600h4.800V7 M7 7l.8 12.400h8.400L17 7 M10.300 10.600v5.400 M13.700 10.600v5.400",
-  plus: "M12 5v14 M5 12h14",
+  close: "M6.500 6.500l11 11 M17.500 6.500l-11 11",
   pen: "M4.400 19.600l1-4.200L16.200 4.600a1.900 1.900 0 0 1 2.700 0l.5.5a1.900 1.900 0 0 1 0 2.700L8.600 18.600z M14.200 6.600l3.200 3.200",
   search: "M10.600 4.400a6.200 6.200 0 1 0 0 12.400 6.200 6.200 0 0 0 0-12.400z M15.200 15.200l4.800 4.800",
   camera: "M4 8h3.500L9 5.600h6L16.500 8H20v11H4z M12 10a3.300 3.300 0 1 0 0 6.600 3.300 3.300 0 0 0 0-6.600z",
   file: "M6.500 3.600h7l4 4v12.800h-11z M13.500 3.600v4h4",
+  upload: "M12 15.600V4.600 M7 9.500l5-4.900 5 4.900 M4.600 15.200v4.600h14.800v-4.600",
   link: "M9.600 14.400l4.800-4.800 M8.200 11.200 6 13.400a3.300 3.300 0 0 0 4.600 4.600l2.200-2.200 M15.800 12.800l2.200-2.200A3.300 3.300 0 0 0 13.400 6l-2.200 2.200",
   save: "M12 4v11 M7.200 10.400 12 15.200l4.800-4.800 M5 19.800h14",
   chat: "M12 4a8 8 0 0 0-6.900 12L4 20l4.100-1.100A8 8 0 1 0 12 4z",
@@ -37,10 +38,10 @@ export const Icon = ({ name }: { name: IconName }) => (
   </svg>
 );
 
-type Props = { name?: IconName; label: string; onClick?: () => void; main?: boolean; disabled?: boolean; pressed?: boolean; submit?: boolean; quiet?: boolean; plain?: boolean };
-/** Everything to press, but for the orb and the covers. One on each screen is `main`. A `quiet` one is only a sign, and says its name when pointed at. A `plain` one stands beside something else, and has no ground of its own. */
-export const Act = ({ name, label, onClick, main, disabled, pressed, submit, quiet, plain }: Props) => (
-  <button type={submit ? "submit" : "button"} className={main ? "act main" : "act"} onClick={onClick} disabled={disabled} aria-pressed={pressed} data-quiet={quiet ? "" : undefined} data-plain={plain ? "" : undefined}>
+type Props = { name?: IconName; label: string; onClick?: () => void; main?: boolean; disabled?: boolean; pressed?: boolean; submit?: boolean; quiet?: boolean; plain?: boolean; on?: boolean };
+/** Everything to press, but for the orb and the covers. One on each screen is `main`. A `quiet` one is only a sign, and says its name when pointed at. A `plain` one stands beside something else, and has no ground of its own. One that is `on` is listening, and ends it. */
+export const Act = ({ name, label, onClick, main, disabled, pressed, submit, quiet, plain, on }: Props) => (
+  <button type={submit ? "submit" : "button"} className={main ? "act main" : "act"} onClick={onClick} disabled={disabled} aria-pressed={pressed} data-quiet={quiet ? "" : undefined} data-plain={plain ? "" : undefined} data-on={on ? "" : undefined}>
     {name && <Icon name={name} />}
     <span>{label}</span>
   </button>
