@@ -79,7 +79,7 @@ function Person({ reader, v, d }: { reader: Reader; v: View; d: Director }) {
         <p>
           {worlds === 0
             ? "Nothing here yet. Read a book, then try its memory mode."
-            : `${worlds === 1 ? "Keeps one world" : `Keeps ${worlds} worlds`} alive${days > 1 ? `, and has come back ${days} days in a row` : ""}.`}
+            : `${worlds === 1 ? "Keeps one book" : `Keeps ${worlds} books`} alive${days > 1 ? `, and has come back ${days} days in a row` : ""}.`}
         </p>
       </header>
       <ol className="tellings">
@@ -91,7 +91,7 @@ function Person({ reader, v, d }: { reader: Reader; v: View; d: Director }) {
       </ol>
       {words.length > 0 && (
         <p className="words">
-          <span className="quiet">Words from the stories that are now {reader.name ? `${reader.name}’s` : "your"} own</span>
+          <span className="quiet">Words from these books that are now {reader.name ? `${reader.name}’s` : "your"} own</span>
           {words.slice(-24).join(", ")}
         </p>
       )}
@@ -116,14 +116,14 @@ function NameLine({ reader, rename }: { reader: Reader; rename: (name: string) =
 function Class({ group, v, pick }: { group: string; v: View; pick: (r: Reader) => void }) {
   const readers = v.journal.readers.filter((r) => r.group === group);
   const all = readers.flatMap((r) => tellingsOf(v.journal, r.id));
-  const stories = [...new Map(all.map((t) => [t.world, t.title]))];
+  const books = [...new Map(all.map((t) => [t.world, t.title]))];
   return (
     <article>
       <header>
         <h3>{group}</h3>
-        <p>{stories.length === 0 ? "Share a story with this class. Every pupil’s telling comes back to this page." : `${readers.length} ${readers.length === 1 ? "pupil" : "pupils"}, ${stories.length} ${stories.length === 1 ? "story" : "stories"}.`}</p>
+        <p>{books.length === 0 ? "Share a book with this class. What every pupil remembers comes back to this page." : `${readers.length} ${readers.length === 1 ? "pupil" : "pupils"}, ${books.length} ${books.length === 1 ? "book" : "books"}.`}</p>
       </header>
-      {stories.map(([world, title]) => {
+      {books.map(([world, title]) => {
         const last = readers.map((r) => ({ r, t: tellingsOf(v.journal, r.id).filter((t) => t.world === world).at(-1) }));
         const silent = last.filter((x) => !x.t).map((x) => nameOf(x.r));
         return (

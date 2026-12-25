@@ -178,7 +178,7 @@ export abstract class Pages extends Margin {
       this.reach(this.view.game.step, this.view.at);
       this.set({ reading: true });
     } catch {
-      this.set({ notice: "I can’t reach a microphone. Let the storyteller read it to you." });
+      this.set({ notice: "I can’t reach a microphone. Let the narrator read it to you." });
     } finally {
       this.opening = false;
     }
@@ -220,7 +220,7 @@ export abstract class Pages extends Margin {
 
   // ---- being read to ----
 
-  /** The storyteller takes over from the passage the reader is at. */
+  /** The narrator takes over from the passage the reader is at. */
   readToMe = async () => {
     if (this.view.moving || this.view.reading || this.view.auto || this.view.noting !== "no" || this.view.game.phase !== "read") return;
     this.sound.wake();

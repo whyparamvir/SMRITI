@@ -8,6 +8,8 @@ import { Teller } from "./teller";
 import { SAY, explain } from "./view";
 
 const NONE = "I looked, and found nothing free to read that suits. Try a writer you love, or a feeling.";
+/** What the librarian is most likely doing after so many milliseconds. */
+const STEPS: [number, string][] = [[6_000, "Taking a few books down"], [13_000, "Opening each of them, to be sure"]];
 /** Names on a cover are never longer than this. */
 const NAME = 72;
 
@@ -60,11 +62,15 @@ export abstract class Library extends Maker {
     if (wish.length < 2 || this.view.thinking) return;
     const visit = this.visit;
     this.set({ thinking: true, doing: "Walking along the shelves", notice: "", found: [] });
+    const say = ([after, doing]: [number, string]) => setTimeout(() => visit === this.visit && this.view.thinking && this.set({ doing }), after);
+    const words = STEPS.map(say);
     try {
       const found = await findBooks(wish.slice(0, 500));
       if (visit === this.visit) this.set({ thinking: false, found, notice: found.length ? "" : NONE });
     } catch (e) {
       if (visit === this.visit) this.set({ thinking: false, notice: explain(e) });
+    } finally {
+      words.forEach(clearTimeout);
     }
   };
 

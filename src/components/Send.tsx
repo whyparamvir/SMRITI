@@ -13,7 +13,7 @@ import { Act, Icon } from "./Icon";
 const saying = (g: Gift) => {
   if (g.kind === "telling") return `${g.reader.name} remembered ${ownMarks(g.telling)} of ${g.telling.marks.length} parts of “${g.telling.title}” on SMRITI.`;
   const who = g.from || "Someone";
-  return g.group ? `${who} has a story for ${g.group}: “${g.world.title}”. Open it on a laptop, let it go, and tell it back.` : `${who} sent you a story: “${g.world.title}”. Open it on a laptop, and it grows into a world.`;
+  return g.group ? `${who} has a book for ${g.group}: “${g.world.title}”. Open it on a laptop, read it, and tell it back from memory.` : `${who} sent you a book: “${g.world.title}”. Open it on a laptop, and its scenes play as you read.`;
 };
 
 const signed = (g: Gift, from: string, group: string): Gift => (g.kind === "telling" ? { ...g, reader: { ...g.reader, name: from } } : { ...g, from, group: group || undefined });
@@ -115,7 +115,7 @@ export function Arrived({ v, d }: { v: View; d: Director }) {
         void d.accept(name.trim());
       }}
     >
-      <p className="line">{group ? `${from || "Your teacher"} has a story for ${group}` : `${from || "Someone"} sent you a story`}</p>
+      <p className="line">{group ? `${from || "Your teacher"} has a book for ${group}` : `${from || "Someone"} sent you a book`}</p>
       <h2 lang={tagOf(titleIn(world, v.lang))}>{titleIn(world, v.lang)}</h2>
       {group && (
         <div className="fields">
@@ -126,7 +126,7 @@ export function Arrived({ v, d }: { v: View; d: Director }) {
         </div>
       )}
       <p className="quiet" role="status">
-        {v.notice || (group ? "Read it, then tell it back from memory. Your telling can go to your teacher." : "")}
+        {v.notice || (group ? "Read it, then tell it back from memory. What you remember can go to your teacher." : "")}
       </p>
       <div className="acts">
         <Act main submit name="read" label="Open" />

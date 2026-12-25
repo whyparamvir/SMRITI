@@ -76,14 +76,14 @@ export function Make({ v, d }: { v: View; d: Director }) {
       }}
     >
       {choose}
-      <h2>Make your own</h2>
+      <h2>Make your own book</h2>
       {v.book > 0 ? (
         <StartAt pages={v.book} busy={v.thinking} read={(p) => void d.readFrom(p)} />
       ) : (
         <>
           {!v.thinking && (
-            <Orb on={v.telling} start={() => void d.tellStory()} stop={() => void d.endStory()} label="Tell a story aloud">
-              {v.telling ? "Listening" : "Tell me a story"}
+            <Orb on={v.telling} start={() => void d.tellStory()} stop={() => void d.endStory()} label="Tell it aloud">
+              {v.telling ? "Listening" : "Tell it aloud"}
               <small>{v.telling ? "Tap when it ends" : "in any language"}</small>
             </Orb>
           )}
@@ -91,7 +91,7 @@ export function Make({ v, d }: { v: View; d: Director }) {
           {(!v.thinking || n > 0) && (
             <textarea
               ref={page}
-              aria-label="Your story or page"
+              aria-label="The words of your book"
               value={v.draft}
               readOnly={busy}
               onChange={(e) => d.write(e.target.value)}
@@ -115,8 +115,8 @@ export function Make({ v, d }: { v: View; d: Director }) {
             <p className="quiet">A few sentences more</p>
           ) : (
             <div className="acts">
-              <Act name="camera" label="Show a drawing or a page" onClick={() => setCamera(true)} />
-              <Act name="file" label="Open a file" onClick={() => file.current?.click()} />
+              <Act name="camera" label="Show a page or a drawing" onClick={() => setCamera(true)} />
+              <Act name="file" label="Open a photo or a recording" onClick={() => file.current?.click()} />
             </div>
           )}
           <p className="quiet">
@@ -235,8 +235,8 @@ function Camera({ take, close, open }: { take: (photo: Blob) => void; close: () 
 }
 
 const LINES = [
-  { lang: "en", text: "This is my own voice, and I am happy to lend it to my stories. Come close. Once upon a time, beside a quiet river, something wonderful was about to happen." },
-  { lang: "hi", text: "यह मेरी अपनी आवाज़ है। इसे मेरी कहानियों के लिए इस्तेमाल करने की मेरी इजाज़त है। पास आओ। एक बार, एक शांत नदी के किनारे, कुछ बहुत सुंदर होने वाला था।" },
+  { lang: "en", text: "This is my own voice, and I am happy to lend it to my books. Come close, and open the first page. Beside a quiet river, something wonderful was about to happen." },
+  { lang: "hi", text: "यह मेरी अपनी आवाज़ है। इसे मेरी किताबों के लिए इस्तेमाल करने की मेरी इजाज़त है। पास आओ, और पहला पन्ना खोलो। एक शांत नदी के किनारे, कुछ बहुत सुंदर होने वाला था।" },
 ];
 
 /** A grown-up lends their voice by reading one line, in which they agree to it. */
@@ -247,7 +247,7 @@ export function Lend({ v, d }: { v: View; d: Director }) {
   return (
     <section className="make lend" data-reading={reading ? "" : undefined}>
       <h2>Lend your voice</h2>
-      <p>Read this line aloud. Then every story can be told in your voice.</p>
+      <p>Read this line aloud. Then every book can be read in your voice.</p>
       <blockquote lang={line.lang}>{line.text}</blockquote>
       {v.lending === "checking" ? (
         <p className="busy" role="status">

@@ -22,8 +22,8 @@ export function Title({ v, d }: { v: View; d: Director }) {
         <span lang="sa">स्मृति</span>
         <small>SMRITI</small>
       </h1>
-      <p className="line">In 2126, books don’t burn. They’re forgotten.</p>
-      <p>{fading ? `“${world.title}” is fading. Tell it once more.` : "Read a book aloud, and it paints itself."}</p>
+      <p className="line">Books you watch as you read.</p>
+      <p>{fading ? `“${world.title}” is fading. Tell it once more.` : "Read one aloud, and every scene paints itself."}</p>
       {v.ready ? (
         <div className="acts">
           <Act main label={fading ? "Bring it back" : "Enter"} onClick={d.goHome} />

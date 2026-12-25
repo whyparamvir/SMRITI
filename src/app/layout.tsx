@@ -6,8 +6,8 @@ import "./globals.css";
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const metadata: Metadata = {
   metadataBase: new URL(site ? `https://${site}` : "http://localhost:3000"),
-  title: "SMRITI: a book that dies when you forget it",
-  description: "Read a story and it becomes a world made of Indian letters. Forget it and the world falls apart. Say what you remember, in your own language, and it comes back.",
+  title: "SMRITI: books you watch as you read",
+  description: "Read a book in your own language, and every scene paints itself and moves. Then the scenes fade, and come back as you remember them. Make a book of your own from a photo, a page or a voice.",
 };
 export const viewport: Viewport = { themeColor: "#050817" };
 

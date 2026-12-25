@@ -38,7 +38,7 @@ export async function saysYes(audio: Blob): Promise<boolean> {
   if (!text) return false;
   const p = await decide(text, {
     own: "Does the speaker say that this is their own voice?",
-    agree: "Does the speaker agree to lend this voice, or allow it to be used, for stories?",
+    agree: "Does the speaker agree to lend this voice, or allow it to be used, for books or stories?",
   });
   return p.own >= 0.6 && p.agree >= 0.6;
 }

@@ -1,19 +1,19 @@
 # Architecture
 
-SMRITI is one Next.js app. The browser paints the world and runs the game. The server has nine small routes, and their only job is to talk to Sarvam. There is no database.
+SMRITI is one Next.js app. The browser paints the world and runs the game. The server has twelve small routes. Their job is to talk to Sarvam, and one of them also fetches free books. There is no database.
 
 ```mermaid
 flowchart LR
   subgraph browser[Browser]
     ui["React screens<br/>components/"]
-    director["Director<br/>engine/: keeper, maker, speaker, pages, director"]
+    director["Director<br/>engine/: keeper, maker, library, speaker,<br/>margin, pages, director"]
     rules["Game rules<br/>lib/game.ts"]
     stage["Stage: Three.js and shaders<br/>engine/stage.ts"]
     ear["Ear: microphone<br/>engine/ear.ts"]
     sound["Sound: voices and effects<br/>engine/sound.ts"]
-    teller["Teller: told stories, voice samples<br/>engine/teller.ts"]
+    teller["Teller: told books, notes, voice samples<br/>engine/teller.ts"]
     follower["Follower: someone reading aloud<br/>engine/follower.ts"]
-    store[("Kept in this browser<br/>memory book, worlds, recordings, lent voice")]
+    store[("Kept in this browser<br/>memory book, own books, notes, recordings, lent voice")]
     ui <--> director
     director --> rules
     director --> stage
@@ -29,10 +29,13 @@ flowchart LR
   subgraph server[Server]
     guard["Every route: limit, validate, explain errors<br/>lib/http.ts"]
     client["Sarvam client, holds the key<br/>lib/sarvam.ts"]
+    librarian["Librarian<br/>lib/librarian.ts, agents.ts, shelves.ts"]
     guard --> client
+    guard --> librarian
+    librarian --> client
   end
 
-  director -->|"nine API routes: listen, recall, answer, speak,<br/>translate, world, look, voice, voice/speak"| guard
+  director -->|"twelve API routes: listen, recall, answer, speak,<br/>translate, world, look, library, note, note/turn,<br/>voice, voice/speak"| guard
   client --> saaras["Saaras v4"]
   client --> prism["Sarvam Prism"]
   client --> llm["Sarvam 105B"]
@@ -40,7 +43,10 @@ flowchart LR
   client --> translate["Sarvam Translate"]
   client --> vision["Sarvam Vision"]
   client --> clone["Instant Voice Cloning"]
+  client --> dictate["Sarvam Dictate"]
   client --> gemma["Gemma 4, on Sarvam"]
+  librarian --> agent["Sarvam Managed Agent"]
+  librarian --> free["Project Gutenberg<br/>and Wikisource"]
 ```
 
 ## One visit, step by step
@@ -70,22 +76,35 @@ A scene is made of things. Each of them has a cue, the word that names it, a way
 
 ## Sending without a server
 
-`lib/gift.ts` packs a story or a telling in one of two ways. Words are compressed into the part of a link after `#`. A recording or a drawing stays an ordinary WAV or JPEG, with the world written behind its last byte, where players and viewers ignore it. Whatever arrives is checked with Zod before it is used, and a small link that unfolds into a huge one is refused.
+`lib/gift.ts` packs a book or a telling in one of two ways. The notes in a book's margin go with it. Words are compressed into the part of a link after `#`. A recording or a drawing stays an ordinary WAV or JPEG, with the world written behind its last byte, where players and viewers ignore it. Whatever arrives is checked with Zod before it is used, and a small link that unfolds into a huge one is refused.
 
 ## Making a world
 
 | It starts as | What happens |
 |---|---|
-| A story told aloud | `teller.ts` records it and asks Saaras for the time of every word. The text becomes a world like any other page. `lib/clips.ts` lines each part up with those times, so it can be played from the recording. |
+| A book told aloud | `teller.ts` records it and asks Saaras for the time of every word. The text becomes a world like any other page. `lib/clips.ts` lines each part up with those times, so it can be played from the recording. |
 | A photo or a camera picture | `/api/look` asks Sarvam Vision for words and Gemma 4 for a drawing at the same time. A page of words wins. The reader checks them first. |
 | A drawing | Gemma 4 returns one line for each thing: a box, a sentence and a question. `scenes/drawing.ts` lifts the crayon off the paper and gives every letter to the smallest box around it. |
 | A PDF | `lib/files.ts` cuts out three pages at a time in the browser, and only those are sent to Sarvam Vision. |
-| A voice note | `wav.ts` cuts it at breaths, and from there it is a story told aloud. |
+| A voice note | `wav.ts` cuts it at breaths, and from there it is a book told aloud. |
 | A Word file | `lib/page-text.ts` unzips it and reads its text in the browser. |
 
 A page is first divided into four to six fair parts, always between two sentences. The 105B describes each part: a fact, a question, and two or three things that can be seen. For each of them it copies the word that names it and, if it does something, the word for that. Words that do not stand in the passage are dropped. `scenes/things.ts` knows where each thing belongs, and `scenes/page.ts` paints them into one landscape: hills and houses far away, people close to us, the moon above.
 
 A book that is longer than one world goes on. What is left of it waits in the browser. `engine/rest.ts` makes a world of the next pages as soon as the reader opens this one, so they are usually ready long before the last word.
+
+## Asking the librarian
+
+1. A wish, spoken or written, goes to `/api/library`. `lib/librarian.ts` hands it to a Sarvam agent with one tool, a web search that sees only gutenberg.org and wikisource.org. The answer has to fit a schema: up to five books, each with a title, an author, an address and one sentence on why it suits.
+2. The agent is made from code. Its name ends in a hash of its instructions and settings, so `lib/agents.ts` can find the right one, or create and deploy it if it is not there yet. Each conversation is deleted once it has answered.
+3. An address from a model can be wrong. So `lib/shelves.ts` opens every book before it is offered, checks that the title is the one that was meant, and refuses what is still under copyright. The first three that pass are shown.
+4. Meanwhile the 105B has named a few books from memory. If the agent finds fewer than three, or does not answer in time, those fill the gaps. They are checked in the same way.
+5. The reader chooses, and the book opens where it begins. A chapter called 1 settles that. In a collection of tales there is none, so the 105B is shown each heading with its first words, and picks.
+6. From there it is a long text like any other: the first page becomes a world now, and `engine/rest.ts` makes the next ones while it is read.
+
+## Notes in the margin
+
+`engine/margin.ts` records up to 28 seconds beside the passage that is open. Sarvam Dictate writes them down without the ums, in the language they were said in. `lib/notes.ts` keeps them by book. A reader of another language presses the note, and the 105B turns it into theirs. We compared it with Sarvam Translate and Mayura on spoken notes in four languages: the 105B alone kept the meaning of all four.
 
 ## Lending a voice
 
@@ -96,7 +115,7 @@ A book that is longer than one world goes on. What is left of it waits in the br
 
 ## Decisions worth knowing
 
-- **The director is one object in five layers.** Each file adds one job: what the reader keeps, making, speaking, reading, remembering.
+- **The director is one object in seven layers.** Each file adds one job: what the reader keeps, making, the library, speaking, notes, reading, remembering.
 - **The rules are a pure function.** `reduce(game, event)` returns the next state. It knows nothing about React, Three.js or Sarvam, so it can be tested directly.
 - **The stage knows nothing about the game.** It only has verbs such as read, forget, restore and break.
 - **The key stays on the server.** `lib/sarvam.ts` imports `server-only`, so the build fails if browser code imports it.
@@ -115,7 +134,9 @@ A book that is longer than one world goes on. What is left of it waits in the br
 | A piece of a reading is not understood | The page waits, and the next piece catches up |
 | Nobody can listen to a reading | A line that says so. Pressing the words paints them instead |
 | Translation fails | The world opens in English |
-| A lent voice cannot be reached | The storyteller reads that line instead |
+| A lent voice cannot be reached | The narrator reads that line instead |
+| The librarian finds nothing free | A line that says so, and asks for a writer or a feeling instead |
+| A free library is slow or refuses | The request is tried again twice, then that book is not offered |
 | A file cannot be opened, or nothing is seen in a picture | A line saying what does work |
 | A voice fails to load | The words are on the page, so nothing stops |
 | The browser keeps nothing | The world lasts for this visit only |

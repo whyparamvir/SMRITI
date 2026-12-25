@@ -15,21 +15,21 @@ export function Phone() {
     return (
       <main className="phone" lang={tagOf(gift.world.beats[0].passage)}>
         <p className="quiet" lang="en">
-          {gift.group ? `${gift.from || "Your teacher"} has a story for ${gift.group}` : `${gift.from || "Someone"} sent you a story`}
+          {gift.group ? `${gift.from || "Your teacher"} has a book for ${gift.group}` : `${gift.from || "Someone"} sent you a book`}
         </p>
         <h1 className="letter">{gift.world.title}</h1>
         {gift.world.beats.map((b) => (
           <p key={b.id}>{b.passage}</p>
         ))}
         <p className="quiet" lang="en">
-          Open this link on a laptop, and the story grows into a world made of letters.
+          Open this link on a laptop, and every scene paints itself as you read.
         </p>
       </main>
     );
   if (gift?.kind === "telling")
     return (
       <main className="phone">
-        <p className="quiet">{gift.reader.name} told this story back</p>
+        <p className="quiet">{gift.reader.name} remembered this book</p>
         <h1 className="letter">{gift.telling.title}</h1>
         <p>
           {ownMarks(gift.telling)} of {gift.telling.marks.length} parts remembered.

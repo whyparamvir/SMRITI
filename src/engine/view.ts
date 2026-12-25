@@ -134,7 +134,7 @@ export const FIRST: View = {
 export const SAY: Record<string, string> = {
   offline: "The connection dropped. Check it, then try again.",
   busy: "Many readers are here at once. Wait a minute, then try again.",
-  full: "Your shelf is full. Let one of your own worlds go first, then try again.",
+  full: "Your shelf is full. Let one of your own books go first, then try again.",
   resting: "The listeners are resting. You can still read, and hear “Watch it happen”.",
   deaf: "I can’t hear you right now. Press the words as you read them, and they are painted too.",
   bad_input: "That didn’t come through. Try once more.",

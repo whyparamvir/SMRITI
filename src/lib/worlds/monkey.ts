@@ -3,7 +3,7 @@ import type { World } from "../types";
 export const monkey: World = {
   id: "monkey",
   title: "The Monkey and the Crocodile",
-  subtitle: "An old story from the Panchatantra",
+  subtitle: "An old fable from the Panchatantra",
   scene: "river",
   mood: "dusk",
   kind: "story",

@@ -66,7 +66,7 @@ export abstract class Speaker extends Library {
     const free = () => visit === this.visit && turn === this.turnToSpeak && !this.view.listening && !this.opening;
     const lang = this.speaksIn(world);
     try {
-      // If a lent voice cannot be reached, the storyteller steps in.
+      // If a lent voice cannot be reached, the narrator steps in.
       const data = await voice(text, lang, who, from).catch((e) => {
         if (from.lent) return voice(text, lang, who, { file: from.file });
         throw e;

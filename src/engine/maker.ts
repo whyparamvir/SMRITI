@@ -16,7 +16,7 @@ export const LENT_KEY = "voice:mine";
 const PAGE_WARM = 300;
 const cannotOpen = (e: unknown) => (e instanceof CannotOpen ? "I can’t open that file. I can read photos, PNG, PDF and Word (.docx) files, or you can hold it up to the camera." : explain(e));
 
-/** Makes a world of the reader's own: from a story told, typed, drawn, photographed or recorded, and in a lent voice. */
+/** Makes a book of the reader's own: told, typed, drawn, photographed or recorded, and in a lent voice. */
 export abstract class Maker extends Keeper {
   protected abstract open: (mode: "read" | "listen", from?: number) => Promise<void>;
 
@@ -56,14 +56,14 @@ export abstract class Maker extends Keeper {
       const teller = await Teller.start({
         text: this.write,
         level: this.level,
-        limit: () => void this.endStory().then(() => this.set({ notice: "That is as long as one story can be. Read it through, then make it a world." })),
+        limit: () => void this.endStory().then(() => this.set({ notice: "That is as much as one book can hold. Read it through, then make it." })),
       });
       if (this.view.screen !== "make") return teller.cancel();
       this.teller = teller;
       this.recorded = null;
       this.set({ telling: true, draft: "", told: false });
     } catch {
-      this.set({ notice: "I can’t reach a microphone. Allow it in the address bar, or write your story below." });
+      this.set({ notice: "I can’t reach a microphone. Allow it in the address bar, or write it below." });
     } finally {
       this.opening = false;
     }
@@ -79,7 +79,7 @@ export abstract class Maker extends Keeper {
     try {
       const told = await teller.finish();
       if (visit !== this.visit) return;
-      if (!told.text) return this.set({ thinking: false, notice: "I didn’t hear any words. Try again, or type your story." });
+      if (!told.text) return this.set({ thinking: false, notice: "I didn’t hear any words. Try again, or type it." });
       this.recorded = told;
       this.write(told.text);
       this.set({ thinking: false, told: true });
@@ -106,7 +106,7 @@ export abstract class Maker extends Keeper {
       }
       if (this.recorded && this.view.told) {
         world.subtitle = "Told by you";
-        world.note = "Your story, in your words. AI chose the pictures.";
+        world.note = "Your book, in your words. AI chose the pictures.";
         const passages = world.beats.map((b): [string, string] => [b.id, b.passage]);
         world.clips = (await keepRecording("told", world.id, passages, this.recorded).catch(() => null))?.clips;
       }
@@ -118,7 +118,7 @@ export abstract class Maker extends Keeper {
     } catch (e) {
       if (visit !== this.visit) return;
       const unusable = e instanceof ApiFailure && e.code === "bad_input";
-      this.set({ thinking: false, notice: unusable ? "I couldn’t build a world from that. Try a paragraph that tells a story or explains something." : explain(e) });
+      this.set({ thinking: false, notice: unusable ? "I couldn’t make a book of that. Try a paragraph in which something happens, or is explained." : explain(e) });
     }
   };
 
@@ -212,7 +212,7 @@ export abstract class Maker extends Keeper {
   /** Words that were read for the reader wait in the draft, to be checked first. */
   private fill({ text, rest }: { text: string; rest: string }) {
     this.recorded = null;
-    const notice = text.length < PAGE_MIN ? "I found only a few words there. Add a little more." : rest ? "Here are the first pages. Check the words, then make them a world. The next pages will follow while you read." : "Here is what I read. Check the words, then make it.";
+    const notice = text.length < PAGE_MIN ? "I found only a few words there. Add a little more." : rest ? "Here are the first pages. Check the words, then make it a book. The next pages will follow while you read." : "Here is what I read. Check the words, then make it.";
     this.write(text);
     this.rest = { text: rest };
     this.set({ thinking: false, told: false, book: 0, notice });

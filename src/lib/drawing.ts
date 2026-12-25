@@ -57,7 +57,7 @@ export function readDrawing(id: string, reply: string): World | null {
     beats,
     paper,
     madeByAI: true,
-    note: "The drawing is yours. The story was made up by AI.",
+    note: "The drawing is yours. AI made up what happens in it.",
   };
 }
 
