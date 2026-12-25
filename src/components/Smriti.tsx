@@ -12,6 +12,7 @@ import { LANGS, type Lang } from "@/lib/types";
 import { Cover } from "./Cover";
 import { Home, Title } from "./Home";
 import { Act } from "./Icon";
+import { Library } from "./Library";
 import { Lend, Make } from "./Make";
 import { MemoryBook } from "./MemoryBook";
 import { Phone } from "./Phone";
@@ -88,6 +89,7 @@ function Laptop({ fonts }: { fonts: Fonts }) {
           {screen === "home" && <Home v={v} d={director} />}
           {screen === "cover" && <Cover v={v} d={director} />}
           {screen === "make" && <Make v={v} d={director} />}
+          {screen === "library" && <Library v={v} d={director} />}
           {screen === "lend" && <Lend v={v} d={director} />}
           {screen === "send" && <Send v={v} d={director} />}
           {screen === "gift" && <Arrived v={v} d={director} />}
@@ -145,8 +147,8 @@ function Choices({ v, d }: { v: View; d: Director }) {
           </option>
         ))}
       </select>
-      <select aria-label="Who tells the stories" value={v.teller} onChange={(e) => (e.target.value === "back" ? void d.takeBackVoice() : d.setTeller(e.target.value as View["teller"]))}>
-        <option value="bulbul">Storyteller</option>
+      <select aria-label="Who reads aloud" value={v.teller} onChange={(e) => (e.target.value === "back" ? void d.takeBackVoice() : d.setTeller(e.target.value as View["teller"]))}>
+        <option value="bulbul">Narrator</option>
         <option value="mine">Your voice</option>
         {v.lent && <option value="back">Delete your voice</option>}
       </select>

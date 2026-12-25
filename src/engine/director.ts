@@ -2,6 +2,7 @@ import { answer, listen, recall, type Lent } from "@/lib/client";
 import { DEMO } from "@/lib/demo";
 import { asked, marksOf, type Event, type Game } from "@/lib/game";
 import { readJournal, record, wordsUsed, type Telling } from "@/lib/journal";
+import { readNotes } from "@/lib/notes";
 import { store } from "@/lib/store";
 import type { Score } from "@/lib/types";
 import { vault } from "@/lib/vault";
@@ -28,7 +29,7 @@ export class Director extends Pages {
       this.stage = stage;
       stage.onCue = (c) => this.sound.cue(c);
       this.readMotion();
-      this.set({ worlds: [...WORLDS, ...loadShelf()], now: Date.now() });
+      this.set({ worlds: [...WORLDS, ...loadShelf()], notes: readNotes(), now: Date.now() });
       this.keepJournal(readJournal());
       this.set({ focus: this.likeliest() });
       await Promise.all(this.view.worlds.map(openPicture));
@@ -63,6 +64,7 @@ export class Director extends Pages {
     void this.ear?.close();
     this.teller?.cancel();
     this.sample?.cancel();
+    this.letNoteGo();
     this.follower?.cancel();
     this.sound.hush();
     this.stage?.dispose();
@@ -73,7 +75,7 @@ export class Director extends Pages {
   back = () => {
     const { screen } = this.view;
     if (screen === "world") void this.leave();
-    else if (screen === "make") this.closeMake();
+    else if (screen === "make" || screen === "library") this.closeMake();
     else if (screen === "lend") this.closeLend();
     else if (screen === "send") this.comeBack();
     else if (screen === "cover" || screen === "gift" || screen === "book") this.goHome();
@@ -86,6 +88,7 @@ export class Director extends Pages {
     void ear?.close();
     this.follower?.cancel();
     this.follower = null;
+    this.letNoteGo();
     this.sound.hush();
     this.sound.settle();
     this.level(0);

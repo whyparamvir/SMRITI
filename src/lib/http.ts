@@ -7,9 +7,9 @@ export const fail = (error: ApiError, status: number) => Response.json({ error }
 
 const addressOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
 
-/** Shared guard for every route: rate limit first, then run, then turn failures into plain answers. */
-export async function guarded(req: Request, run: () => Promise<Response>): Promise<Response> {
-  if (!allow(addressOf(req), Date.now())) return fail("busy", 429);
+/** Shared guard for every route: rate limit first, where a dear request counts as several, then run, then turn failures into plain answers. */
+export async function guarded(req: Request, run: () => Promise<Response>, cost = 1): Promise<Response> {
+  if (!allow(addressOf(req), Date.now(), cost)) return fail("busy", 429);
   try {
     return await run();
   } catch (e) {

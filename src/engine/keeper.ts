@@ -2,6 +2,7 @@ import { reduce, type Event } from "@/lib/game";
 import type { Gift } from "@/lib/gift";
 import { forgetReader, memoriesOf, newReader, record, writeJournal, type Journal, type Reader, type Telling } from "@/lib/journal";
 import type { Cover } from "@/lib/covers";
+import { withNotes, type Notes } from "@/lib/notes";
 import { finished, readProgress, saveProgress, without, type Progress } from "@/lib/progress";
 import { DAY, vitality } from "@/lib/review";
 import { store } from "@/lib/store";
@@ -154,9 +155,15 @@ export abstract class Keeper {
     void dropRest(id);
     void vault.drop(`cover:${id}`);
     this.keepProgress(without(this.view.progress, id));
+    this.keepNotes({ ...this.view.notes, [id]: [] });
     this.set({ worlds, focus: Math.min(this.view.focus, worlds.length - 1) });
     this.goHome();
   };
+
+  protected keepNotes(notes: Notes) {
+    store.set("notes.v1", JSON.stringify(notes));
+    this.set({ notes });
+  }
 
   // ---- the memory book ----
 
@@ -194,8 +201,7 @@ export abstract class Keeper {
   }
   protected comeBack = () => this.set({ screen: this.from, notice: "", gift: null });
 
-
-  sendStory = (world: World) => this.offer({ kind: "story", from: store.get("from.v1") ?? "", world });
+  sendStory = (world: World) => this.offer({ kind: "story", from: store.get("from.v1") ?? "", world, notes: this.view.notes[world.id] });
 
   /** Shows somebody how a world was brought back: the teacher who asked, or a grandmother. */
   sendTelling = (telling: Telling) => this.offer({ kind: "telling", reader: this.view.journal.readers.find((r) => r.id === telling.reader)!, telling });
@@ -246,6 +252,7 @@ export abstract class Keeper {
       await this.addWorld(world);
       focus = this.view.focus;
     }
+    if (gift.notes?.length) this.keepNotes(withNotes(this.view.notes, gift.world.id, gift.notes));
     if (gift.group && name) this.addReader(name, gift.group);
     this.look(focus);
   };

@@ -3,12 +3,12 @@ import type { Places } from "@/lib/cues";
 import { langOf } from "@/lib/language";
 import { TOLD } from "@/lib/translations";
 import type { Beat, Lang, Voice, World } from "@/lib/types";
-import { Maker } from "./maker";
+import { Library } from "./library";
 import { pieceOf, type Recording } from "./shelf";
 import { explain, type Lines } from "./view";
 
 /** Finds the right words and the right voice for every line, and lets only one speak at a time. */
-export abstract class Speaker extends Maker {
+export abstract class Speaker extends Library {
   /** The reader's own reading of this world, when that is the voice to hear. */
   protected mine: Recording | null = null;
 

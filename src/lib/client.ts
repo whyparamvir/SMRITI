@@ -1,3 +1,4 @@
+import type { Found } from "./librarian";
 import type { Beat, Lang, Score, Voice, World } from "./types";
 import { vault } from "./vault";
 
@@ -7,11 +8,11 @@ export class ApiFailure extends Error {
   }
 }
 
-async function call(path: string, body: FormData | object, signal?: AbortSignal): Promise<Response> {
+async function call(path: string, body?: FormData | object, signal?: AbortSignal): Promise<Response> {
   const form = body instanceof FormData;
   let res: Response;
   try {
-    res = await fetch(`/api/${path}`, { method: "POST", signal, body: form ? body : JSON.stringify(body), headers: form ? undefined : { "content-type": "application/json" } });
+    res = await fetch(`/api/${path}`, { method: body ? "POST" : "GET", signal, body: form ? body : JSON.stringify(body), headers: form || !body ? undefined : { "content-type": "application/json" } });
   } catch {
     throw new ApiFailure("offline");
   }
@@ -27,6 +28,15 @@ export async function listen(audio: Blob, timed = false): Promise<Heard> {
   form.append("audio", audio, "speech");
   return (await call("listen", form)).json();
 }
+/** Writes down what a reader says about a passage. */
+export async function writeNote(audio: Blob): Promise<string> {
+  const form = new FormData();
+  form.append("audio", audio, "note.wav");
+  return (await (await call("note", form)).json()).text;
+}
+export async function turnNote(text: string, to: Lang): Promise<string> {
+  return (await (await call("note/turn", { text, to })).json()).text;
+}
 export async function recall(text: string, beats: Beat[]): Promise<Record<string, Score>> {
   const facts = beats.map((b) => ({ id: b.id, text: b.fact }));
   return (await (await call("recall", { text: text.slice(0, 3000), facts })).json()).scores;
@@ -39,6 +49,14 @@ export async function translate(texts: string[], to: Lang): Promise<string[]> {
 }
 export async function makeWorld(page: string): Promise<World> {
   return (await (await call("world", { page })).json()).world;
+}
+
+/** Asks the librarian for something to read. */
+export async function findBooks(wish: string): Promise<Found[]> {
+  return (await (await call("library", { wish })).json()).books;
+}
+export async function takeBook(address: string): Promise<{ title: string; author?: string; text: string }> {
+  return (await call(`library?address=${encodeURIComponent(address)}`)).json();
 }
 
 /** A voice its owner has lent, with the server's signature that they agreed. */

@@ -15,6 +15,10 @@ export type EarOptions = {
 const RECALL: EarOptions = { peekMs: 3_000, breathAfterMs: 17_000, pieceMs: 27_000, maxMs: 100_000 };
 export const STORY: EarOptions = { ...RECALL, peekMs: 9_000, maxMs: 200_000 };
 export const SAMPLE: EarOptions = { ...RECALL, peekMs: 60_000, maxMs: 14_500 };
+/** Sarvam Dictate takes half a minute at a time. */
+export const NOTE: EarOptions = { peekMs: 60_000, breathAfterMs: 60_000, pieceMs: 60_000, maxMs: 28_000 };
+/** A wish is said in a breath or two. */
+export const WISH: EarOptions = { ...RECALL, peekMs: 2_000, maxMs: 25_000 };
 /** Short pieces, so that the page keeps up with the reader. */
 export const FOLLOW: EarOptions = { peekMs: 1_500, breathAfterMs: 4_000, pieceMs: 13_000, maxMs: 600_000 };
 

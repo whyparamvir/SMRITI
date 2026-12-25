@@ -2,7 +2,7 @@ import "server-only";
 import { SPEAKERS } from "./speakers";
 import type { Lang, Voice } from "./types";
 
-/** The only file that talks to Sarvam. The key never leaves the server. */
+/** Sarvam's models. Its agents are in agents.ts. The key never leaves the server. */
 const BASE = "https://api.sarvam.ai";
 const TIMEOUT_MS = 40_000;
 
@@ -57,6 +57,14 @@ export async function transcribe(audio: Blob, timed = false): Promise<{ text: st
   if (timed) form.append("timestamp_granularity", "word");
   const r = (await post("/speech-to-text", form)) as { transcript?: string; language_code?: string | null; words?: Word[] };
   return { text: (r.transcript ?? "").trim(), lang: r.language_code ?? null, ...(timed ? { words: r.words ?? [] } : {}) };
+}
+
+/** Dictate: up to thirty seconds of speech, written as its speaker would have written it, without the ums. */
+export async function dictate(audio: Blob): Promise<string> {
+  const form = new FormData();
+  form.append("file", audio, "note.wav");
+  const r = (await post("/v2/dictate", form)) as { text?: string; transcript?: string };
+  return (r.text || r.transcript || "").trim();
 }
 
 /** Prism: the probability that each statement about `state` is true. */

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NAME_MAX, type Reader, type Telling } from "./journal";
+import { NOTE_MAX, NOTES_MAX, type Note } from "./notes";
 import { PAGE_MAX } from "./page-limits";
 import { DOES, LANG_CODES, MOODS, VOICES, type World } from "./types";
 import { WORLDS } from "./worlds";
@@ -9,7 +10,7 @@ import { WORLDS } from "./worlds";
  * to a server, or behind the last byte of a recording or a picture, where players and viewers ignore it.
  */
 export type Gift =
-  | { kind: "story"; from: string; group?: string; world: World }
+  | { kind: "story"; from: string; group?: string; world: World; notes?: Note[] }
   | { kind: "telling"; reader: Reader; telling: Telling };
 
 const line = (max: number) => z.string().trim().max(max);
@@ -36,7 +37,7 @@ const own = z.object({
 });
 const name = line(NAME_MAX);
 const shape = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("story"), from: name, group: name.min(1).optional(), world: z.union([id, own]) }),
+  z.object({ kind: z.literal("story"), from: name, group: name.min(1).optional(), world: z.union([id, own]), notes: z.array(z.object({ id, beat: id, by: name, text: line(NOTE_MAX).min(1) })).max(NOTES_MAX).optional() }),
   z.object({
     kind: z.literal("telling"),
     reader: z.object({ id, name: name.min(1), group: name.min(1).optional() }),
@@ -57,9 +58,11 @@ const shape = z.discriminatedUnion("kind", [
 const packed = (g: Gift, whole: boolean) => {
   if (g.kind === "telling") return g;
   const { world } = g;
-  if (!world.madeByAI) return { ...g, world: world.id };
+  // Whoever hands the book on signs the notes that have no name yet.
+  const notes = g.notes?.length ? g.notes.map((n) => ({ ...n, by: n.by || g.from })) : undefined;
+  if (!world.madeByAI) return { ...g, notes, world: world.id };
   // A link is too short for a picture or a voice. Those travel in the file they belong to.
-  return { ...g, world: whole ? world : { ...world, picture: undefined, paper: undefined, clips: undefined } };
+  return { ...g, notes, world: whole ? world : { ...world, picture: undefined, paper: undefined, clips: undefined } };
 };
 function opened(json: string): Gift | null {
   try {

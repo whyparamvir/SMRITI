@@ -9,7 +9,10 @@ import { vault } from "@/lib/vault";
  * What is still unread of a book that was brought here: the words taken from it so far, and the file
  * with the page to go on from. It waits in this browser under the world made from the part before it.
  */
-export type Rest = { text: string; file?: Blob; page?: number };
+export type Rest = { text: string; file?: Blob; page?: number; book?: Volume };
+/** A book from a library keeps its own name, however many parts it is read in. */
+export type Volume = { title: string; author: string; note: string; part: number };
+export const nameOf = ({ title, author, note, part }: Volume) => ({ title: part > 1 ? `${title}, part ${part}` : title, subtitle: author, note });
 const restOf = (world: string) => `rest:${world}`;
 const nextOf = (world: string) => `next:${world}`;
 
@@ -21,13 +24,13 @@ export const dropRest = (world: string) => Promise.all([vault.drop(restOf(world)
 export const after = (page: number, pages: number) => (page + PAGES_SENT <= pages ? page + PAGES_SENT : undefined);
 
 /** Takes a few more pages out of the file. */
-async function takeMore({ text, file, page }: Rest, lang: Lang): Promise<Rest> {
+async function takeMore({ text, file, page, book: volume }: Rest, lang: Lang): Promise<Rest> {
   const book = file && page ? await openFile(file) : null;
-  if (book?.kind !== "book" || !page) return { text };
+  if (book?.kind !== "book" || !page) return { text, book: volume };
   const seen = await look(await book.from(page), lang);
   const more = "text" in seen ? `${seen.text} ${seen.rest}` : "";
   const next = after(page, book.pages);
-  return { text: `${text} ${more}`.trim(), file: next ? file : undefined, page: next };
+  return { text: `${text} ${more}`.trim(), file: next ? file : undefined, page: next, book: volume };
 }
 
 const coming = new Map<string, Promise<World | null>>();
@@ -48,8 +51,9 @@ export function nextPages(world: World, lang: Lang): Promise<World | null> {
     if (rest.text.length < PAGE_MIN) return null;
     const page = onePage(rest.text);
     const next = await makeWorld(page.text);
-    next.subtitle = `Goes on from “${world.title}”`;
-    const left = { ...rest, text: page.rest };
+    const book = rest.book && { ...rest.book, part: rest.book.part + 1 };
+    Object.assign(next, book ? nameOf(book) : { subtitle: `Goes on from “${world.title}”` });
+    const left = { ...rest, text: page.rest, book };
     if (goesOn(left)) {
       next.more = true;
       await keepRest(next.id, left);

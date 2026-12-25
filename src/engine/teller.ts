@@ -1,6 +1,6 @@
 import { listen } from "@/lib/client";
 import type { Spoken } from "@/lib/clips";
-import { Ear, SAMPLE, STORY, type EarOptions } from "./ear";
+import { Ear, NOTE, SAMPLE, STORY, type EarOptions } from "./ear";
 import { breaths, RATE, samples, toWav } from "./wav";
 
 /** All the words so far, then the newest piece: its number, its words, and when they were spoken. */
@@ -94,18 +94,21 @@ export async function writeDown(recording: Blob): Promise<Told> {
   };
 }
 
-/** The longest sample that can be lent, in seconds. */
-const SAMPLE_S = 14.8;
-/** Records one short sample, up to fifteen seconds, and returns it as a plain WAV. */
-export async function sampleVoice(on: { level: (v: number) => void; limit: () => void }): Promise<{ finish: () => Promise<Blob>; cancel: () => void }> {
+export type Recorder = { finish: () => Promise<Blob>; cancel: () => void };
+/** Records a few sentences in one piece, and returns them as a plain WAV. */
+async function record(on: { level: (v: number) => void; limit: () => void }, options: EarOptions): Promise<Recorder> {
   let whole: Blob | null = null;
-  const ear = await Ear.open({ onLevel: on.level, onPeek: () => {}, onPiece: (b) => (whole = b) }, on.limit, SAMPLE);
+  const ear = await Ear.open({ onLevel: on.level, onPeek: () => {}, onPiece: (b) => (whole ??= b) }, on.limit, options);
   return {
     finish: async () => {
       await ear.close();
       if (!whole) throw new Error("nothing was recorded");
-      return toWav((await samples(whole)).subarray(0, SAMPLE_S * RATE));
+      return toWav((await samples(whole)).subarray(0, (options.maxMs / 1000 + 0.3) * RATE));
     },
     cancel: () => void ear.close(),
   };
 }
+/** A voice to lend, up to fifteen seconds. */
+export const sampleVoice = (on: Parameters<typeof record>[0]) => record(on, SAMPLE);
+/** A few words about a passage, up to half a minute. */
+export const recordNote = (on: Parameters<typeof record>[0]) => record(on, NOTE);

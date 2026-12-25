@@ -98,8 +98,8 @@ export function Home({ v, d }: { v: View; d: Director }) {
   const shelves = [
     { name: "Keep going", worlds: begun.sort((a, b) => last(b) - last(a)) },
     { name: "Books", worlds: v.worlds.slice(FIRST_BOOK, WORLDS.length) },
-    { name: "Stories", worlds: v.worlds.slice(0, FIRST_BOOK) },
     { name: "Yours", worlds: v.worlds.slice(WORLDS.length) },
+    { name: "For school", worlds: v.worlds.slice(0, FIRST_BOOK) },
   ];
   return (
     <section className="home">
@@ -125,10 +125,16 @@ export function Home({ v, d }: { v: View; d: Director }) {
                   <Card key={w.id} v={v} d={d} world={w} />
                 ))}
                 {make && (
-                  <button className="card make-one" disabled={v.moving} onClick={d.openMake}>
-                    <Icon name="plus" />
-                    <span>Make your own</span>
-                  </button>
+                  <>
+                    <button className="card make-one" disabled={v.moving} onClick={d.openLibrary}>
+                      <Icon name="search" />
+                      <span>Any other classic</span>
+                    </button>
+                    <button className="card make-one" disabled={v.moving} onClick={d.openMake}>
+                      <Icon name="plus" />
+                      <span>Make your own</span>
+                    </button>
+                  </>
                 )}
               </div>
             </section>

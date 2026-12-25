@@ -8,7 +8,7 @@ import { vault } from "@/lib/vault";
 import { Keeper } from "./keeper";
 import { after, goesOn, keepRest, nextPages, type Rest } from "./rest";
 import { keepRecording } from "./shelf";
-import { sampleVoice, Teller, writeDown, type Told } from "./teller";
+import { sampleVoice, Teller, writeDown, type Recorder, type Told } from "./teller";
 import { SAY, explain } from "./view";
 
 export const LENT_KEY = "voice:mine";
@@ -221,7 +221,7 @@ export abstract class Maker extends Keeper {
   // ---- lending a voice ----
 
   protected lent: Lent | null = null;
-  protected sample: Awaited<ReturnType<typeof sampleVoice>> | null = null;
+  protected sample: Recorder | null = null;
 
   setTeller = (teller: "bulbul" | "mine") => {
     if (teller === "mine" && !this.lent) return this.openLend();

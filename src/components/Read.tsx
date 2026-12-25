@@ -10,6 +10,7 @@ import { titleIn } from "@/lib/translations";
 import type { Beat } from "@/lib/types";
 import { Act } from "./Icon";
 import { Notice } from "./Make";
+import { Margin, Noting, Pen } from "./Margin";
 import { Orb } from "./Orb";
 
 export function Read({ v, d }: { v: View; d: Director }) {
@@ -43,6 +44,7 @@ function Words({ v, d, text }: { v: View; d: Director; text: string }) {
 function Reading({ v, d }: { v: View; d: Director }) {
   const last = v.game.step === v.game.world!.beats.length - 1;
   const busy = v.reading || v.auto;
+  if (v.noting !== "no") return <Noting v={v} d={d} />;
   if (v.demo)
     return v.skipped ? null : <Act name="next" label="Skip ahead" disabled={v.moving} onClick={d.skipAhead} />;
   return (
@@ -70,7 +72,9 @@ function Line({ v, d }: { v: View; d: Director }) {
         <h2 lang={tagOf(heading(v))}>{heading(v)}</h2>
         <p className="passage" key={v.game.step} lang={tagOf(text)}>
           <Words v={v} d={d} text={text} />
+          <Pen v={v} d={d} />
         </p>
+        <Margin v={v} d={d} />
         <Reading v={v} d={d} />
         <Marks v={v} />
         {(v.notice || world.madeByAI) && (
@@ -105,7 +109,7 @@ function Book({ v, d }: { v: View; d: Director }) {
     fit();
     addEventListener("resize", fit);
     return () => removeEventListener("resize", fit);
-  }, [step, v.lines]);
+  }, [step, v.lines, v.notes]);
 
   return (
     <>
@@ -123,7 +127,9 @@ function Book({ v, d }: { v: View; d: Director }) {
         </header>
         <div className="text" key={step} ref={sheet} lang={tagOf(text)}>
           <Words v={v} d={d} text={text} />
+          <Pen v={v} d={d} />
         </div>
+        <Margin v={v} d={d} />
         <Reading v={v} d={d} />
         <Notice v={v} />
       </section>

@@ -3,8 +3,10 @@ import { START, type Game } from "@/lib/game";
 import type { Gift } from "@/lib/gift";
 import { newJournal, type Journal } from "@/lib/journal";
 import type { Cover } from "@/lib/covers";
+import type { Notes } from "@/lib/notes";
 import type { Progress } from "@/lib/progress";
 import type { Memories } from "@/lib/review";
+import type { Found } from "@/lib/librarian";
 import type { Lang, World } from "@/lib/types";
 import { WORLDS } from "@/lib/worlds";
 
@@ -12,7 +14,7 @@ import { WORLDS } from "@/lib/worlds";
 export type Lines = Record<string, { passage: string; question: string; places?: Record<string, number> }>;
 export type View = {
   ready: boolean;
-  screen: "title" | "home" | "cover" | "make" | "lend" | "send" | "gift" | "book" | "world";
+  screen: "title" | "home" | "cover" | "make" | "library" | "lend" | "send" | "gift" | "book" | "world";
   game: Game;
   worlds: World[];
   focus: number;
@@ -21,6 +23,9 @@ export type View = {
   memories: Memories;
   /** Chapters that the current reader has finished. */
   progress: Progress;
+  /** What was said beside the passages of each book. */
+  notes: Notes;
+  noting: "no" | "hearing" | "writing";
   /** The painted covers of the reader's own worlds. */
   covers: Record<string, Cover>;
   now: number;
@@ -58,6 +63,9 @@ export type View = {
   told: boolean;
   /** Pages in the book just opened, while the reader says where to start. */
   book: number;
+  /** What the reader feels like reading, and the books that suit. */
+  wish: string;
+  found: Found[];
   /** Who reads: Bulbul, or the voice lent in this browser. */
   teller: "bulbul" | "mine";
   lent: boolean;
@@ -84,6 +92,8 @@ export const FIRST: View = {
   journal: newJournal(),
   memories: {},
   progress: {},
+  notes: {},
+  noting: "no",
   covers: {},
   now: 0,
   ahead: 0,
@@ -107,6 +117,8 @@ export const FIRST: View = {
   telling: false,
   told: false,
   book: 0,
+  wish: "",
+  found: [],
   teller: "bulbul",
   lent: false,
   lending: "no",
