@@ -834,7 +834,7 @@ canvas {
   font-size: var(--t-read);
   min-height: 9em;
 }
-/* What has been read is in the picture now. What is being said is written in red. */
+/* What has been read grows pale. What is being said is written in red. */
 [data-word] {
   cursor: pointer;
   transition: opacity 0.9s, color 0.2s;
@@ -844,36 +844,6 @@ canvas {
 }
 [data-now] {
   color: var(--lac);
-}
-/* Spoken words on their way into the picture: gold ink, with a dark rim that reads on paper and on paint. */
-.flight {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.flight span {
-  position: absolute;
-  left: 0;
-  top: 0;
-  font-family: var(--speak);
-  font-size: 2.3rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: #ffe7a6;
-  text-shadow: 0 0 2px #2b1207, 0 0 5px #2b1207, 0 2px 14px rgb(43 18 7 / 0.75);
-  will-change: transform, opacity;
-}
-.flight [data-names] {
-  font-size: 4.6rem;
-  color: #ffcf52;
-}
-/* Words are long in these, and look large. */
-.flight:is(:lang(ta), :lang(ml)) span {
-  font-size: 1.6rem;
-}
-.flight:is(:lang(ta), :lang(ml)) [data-names] {
-  font-size: 3rem;
 }
 .read .notice {
   max-width: 19rem;

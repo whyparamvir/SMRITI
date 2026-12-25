@@ -53,7 +53,7 @@ describe("what the painted worlds name", () => {
     own = (await import("@/engine/scenes/page")).pageScene;
   });
   it.each(WORLDS.map((w) => [w.id, w] as const))("%s: every cue is a word of its own passage", (id, world) => {
-    const lost = sheets.get(id)!.things.slice(PARTS).flatMap((t) => [t.cue, ...t.then.map((d) => d.cue)].filter((c) => typeof c === "string" && find(c, world.beats[t.part].passage) < 0));
+    const lost = sheets.get(id)!.things.slice(PARTS).flatMap((t) => [t, ...t.then.map((d) => ({ part: d.part ?? t.part, cue: d.cue }))].flatMap(({ part, cue }) => (typeof cue === "string" && find(cue, world.beats[part].passage) < 0 ? [cue] : [])));
     expect(lost).toEqual([]);
   });
   it.each(WORLDS.map((w) => [w.id, w] as const))("%s: something happens in every chapter", (id, world) => {

@@ -6,13 +6,32 @@
     "Hare": 17,
     "Hatter": 15,
     "cups": 66,
-    "Dormouse": 22
+    "Dormouse": 22,
+    "shouted": 29,
+    "every place": 25,
+    "minute": 69,
+    "moved": 77,
+    "quarrelled": 41,
+    "watch": 48,
+    "Time": 39,
+    "six": 51,
+    "and six": 56,
+    "for tea": 60,
+    "wash": 67
    },
    "grin": {
     "cat": 3,
     "vanished": 44,
     "grinned": 10,
-    "hung": 78
+    "hung": 78,
+    "The Cat said": 32,
+    "Then it": 43,
+    "moon": 75,
+    "asked": 24,
+    "so was she": 39,
+    "Which way": 19,
+    "hardly": 28,
+    "mad": 37
    },
    "tears": {
     "Alice": 17,
@@ -24,7 +43,17 @@
     "door": 7,
     "bottle": 30,
     "key": 3,
-    "swimming": 87
+    "swimming": 87,
+    "too big": 18,
+    "get in": 22,
+    "found": 31,
+    "ceiling": 61,
+    "cake": 54,
+    "so hard": 67,
+    "small again": 80,
+    "lovely": 14,
+    "drank": 37,
+    "opened": 8
    },
    "rabbit": {
     "tree": 37,
@@ -35,7 +64,15 @@
     "Rabbit": 9,
     "staring": 23,
     "late": 29,
-    "popped": 43
+    "popped": 43,
+    "Alice": 3,
+    "ran past": 10,
+    "jumped": 49,
+    "other side": 78,
+    "world": 76,
+    "after him": 47,
+    "books": 55,
+    "jars": 56
    },
    "queen": {
     "roses": 7,
@@ -44,14 +81,35 @@
     "stamped": 58,
     "face": 67,
     "flamingos": 45,
-    "gardeners": 12
+    "gardeners": 12,
+    "hated": 29,
+    "played": 34,
+    "Off": 61,
+    "balls": 36,
+    "waited": 50,
+    "screamed": 60,
+    "hedgehogs": 39,
+    "a turn": 48,
+    "Every": 56,
+    "painting": 21,
+    "mistakes": 27,
+    "heads": 65
    },
    "cards": {
     "Cards": 1,
     "flew": 59,
     "whirling": 61,
     "woke": 74,
-    "leaves": 76
+    "leaves": 76,
+    "nothing": 43,
+    "somebody": 9,
+    "tarts": 13,
+    "growing": 20,
+    "Alice": 19,
+    "taller": 23,
+    "and taller": 24,
+    "own size": 28,
+    "air": 57
    }
   },
   "monkey": {
@@ -580,7 +638,27 @@
     "road": 63,
     "Dorothy": 0,
     "landed": 19,
-    "East": 14
+    "East": 14,
+    "Follow": 65,
+    "out": 2,
+    "bright": 9,
+    "house": 13,
+    "shoes": 44,
+    "Only": 49,
+    "tied": 75,
+    "set out": 77,
+    "Toto": 4,
+    "heels": 3,
+    "danced": 28,
+    "kind": 32,
+    "Wicked": 16,
+    "silver": 42,
+    "people": 25,
+    "brick": 61,
+    "people there": 23,
+    "there": 23,
+    "gave": 45,
+    "Wizard": 53
    }
   },
   "pan": {
@@ -636,7 +714,8 @@
     "shadow": 57,
     "sewed": 82,
     "cried": 70,
-    "Wendy": 73
+    "Wendy": 73,
+    "sat": 69
    },
    "clock": {
     "Captain": 0,
@@ -806,7 +885,8 @@
     "fled": 85,
     "what the Count": 28,
     "vampire": 34,
-    "beside": 55
+    "beside": 55,
+    "to him": 55
    },
    "mirror": {
     "opened the door": 9,
@@ -840,7 +920,16 @@
     "Rabbit": 8,
     "staring": 19,
     "late": 29,
-    "popped": 44
+    "popped": 44,
+    "Alice": 3,
+    "ran past": 9,
+    "jumped": 50,
+    "other side": 79,
+    "world": 77,
+    "after him": 49,
+    "books": 58,
+    "jars": 59,
+    "come out": 83
    },
    "tears": {
     "Alice": 20,
@@ -852,20 +941,50 @@
     "door": 10,
     "bottle": 32,
     "key": 5,
-    "swimming": 90
+    "swimming": 90,
+    "too big": 21,
+    "get in": 25,
+    "found": 33,
+    "ceiling": 64,
+    "cake": 55,
+    "so hard": 71,
+    "small again": 82,
+    "lovely": 16,
+    "drank": 42,
+    "opened": 11
    },
    "grin": {
     "cat": 7,
     "vanished": 54,
     "grinned": 21,
-    "hung": 88
+    "hung": 88,
+    "The Cat said": 31,
+    "Then it": 51,
+    "moon": 86,
+    "at her": 11,
+    "asked": 29,
+    "so was she": 48,
+    "Which way": 25,
+    "hardly": 39,
+    "mad": 46
    },
    "tea": {
     "table": 6,
     "Hare": 18,
     "Hatter": 14,
     "cups": 82,
-    "Dormouse": 23
+    "Dormouse": 23,
+    "shouted": 30,
+    "minute": 71,
+    "moved": 78,
+    "quarrelled": 41,
+    "watch": 48,
+    "Time": 39,
+    "six": 51,
+    "and six": 56,
+    "for tea": 60,
+    "never": 70,
+    "wash": 66
    },
    "queen": {
     "roses": 7,
@@ -874,14 +993,35 @@
     "stamped": 64,
     "face": 74,
     "flamingos": 52,
-    "gardeners": 13
+    "gardeners": 13,
+    "hated": 32,
+    "played": 38,
+    "Off": 68,
+    "balls": 46,
+    "waited": 57,
+    "screamed": 67,
+    "hedgehogs": 46,
+    "a turn": 55,
+    "Every": 62,
+    "painting": 24,
+    "mistakes": 30,
+    "heads": 71
    },
    "cards": {
     "Cards": 1,
     "flew": 59,
     "whirling": 61,
     "woke": 72,
-    "leaves": 79
+    "leaves": 79,
+    "nothing": 42,
+    "somebody": 9,
+    "tarts": 13,
+    "growing": 20,
+    "Alice": 19,
+    "taller": 25,
+    "and taller": 24,
+    "own size": 30,
+    "air": 57
    }
   },
   "monkey": {
@@ -943,6 +1083,17 @@
     "the truth": 4,
     "left it": 20,
     "My heart": 12
+   },
+   "tree": {
+    "river": 2,
+    "bank": 4,
+    "jamun tree": 5,
+    "heavy": 13,
+    "purple": 10,
+    "monkey": 18,
+    "lived": 19,
+    "all alone": 21,
+    "alone": 22
    }
   },
   "leaf": {
@@ -1646,7 +1797,16 @@
     "staring": 14,
     "late": 22,
     "popped": 33,
-    "hole": 32
+    "hole": 32,
+    "Alice": 35,
+    "ran past": 6,
+    "jumped": 39,
+    "other side": 64,
+    "world": 63,
+    "after him": 37,
+    "books": 47,
+    "jars": 48,
+    "come out": 68
    },
    "tears": {
     "Alice": 15,
@@ -1657,20 +1817,51 @@
     "tears": 65,
     "door": 6,
     "bottle": 24,
-    "swimming": 80
+    "swimming": 80,
+    "too big": 19,
+    "get in": 16,
+    "found": 25,
+    "ceiling": 58,
+    "cake": 49,
+    "so hard": 62,
+    "small again": 72,
+    "lovely": 11,
+    "drank": 34,
+    "key": 3,
+    "opened": 7
    },
    "grin": {
     "cat": 5,
     "vanished": 48,
     "grinned": 16,
-    "hung": 76
+    "hung": 76,
+    "The Cat said": 25,
+    "Then it": 45,
+    "moon": 71,
+    "at her": 14,
+    "asked": 23,
+    "so was she": 42,
+    "Which way": 19,
+    "hardly": 31,
+    "mad": 38
    },
    "tea": {
     "table": 5,
     "Hare": 13,
     "Hatter": 12,
     "cups": 51,
-    "Dormouse": 16
+    "Dormouse": 16,
+    "shouted": 23,
+    "every place": 27,
+    "minute": 55,
+    "moved": 60,
+    "quarrelled": 34,
+    "watch": 40,
+    "Time": 32,
+    "six": 42,
+    "and six": 46,
+    "for tea": 49,
+    "wash": 52
    },
    "queen": {
     "roses": 4,
@@ -1678,14 +1869,34 @@
     "stamped": 51,
     "face": 60,
     "flamingos": 39,
-    "gardeners": 8
+    "gardeners": 8,
+    "hated": 25,
+    "played": 29,
+    "Off": 55,
+    "waited": 45,
+    "screamed": 53,
+    "hedgehogs": 34,
+    "a turn": 44,
+    "Every": 48,
+    "painting": 19,
+    "mistakes": 23,
+    "heads": 58
    },
    "cards": {
     "Cards": 36,
     "flew": 46,
     "whirling": 48,
     "woke": 57,
-    "leaves": 62
+    "leaves": 62,
+    "nothing": 34,
+    "somebody": 7,
+    "tarts": 9,
+    "growing": 15,
+    "Alice": 14,
+    "taller": 18,
+    "and taller": 19,
+    "own size": 23,
+    "air": 45
    }
   },
   "monkey": {
@@ -1969,12 +2180,27 @@
     "carry": 5,
     "shines": 9,
     "journey": 12,
-    "begins": 14
+    "begins": 14,
+    "The": 0
    }
   },
   "kabuli": {
    "mini": {
-    "Mini": 0
+    "Mini": 0,
+    "she left": 15,
+    "ran to": 50,
+    "shouted": 20,
+    "At once": 49,
+    "keep quiet": 7,
+    "morning": 12,
+    "sure": 54,
+    "man from": 28,
+    "turban": 37,
+    "looked": 46,
+    "smiled": 47,
+    "She was quite": 3,
+    "children": 61,
+    "full": 62
    },
    "nuts": {
     "the man": 3,
@@ -2008,7 +2234,8 @@
     "very small": 38,
     "daughter": 50,
     "years": 53,
-    "mountains": 46
+    "mountains": 46,
+    "inside": 11
    },
    "prison": {
     "shouting": 4,
@@ -2421,6 +2648,25 @@
     "blowing": 56,
     "there was peace": 47,
     "only dust": 50
+   },
+   "wall": {
+    "dark shape": 9,
+    "came out": 11,
+    "It was": 18,
+    "crept": 28,
+    "cloak spread": 32,
+    "Then": 42,
+    "prisoner": 53,
+    "Jonathan": 43,
+    "tried": 46,
+    "every door was": 48,
+    "locked": 50,
+    "only way": 55,
+    "was down": 65,
+    "wall and": 63,
+    "took it": 70,
+    "towers": 37,
+    "Bats": 38
    }
   }
  },
@@ -2433,13 +2679,32 @@
     "Rabbit": 5,
     "staring": 13,
     "late": 16,
-    "popped": 25
+    "popped": 25,
+    "Alice": 2,
+    "ran past": 3,
+    "jumped": 30,
+    "tree": 21,
+    "hole": 24,
+    "other side": 42,
+    "world": 41,
+    "after him": 29,
+    "books": 38,
+    "jars": 39,
+    "come out": 44
    },
    "grin": {
     "cat": 4,
     "vanished": 37,
     "grinned": 11,
-    "hung": 55
+    "hung": 55,
+    "The Cat said": 25,
+    "Then it": 31,
+    "moon": 50,
+    "at her": 9,
+    "asked": 18,
+    "so was she": 30,
+    "Which way": 12,
+    "mad": 29
    },
    "tears": {
     "Alice": 17,
@@ -2458,7 +2723,17 @@
     "Hare": 9,
     "Hatter": 7,
     "cups": 39,
-    "Dormouse": 10
+    "Dormouse": 10,
+    "shouted": 16,
+    "moved": 48,
+    "quarrelled": 25,
+    "watch": 29,
+    "Time": 24,
+    "six": 31,
+    "and six": 34,
+    "for tea": 37,
+    "never": 14,
+    "wash": 40
    },
    "queen": {
     "roses": 5,
@@ -2467,14 +2742,34 @@
     "stamped": 43,
     "face": 50,
     "flamingos": 31,
-    "gardeners": 7
+    "gardeners": 7,
+    "hated": 22,
+    "played": 25,
+    "Off": 46,
+    "balls": 26,
+    "waited": 36,
+    "screamed": 48,
+    "hedgehogs": 28,
+    "a turn": 34,
+    "Every": 38,
+    "painting": 17,
+    "mistakes": 19
    },
    "cards": {
     "Cards": 2,
     "flew": 30,
     "whirling": 33,
     "woke": 39,
-    "leaves": 42
+    "leaves": 42,
+    "nothing": 23,
+    "somebody": 6,
+    "tarts": 4,
+    "growing": 10,
+    "Alice": 9,
+    "taller": 11,
+    "and taller": 12,
+    "own size": 14,
+    "air": 29
    }
   },
   "monkey": {
@@ -2722,7 +3017,11 @@
     "clock": 48,
     "crocodile": 33,
     "licking": 39,
-    "swallowed": 49
+    "swallowed": 49,
+    "rest": 36,
+    "tasted": 32,
+    "good": 34,
+    "also": 45
    },
    "light": {
     "cup": 3,
@@ -2747,6 +3046,28 @@
     "spark": 19,
     "light grew": 31,
     "Tinker": 20
+   },
+   "home": {
+    "ship": 3,
+    "lay": 4,
+    "moon": 0,
+    "Peter fought": 7,
+    "last": 12,
+    "over": 15,
+    "the side": 14,
+    "crocodile": 17,
+    "on its": 5,
+    "children": 23,
+    "fought": 11,
+    "clock": 20,
+    "stopped": 21,
+    "flew": 25,
+    "shut": 28,
+    "Peter could": 31,
+    "grow": 36,
+    "looked": 44,
+    "then he": 45,
+    "gone": 49
    }
   },
   "leaf": {
@@ -3032,7 +3353,9 @@
     "brick": 43,
     "people there": 19,
     "gave": 32,
-    "Wizard": 34
+    "Wizard": 34,
+    "East": 13,
+    "there": 19
    },
    "city": {
     "enormous": 14,
@@ -3081,7 +3404,8 @@
     "tears": 37,
     "courage": 40,
     "Lion": 6,
-    "afraid": 34
+    "afraid": 34,
+    "Woodman": 4
    }
   },
   "dracula": {

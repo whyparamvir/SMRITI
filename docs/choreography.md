@@ -3,7 +3,7 @@
 A reader says a word, and what it names comes into the picture. Later words make it act. This is written in the scene files (`src/engine/scenes`), next to the drawing.
 
 ```ts
-s.name(2, "cat", {                      // chapter 2: at the word "cat" the Cat opens out of that word
+s.name(2, "cat", {                      // chapter 2: at the word "cat" the Cat is painted
   from: [300, 0],                       // it walks in from 300 pixels to the right
   live: rock(8, 3, 2, 0.012, 0.008),    // and from then on it breathes
   fades: [1, 0.2],                      // when it vanishes, its right side goes first: the tail

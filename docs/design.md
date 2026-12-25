@@ -24,7 +24,7 @@ The rules behind every screen. They were put together from the guides at the end
 
 - Space separates, lines hardly ever do. Five steps of space, one edge.
 - What moves, moves because of a word that was read, or because it is alive.
-- If the computer asks for less motion, nothing crosses the screen and the camera stands still, but words still turn into pictures. A switch in the corner brings the rest back.
+- If the computer asks for less motion, nothing crosses the screen and the camera stands still, but the painting still follows the reader. A switch in the corner brings the rest back.
 
 ## Where this comes from
 

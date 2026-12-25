@@ -75,7 +75,7 @@ in vec4 aHome;   // x, y, z, size
 in vec4 aLook;   // r, g, b, alpha
 in vec4 aMisc;   // rotation, glyph, part, sway
 in vec4 aFlow;   // dx, dy, speed, glow
-in vec4 aCue;    // thing, its turn in the painting, and the place it bursts from
+in vec2 aCue;    // thing, and its turn in the painting
 uniform mat4 viewMatrix, projectionMatrix;
 uniform float uTime, uVoice, uKeep, uFade;
 uniform vec4 uParts[${PARTS}];   // formed, gone, wrong, flash
@@ -163,14 +163,14 @@ void main(){
   home.xy = pivot.xy + move.xy + vec2(cos(move.z) * arm.x - sin(move.z) * arm.y, sin(move.z) * arm.x + cos(move.z) * arm.y);
   size *= pivot.z;
 
-  // Forming: letters burst out of the word that was spoken, or lift off the lines of a page, and fly to what they describe.
+  // Forming: a thing is painted where it stands, from its middle outwards. What is remembered lifts off the lines of a page.
   vec3 pos = home;
   float turn = aMisc.x + move.z;
   if (uCalm > 0.) alpha *= f;
-  if (f < 1. && (brushed || uCalm < 1.)) {
+  if (f < 1. && uCalm < 1.) {
     float fe = 1. - pow(1. - f, 3.);
-    vec3 page = brushed ? vec3(aCue.zw + move.xy + vec2((h2 - .5) * 2.4, (h3 - .5) * .5), .6) : vec3(uPage.x + (h2 - .5) * uPage.z, uPage.y + (floor(h3 * 7.) / 6. - .5) * uPage.w, 1.5);
-    pos = mix(page, home, fe) + drift(home * .8 + h4 * 5., uTime + h1 * 9.) * f * (1. - f) * mix(3.4, 1., uCalm);
+    vec3 page = brushed ? mix(home, vec3(pivot.xy + move.xy, home.z), thing < ${PARTS} ? 0. : .3) + vec3(h2 - .5, h3 - .5, .3) * .7 : vec3(uPage.x + (h2 - .5) * uPage.z, uPage.y + (floor(h3 * 7.) / 6. - .5) * uPage.w, 1.5);
+    pos = mix(page, home, fe) + drift(home * .8 + h4 * 5., uTime + h1 * 9.) * f * (1. - f) * (brushed ? .9 : mix(3.4, 1., uCalm));
     turn += (1. - fe) * (h4 - .5) * 9.;
     size *= mix(.6, 1., fe);
   }
@@ -232,8 +232,8 @@ void main(){
   // The rest of the world dims around a broken part, so nobody needs to see red to find it.
   c *= 1. - uHurt * (1. - st.z) * (1. - dry) * .55;
   c = mix(c, vec3(1., .86, .5), st.w * (.45 + .4 * h2));
-  // What has just been spoken is still gold.
-  if (brushed) c = mix(vec3(.80, .50, .12), c, smoothstep(.3, 1., f));
+  // Paint that is still wet shines a little.
+  if (brushed) c = mix(mix(c, vec3(1., .88, .58), .45), c, smoothstep(.2, .9, f));
   c = mix(c, vec3(.55, .65, .9) * (light + .15), dim * .75);
 
   pos = pos * uPlace[part].w + uPlace[part].xyz;

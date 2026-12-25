@@ -78,9 +78,7 @@ const WAITING = 0.45;
 type Vitality = number | undefined;
 const fading = (v: Vitality = 1) => ({ light: 0.1 + 0.9 * v, gone: 0.42 * (1 - v) ** 1.5 });
 
-/** Seconds between a word leaving the page and its landing in the picture. */
-export const FLIGHT = 0.42;
-/** Seconds in which a thing opens once its word has landed. */
+/** Seconds in which a thing is painted once it has been named. */
 const OPENING = 1.5;
 /** Seconds for which the last scene of a story stays as it ended. */
 const CURTAIN = 3;
@@ -162,7 +160,6 @@ export class Stage {
   private raised = false;
   private direction = new Array<number>(PARTS).fill(1);
   private centers: Buffers["centers"] = [];
-  private brush: Buffers["brush"] = [];
   private things: Actor[] = [];
   private mesh: THREE.Mesh | null = null;
   private targets: THREE.WebGLRenderTarget[] = [];
@@ -522,9 +519,9 @@ export class Stage {
     const share = Math.min(1, words / Math.max(1, of));
     const rest = this.things[part];
     const more = share - rest.born;
-    if (more > 0) this.to(() => rest.born, (v) => (rest.born = Math.max(rest.born, v)), share, 0.5 + more * 2, outCubic, FLIGHT);
+    if (more > 0) this.to(() => rest.born, (v) => (rest.born = Math.max(rest.born, v)), share, 0.5 + more * 2, outCubic);
     const wash = this.u.uWash.value[part] as THREE.Vector4;
-    this.to(() => wash.z, (v) => (wash.z = Math.max(wash.z, v)), this.wide(part) * (0.4 + (SPREAD - 0.4) * share), 1.6, outCubic, FLIGHT + 0.5);
+    this.to(() => wash.z, (v) => (wash.z = Math.max(wash.z, v)), this.wide(part) * (0.4 + (SPREAD - 0.4) * share), 1.6, outCubic, 0.5);
     if (share === 1) this.to(() => this.u.uInk.value[part], (v) => (this.u.uInk.value[part] = v), 0, 1.6, inOut, 1);
     // What comes at the same moment comes one after another, but nobody waits long.
     const gap = Math.min(0.22, 1.5 / Math.max(1, this.things.filter((t) => t.part === part && !t.called && t.at <= words).length));
@@ -533,7 +530,7 @@ export class Stage {
       if (i < PARTS) return;
       if (t.part === part && !t.called && t.at <= words) {
         t.called = true;
-        const delay = FLIGHT + late++ * gap;
+        const delay = late++ * gap;
         this.attend(i);
         void this.to(() => t.born, (v) => (t.born = v), 1, OPENING, linear, delay);
         void this.to(() => t.ripe, (v) => (t.ripe = v), 1, OPENING, inOut, delay + 0.7);
@@ -544,7 +541,7 @@ export class Stage {
         deed.done = true;
         const [x = t.pose.x, y = t.pose.y] = deed.to ?? [];
         this.attend(i, { x, y });
-        void this.wait(FLIGHT).then(() => this.things[i] === t && t.then.includes(deed) && this.act(t, deed));
+        this.act(t, deed);
       }
     });
   }
@@ -575,23 +572,6 @@ export class Stage {
   /** How far colour runs from the middle of a part. */
   private wide(part: number) {
     return Math.min(6.2, Math.max(3.2, this.centers[part].reach / 100 + 1.4));
-  }
-
-  /** Where on the screen a word of a passage belongs: on the thing it names, or wherever the brush is by then. */
-  spot(part: number, word: number, of: number): { x: number; y: number; names: boolean } {
-    const now = (t: Actor) => t.then.filter((d) => (d.part ?? t.part) === part && d.at === word);
-    const named = this.things.find((t, i) => i >= PARTS && ((t.part === part && t.at === word) || now(t).length));
-    const [toX, toY] = (named && now(named).findLast((d) => d.to)?.to) ?? [named?.pose.x ?? 0, named?.pose.y ?? 0];
-    const way = this.brush[part];
-    const [x, y] = named ? [named.x + toX / 100, named.y - toY / 100] : way[Math.min(way.length - 1, Math.floor((word / Math.max(1, of)) * way.length))];
-    // The camera may still be on its way. The word goes to where this will be when it has arrived.
-    const { aim } = this;
-    const [k, scale] = [this.calm ? 1 : CAMERA / (CAMERA - aim.z), 1 / this.unit()];
-    const [cx, cy] = this.calm ? [0, 0] : [aim.x, aim.y];
-    const [left, top] = [innerWidth / 2 + (x - cx) * k * scale, innerHeight / 2 - (y - cy) * k * scale];
-    if (named) return { x: left, y: top, names: true };
-    // The brush may be out of sight. Its words stay in the picture.
-    return { x: Math.min(innerWidth * 0.86, Math.max(innerWidth * 0.5, left)), y: Math.min(innerHeight * 0.8, Math.max(innerHeight * 0.24, top)), names: false };
   }
 
   /** The last word has been read: colour reaches every corner that nobody has read about. */
@@ -740,7 +720,6 @@ export class Stage {
       this.cache.set(id, (b = make()));
     }
     this.centers = b.centers;
-    this.brush = b.brush;
     this.things = b.things.map((t) => ({ ...t, at: -1, born: 1, ripe: 0, called: true, turns: {}, then: t.then.map((d) => ({ ...d, at: -1, done: false })), pose: { ...PLACE, gone: t.passing ? 1 : 0 }, now: t.after ?? t.live, over: 1 }));
     b.centers.forEach((c, i) => (this.u.uWash.value[i] as THREE.Vector4).set((c.x - 960) / 100, (540 - c.y) / 100, 0, c.reach / 100));
     if (this.mesh) {
@@ -761,7 +740,7 @@ export class Stage {
     g.setAttribute("aLook", new THREE.InstancedBufferAttribute(b.look, 4, true));
     g.setAttribute("aMisc", new THREE.InstancedBufferAttribute(b.misc, 4));
     g.setAttribute("aFlow", new THREE.InstancedBufferAttribute(b.flow, 4));
-    g.setAttribute("aCue", new THREE.InstancedBufferAttribute(b.cue, 4));
+    g.setAttribute("aCue", new THREE.InstancedBufferAttribute(b.cue, 2));
     g.instanceCount = b.count;
     const mesh = new THREE.Mesh(g, this.letters);
     mesh.frustumCulled = false;

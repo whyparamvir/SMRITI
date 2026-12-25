@@ -102,18 +102,14 @@ export type Buffers = {
   look: Uint8Array;
   misc: Float32Array;
   flow: Float32Array;
-  /** The thing each letter belongs to, when in its painting it comes, from 0 to 1, and the place it bursts from. */
+  /** The thing each letter belongs to, and when in its painting it comes, from 0 to 1. */
   cue: Float32Array;
   /** With the middle of each thing and its size from there, in units of the stage, and the point it turns around, which lies as deep as it does. */
   things: (Thing & { x: number; y: number; far: number; pivot: [number, number] })[];
-  /** Where the brush is while the rest of a part is painted, in even steps from its first letter to its last. */
-  brush: [number, number][][];
   /** Middle of each part, in sheet pixels, how far its furthest letter is, and how far most of them are. */
   centers: { x: number; y: number; reach: number; spread: number }[];
 };
 
-/** Into so many steps the rest of a part is divided. */
-const STEPS = 24;
 
 export class Sheet {
   readonly marks: Mark[] = [];
@@ -187,9 +183,9 @@ export class Sheet {
     const look = new Uint8Array(n * 4);
     const misc = new Float32Array(n * 4);
     const flow = new Float32Array(n * 4);
-    const cue = new Float32Array(n * 4);
+    const cue = new Float32Array(n * 2);
     const box = Array.from({ length: PARTS }, () => ({ x: 0, y: 0, n: 0 }));
-    const { middles, far, brush, turnOf } = this.sequence();
+    const { middles, far, turnOf } = this.sequence();
     order.forEach((id, i) => {
       const m = this.marks[id];
       const z = m.z ?? 0;
@@ -202,8 +198,7 @@ export class Sheet {
       const thing = m.thing ?? m.part;
       // A thing opens out from its middle. The rest of a part is painted in the order in which it was thought of.
       const turn = thing < PARTS ? turnOf[id] : Math.min(1, (Math.hypot(m.x - middles[thing].x, m.y - middles[thing].y) / far[thing]) * 0.8 + this.r() * 0.2);
-      const [x, y] = thing < PARTS ? brush[thing][Math.min(STEPS - 1, Math.floor(turn * STEPS))] : [middles[thing].x, middles[thing].y];
-      cue.set([thing, turn, (x - SHEET_W / 2) / 100, (SHEET_H / 2 - y) / 100], i * 4);
+      cue.set([thing, turn], i * 2);
       if (m.extra || this.things[thing].passing) return;
       const b = box[m.part];
       b.x += m.x;
@@ -224,10 +219,10 @@ export class Sheet {
       const { depth } = middles[i];
       return { ...t, x, y, far: far[i] / 100, pivot: [x * depth, y * depth] as [number, number] };
     });
-    return { count: n, home, look, misc, flow, cue, things, brush: brush.map((b) => b.map(([x, y]) => place(x, y))), centers };
+    return { count: n, home, look, misc, flow, cue, things, centers };
   }
 
-  /** The middle and size of each thing, and the way the brush goes through the rest of each part. */
+  /** The middle and size of each thing, and the order in which the rest of each part is painted. */
   private sequence() {
     const middles = this.things.map(() => ({ x: 0, y: 0, n: 0, depth: 0 }));
     const far = this.things.map(() => 1);
@@ -246,21 +241,9 @@ export class Sheet {
       const thing = m.thing ?? m.part;
       far[thing] = Math.max(far[thing], Math.hypot(m.x - middles[thing].x, m.y - middles[thing].y));
     }
-    /** The middle of a part, where nothing is left without a name. */
-    const whole = rest.map((_, part): [number, number] => {
-      const all = this.things.flatMap((t, i) => (t.part === part && i >= PARTS ? [middles[i]] : []));
-      return all.length ? [all.reduce((n, c) => n + c.x, 0) / all.length, all.reduce((n, c) => n + c.y, 0) / all.length] : [SHEET_W / 2, SHEET_H / 2];
-    });
     const turnOf = new Float32Array(this.marks.length).fill(1);
-    const brush = rest.map((ids, part) =>
-      Array.from({ length: STEPS }, (_, k): [number, number] => {
-        const some = ids.slice(Math.floor((k / STEPS) * ids.length), Math.ceil(((k + 1) / STEPS) * ids.length));
-        if (!some.length) return whole[part];
-        return [some.reduce((n, id) => n + this.marks[id].x, 0) / some.length, some.reduce((n, id) => n + this.marks[id].y, 0) / some.length];
-      }),
-    );
     for (const ids of rest) ids.forEach((id, k) => (turnOf[id] = k / ids.length));
-    return { middles, far, brush, turnOf };
+    return { middles, far, turnOf };
   }
 }
 

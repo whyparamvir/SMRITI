@@ -32,7 +32,7 @@ for (const [lang, [file, language]] of Object.entries(TOLD)) {
     if (only.length && !only.includes(w.id)) continue;
     const { things } = SCENES[w.scene].paint();
     w.beats.forEach((b, part) => {
-      const cues = [...new Set(things.filter((t) => t.part === part).flatMap((t) => [t.cue, ...t.then.map((d) => d.cue)]).filter((c) => typeof c === "string"))];
+      const cues = [...new Set(things.flatMap((t) => [t, ...t.then.map((d) => ({ part: d.part ?? t.part, cue: d.cue }))]).flatMap((c) => (c.part === part && typeof c.cue === "string" ? [c.cue] : [])))];
       const known = places[lang]?.[w.id]?.[b.id] ?? {};
       const open = cues.filter((c) => only.length || !(c in known));
       if (open.length) jobs.push({ name: `${lang} ${w.id} ${b.id}`, lang, language, world: w.id, beat: b.id, english: b.passage, shown: told[w.id][b.id][0], cues: open });

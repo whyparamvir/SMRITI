@@ -57,16 +57,16 @@ flowchart LR
 1. `ear.ts` records in short pieces that end at a breath, and hands over a glimpse every second and a half.
 2. Saaras writes each glimpse down. `reached()` in `lib/follow.ts` lines it up with the page and finds the last word read. It forgives words that were misheard, and a common word cannot pull it down the page.
 3. That answer is a second or two old. In between, `lib/pace.ts` moves on at the reader's own speed, measured in words per second of voice. It waits when they pause, paints nothing before it has heard them, and never turns a page early.
-4. The director tells the page and the stage how far the reader is. `components/Flight.tsx` lets each word fly from the page to its place in the picture, and the stage does what the word says.
+4. The director tells the page and the stage how far the reader is. On the page, what was read grows pale. The stage does what the word says.
 
 ## Words that act
 
 A scene is made of things. Each of them has a cue, the word that names it, a way to come in, a way to move, and deeds that happen at later words. [`choreography.md`](choreography.md) shows how they are written.
 
 - `lib/cues.ts` turns a cue into the number of a word on the page that is open. For the four languages that are written out, `scripts/cues.mjs` asked Sarvam 105B which word stands for each cue, and keeps only words that really stand there (`lib/told/places.json`). In other translations it is guessed from the sentence.
-- `Stage.read` starts whatever is due. Every letter knows its thing, when its turn comes, and the word it bursts from. The shader gets four numbers for each thing: where it is, how it is turned, how large it is, and how much of it is there or gone. So up to 140,000 letters move without the browser touching one of them.
+- `Stage.read` starts whatever is due. Every letter knows its thing, and when its turn comes: a figure is painted where it stands, from its middle outwards. The shader gets four numbers for each thing: where it is, how it is turned, how large it is, and how much of it is there or gone. So up to 140,000 letters move without the browser touching one of them.
 - The camera goes close to what was named last. The page is a mask in front of the painting, so nothing runs under its words.
-- Whoever has asked their computer for less motion gets a camera that stands still and words that appear in the picture instead of flying there. A switch in the corner turns the rest on.
+- Whoever has asked their computer for less motion gets a camera that stands still, and figures that fade in without their letters moving. A switch in the corner turns the rest on.
 
 ## Sending without a server
 

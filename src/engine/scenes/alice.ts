@@ -1,5 +1,5 @@
 import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type Ramp, type RGB } from "../paint";
-import { canopy, curve, disc, down, dust, fill, hop, limb, oval, put, rock, shade, skyLetters, strand, through, trace, tremble, within, type Bend, type G, type P, type Scene } from "./tools";
+import { across, canopy, curve, disc, down, dust, fill, hop, limb, oval, put, rock, shade, skyLetters, strand, through, trace, tremble, within, type Bend, type G, type P, type Scene } from "./tools";
 
 /** Draws a half twice, mirrored about x = 0. */
 const both = (g: G, draw: (g: G, d: 1 | -1) => void) => {
@@ -620,6 +620,84 @@ export const bottle: Draw = (g) => {
   });
 };
 
+/** 150 x 130. It says EAT ME in currants, for whoever comes close enough. */
+const CAKE: P = [150, 130];
+const cake: Draw = (g) => {
+  oval(g, 75, 116, 72, 12, "#e2ddec");
+  fill(g, down(g, 40, 118, "#ffe2a4", "#e09a4a", "#a8602c"), "M14 50 V100 C20 122 130 122 136 100 V50Z");
+  trace(g, "#fff3d0", 7, "M16 82 C40 98 110 98 134 82");
+  fill(g, down(g, 20, 84, "#ffd3e4", "#ff86b0", "#d4487e"), "M8 48 C10 18 140 18 142 48 C142 66 130 78 122 66 C114 88 98 84 92 70 C84 92 62 90 58 72 C48 88 30 82 28 66 C20 74 8 64 8 48Z");
+  for (const [x, y] of [[44, 42], [62, 36], [82, 36], [102, 42], [54, 54], [76, 56], [96, 54]] as P[]) oval(g, x, y, 4, 4, "#4a1640");
+  oval(g, 75, 18, 11, 11, "#e5203c");
+};
+
+/** 190 x 140. A book that has come open, and a map nobody has folded again. */
+const BOOKS: P = [190, 140];
+const books: Draw = (g) => {
+  fill(g, "#7a2438", "M6 34 L92 52 L178 26 L186 104 L96 134 L10 112Z");
+  fill(g, down(g, 20, 124, "#fffaf0", "#e8d6b0"), "M14 28 C40 18 74 26 93 46 C112 22 148 12 172 22 L178 94 C150 88 118 100 96 122 C72 102 42 98 18 104Z");
+  trace(g, "#9d7f6a", 4, "M93 48 L96 120", "M28 44 C48 40 68 46 82 56", "M29 60 C49 56 69 62 83 72", "M30 76 C50 72 70 78 84 88");
+  fill(g, "#7fc4d8", "M108 54 C126 38 150 32 166 36 L169 82 C150 80 128 86 112 98Z");
+  fill(g, "#7aa860", "M120 58 C132 46 146 52 142 62 C138 72 124 76 120 70Z", "M150 62 C160 56 166 64 162 74 C156 80 148 72 150 62Z");
+};
+/** 90 x 120. The label says orange marmalade. It is empty. */
+const JAR: P = [90, 120];
+const jar: Draw = (g) => {
+  fill(g, down(g, 22, 118, "#ffe9b0", "#f6a13a", "#b8561c"), "M14 30 H76 C86 40 86 52 84 62 V104 Q82 116 70 116 H20 Q8 116 6 104 V62 C4 52 4 40 14 30Z");
+  fill(g, "#d81f3c", "M14 8 H76 Q82 8 82 16 V30 H8 V16 Q8 8 14 8Z");
+  fill(g, "#fffaf0", "M10 58 H80 V94 H10Z");
+  oval(g, 45, 76, 12, 12, "#f0842c");
+  trace(g, "#fff6dc", 5, "M18 40 V50");
+};
+
+/** 320 x 400. A signpost with an answer for everybody. */
+const SIGNPOST: P = [320, 400];
+const signpost: Draw = (g) => {
+  fill(g, across(g, 146, 176, "#c98a5a", "#5a3030"), "M146 14 L161 0 L176 14 V400 H146Z");
+  const board = (y: number, turn: number, c: string, dark: string, mirror: boolean) =>
+    put(g, 161, y, 1, turn, (g) => {
+      fill(g, down(g, -26, 28, c, dark), "M-60 -24 H96 L134 2 L96 28 H-60Z");
+      trace(g, "#fff3d0", 6, "M-38 2 H78", "M58 -12 L80 2 L58 16");
+    }, mirror);
+  board(62, -0.1, "#ff9ac0", "#b83a72", false);
+  board(126, 0.08, "#ffd86a", "#c0762a", true);
+  board(190, 0.14, "#8fe0d0", "#2f8a94", false);
+  board(254, -0.12, "#c6a8f0", "#6a48a8", true);
+};
+
+/** 130 x 96, facing left. A hedgehog that has just been a croquet ball. */
+const HEDGEHOG: P = [130, 96];
+const hedgehog: Draw = (g) => {
+  for (let i = 0; i < 26; i++) {
+    const a = -2.9 + i * 0.128;
+    const [x, y] = [74 + Math.cos(a) * 34, 58 + Math.sin(a) * 30];
+    trace(g, i % 2 ? "#5a3a2c" : "#e0b078", 6, `M${x} ${y} L${x + Math.cos(a) * 22} ${y + Math.sin(a) * 22}`);
+  }
+  oval(g, 76, 60, 42, 32, down(g, 28, 92, "#a87048", "#5a3428"));
+  fill(g, "#f7d6a8", "M52 44 C30 44 8 62 4 74 C16 90 46 92 58 84Z");
+  oval(g, 6, 73, 6, 6, "#2b1420");
+  oval(g, 34, 62, 5, 6, "#2b1420");
+  oval(g, 32.5, 60, 1.8, 1.8, "#ffffff");
+  for (const x of [48, 68, 92]) oval(g, x, 91, 9, 5, "#f0b98a");
+};
+
+/** 240 x 120. The Queen's jam tarts. */
+const TARTS: P = [240, 120];
+const tarts: Draw = (g) => {
+  oval(g, 120, 98, 116, 18, "#9d94bd");
+  oval(g, 120, 92, 114, 17, "#fffdf2");
+  for (const [x, y] of [[62, 70], [178, 70], [120, 56]] as P[]) {
+    fill(g, down(g, y - 14, y + 30, "#ffd98a", "#c07a2c"), `M${x - 46} ${y - 8} H${x + 46} L${x + 34} ${y + 28} H${x - 34}Z`);
+    oval(g, x, y - 8, 46, 15, "#e8a850");
+    oval(g, x, y - 9, 36, 10, "#d81f3c");
+    oval(g, x - 10, y - 12, 9, 3, "#ff9aa8");
+  }
+};
+
+/** 230 x 270. The time, which is always six o'clock. */
+const SIX: P = [230, 270];
+const six: Draw = (g) => watch(g, 115, 156, 106, 6);
+
 /** 200 x 90. */
 export const KEY: P = [200, 90];
 export const key: Draw = (g) => {
@@ -860,6 +938,8 @@ export const aliceScene: Scene = {
 
     // 0: an old tree, the hole among its roots, and Alice falling past the shelves
     const old = ramp("#1a0d28", "#3a2042", "#6a3f56", "#b06f62", "#f0b084");
+    s.name(0, "Alice", { passing: true, live: rock(6, 0, 1, 0.006, 0.012), then: [{ cue: "ran past", over: 0.8, turn: -0.05, live: rock(1.6, 2, 3, 0.02) }, { cue: "jumped", over: 0.7, to: [-90, -40], gone: 1 }] });
+    set(0, asleep, ASLEEP, 1300, 800, 0.6, 0.74, { step: 5.4, faces: [[96, 70, 116, 112]] });
     s.name(0, "tree");
     wood(s, [[850, 330, 120], [800, 170, 84], [770, 10, 66], [700, -170, 50]], old, { part: 0, z: -1.9, twist: 0.05 });
     wood(s, [[880, 310, 110], [950, 150, 70], [1010, 0, 48], [1130, -160, 30]], old, { part: 0, z: -1.9, twist: 0.06 });
@@ -874,8 +954,17 @@ export const aliceScene: Scene = {
     wood(s, Array.from({ length: 14 }, (_, i): Bend => [865 + Math.cos(i * 0.5236 + 1.6) * 164, 656 + Math.sin(i * 0.5236 + 1.6) * 210, 36 + (i % 3) * 8]), ramp("#2a1430", "#7a4650", "#d08a5c", "#ffd08a"), { part: 0, z: -1.1, twist: 0.07 });
     s.name(0, "Down");
     strand(s, (t) => [872 + Math.cos(t * 19) * 132 * (1 - t), 690 + Math.sin(t * 19) * 170 * (1 - t)], { part: 0, c: ramp("#d98a4a", "#ffe9b0"), n: 130, size: [7, 14], z: -0.9, width: () => 9, flow: -52, speed: 0.22, glow: 0.4 });
-    s.name(0, "fell", { from: [0, -420], live: rock(7, 16, 24, 0.16), then: [{ cue: "wonder", over: 6, to: [0, 60], size: 0.62, live: rock(5, 24, 20, 0.5) }] });
+    s.name(0, "fell", { from: [0, -420], live: rock(7, 16, 24, 0.16), then: [{ cue: "wonder", over: 3, to: [0, 50], size: 0.7, live: rock(5, 24, 20, 0.4) }, { cue: "other side", over: 2.2, to: [0, 80], turn: 2.9, size: 0.5 }, { cue: "world", over: 2.2, gone: 1 }] });
     set(0, falling, FALLING, 760, 484, -0.7, 0.78, { turn: 0.24, sway: 0.4, step: 5, faces: [[96, 112, 90, 92]] });
+    // What she passes on her way down
+    s.name(0, "jumped", { passing: true, live: rock(1.4, 4, 6, 0.1), then: [{ cue: "after him", over: 1.1, to: [-290, -50], size: 0.42, turn: -0.5 }, { cue: "fell", over: 0.6, gone: 1 }] });
+    set(0, falling, FALLING, 1060, 560, 0.9, 0.7, { step: 5, faces: [[96, 112, 90, 92]] });
+    s.name(0, "books", { passing: true, from: [30, 240], live: rock(3.2, 16, 12, 0.35), then: [{ cue: "wonder", over: 5, to: [20, -250], turn: -0.6 }, { cue: "world", over: 1, gone: 1 }] });
+    set(0, books, BOOKS, 830, 660, -0.3, 0.62, { step: 4.4 });
+    s.name(0, "jars", { passing: true, from: [-30, 240], live: rock(2.6, 12, 14, 0.4), then: [{ cue: "wonder", over: 4, to: [-20, -200], turn: 0.7 }, { cue: "world", over: 1, gone: 1 }] });
+    set(0, jar, JAR, 950, 560, -0.2, 0.72, { step: 4.4 });
+    s.name(0, "come out", { passing: true, live: rock(1.8, 0, 0, 0, 0.2) });
+    disc(s, 868, 744, 84, ramp("#fffbe0", "#ffd86a", "#f08a4a"), 0, -0.85, { size: 14, gap: 13, alpha: 0.75, glow: 0.9 });
     s.name(0, "Rabbit", {
       from: [620, 0],
       live: hop(22, 0.5, 0.05),
@@ -896,13 +985,21 @@ export const aliceScene: Scene = {
       from: [260, 0],
       live: rock(3, 3, 2, 0.02),
       then: [
+        { cue: "too big", over: 1.2, size: 1.3 },
+        { cue: "get in", over: 1, to: [-110, 40], turn: -0.12, live: tremble(2) },
+        { cue: "found", over: 1.2, to: [0, 0], turn: 0, size: 1, live: rock(3, 3, 2, 0.02) },
         { cue: "shrank", over: 2.2, to: [-60, 190], size: 0.3 },
         { cue: "grow", over: 2.6, to: [40, -190], size: 1.75 },
+        { cue: "ceiling", over: 0.4, live: tremble(4) },
         { cue: "cried", over: 1.2, live: tremble(3) },
         { cue: "pool", over: 2, gone: 1 },
       ],
     });
     set(1, falling, FALLING, 930, 560, 1.5, 0.9, { step: 5, faces: [[96, 112, 90, 92]] });
+    s.name(1, "cake", { passing: true, from: [0, -220], live: rock(2.4, 2, 4, 0.05), then: [{ cue: "grow", over: 1, to: [-90, -160], size: 0.3, gone: 1 }] });
+    set(1, cake, CAKE, 1130, 800, 1.45, 1, { step: 4.8 });
+    s.name(1, "so hard", { passing: true, then: [{ cue: "small again", over: 1, gone: 1 }] });
+    for (const x of [1010, 1106]) strand(s, curve([x, 560], [x + (x - 1058) * 0.8, 700], [x + (x - 1058) * 1.1, 930]), { part: 1, c: ramp("#eafcff", "#8fe0f4", "#4aa0d8"), n: 90, size: [12, 22], z: 1.6, width: (t) => 12 + t * 22, flow: 110, speed: 0.7, glow: 0.3 });
     s.name(1, "tears", { from: [0, 160] });
     for (let r = 0; r < 17; r++) {
       const t = r / 16;
@@ -918,22 +1015,40 @@ export const aliceScene: Scene = {
     }
     s.rest(1);
     disc(s, 772, 884, 120, ramp("#fff2b0", "#f0b45a", "#a85a5a"), 1, 0.5, { size: 14, gap: 16, alpha: 0.24, glow: 0.6 });
-    s.name(1, "door");
+    s.name(1, "door", { then: [{ cue: "lovely", over: 1.6, to: [130, -120], size: 2 }, { cue: "bottle", over: 1.4, to: [0, 0], size: 1 }] });
     set(1, door, DOOR, 722, 806, 0.9, 0.8, { step: 5 });
-    s.name(1, "bottle", { from: [0, -260], live: rock(4, 2, 2, 0.05) });
+    s.name(1, "bottle", {
+      from: [0, -260],
+      live: rock(4, 2, 2, 0.05),
+      then: [
+        { cue: "drank", over: 0.9, to: [60, -190], turn: 0.8 },
+        { cue: "shrank", over: 2, to: [0, -60], turn: 0, size: 1.4 },
+        { cue: "grow", over: 2, to: [0, 0], size: 1 },
+      ],
+    });
     set(1, bottle, BOTTLE, 846, 790, 1.2, 0.94, { step: 5.6, faces: [[6, 160, 158, 100]] });
-    s.name(1, "key", { from: [-60, -300], live: rock(5, 3, 7, 0.14) });
+    s.name(1, "key", { from: [-60, -300], live: rock(5, 3, 7, 0.14), then: [{ cue: "opened", over: 1, to: [10, -130], turn: 1.3 }, { cue: "lovely", over: 1.4, to: [0, 0], turn: 0 }] });
     set(1, key, KEY, 722, 990, 1.3, 0.8, { turn: -0.24, step: 4 });
-    s.name(1, "swimming", { from: [360, 0], live: rock(4.4, 14, 7, 0.06) });
+    s.name(1, "swimming", { from: [360, 0], live: rock(4.4, 14, 7, 0.06), then: [{ part: 2, cue: "cat", over: 1.5, gone: 1 }] });
     set(1, swimming, SWIMMING, 1000, 910, 1.4, 1, { step: 5.2, faces: [[72, 26, 82, 86]] });
 
     // 2: the Cat. Its body is thin paint, and its grin is thick
     const [cx, cy, ck] = [958, -46, 0.96];
     // It goes as it does in the book, from the end of its tail. In the finished picture it comes and goes.
     const lies = rock(8, 3, 2, 0.012, 0.008);
-    s.name(2, "cat", { live: lies, after: (t) => [...(lies(t).slice(0, 4) as [number, number, number, number]), Math.min(1, Math.max(0, (Math.sin(t * 0.262 - 1.6) - 0.4) * 2.4))], fades: [1, 0.2], then: [{ cue: "vanished", over: 8, gone: 1 }] });
+    // Each thing lives 1.7 seconds behind the one before it. With this beat the face and the grin stay together.
+    const purrs = rock(1.7, 9, 5);
+    s.name(2, "cat", { live: lies, after: (t) => [...(lies(t).slice(0, 4) as [number, number, number, number]), Math.min(1, Math.max(0, (Math.sin(t * 0.262 - 1.6) - 0.4) * 2.4))], fades: [1, 0.2], then: [{ cue: "The Cat said", live: purrs }, { cue: "Then it", live: lies }, { cue: "vanished", over: 8, gone: 1 }] });
     set(2, tabby, CAT, cx, cy, -0.6, ck, { step: 7.2, size: 15, alpha: 0.8, faces: [[114, 104, 108, 94], [250, 98, 108, 92]] });
-    s.name(2, "grinned", { live: rock(8, 3, 2, 0.02, 0.02), then: [{ cue: "hung", over: 3, size: 1.12, live: rock(6, 8, 6, 0.05) }] });
+    s.name(2, "grinned", {
+      live: rock(8, 3, 2, 0.02, 0.02),
+      then: [
+        { cue: "The Cat said", live: purrs },
+        { cue: "Then it", live: rock(8, 3, 2, 0.02, 0.02) },
+        { cue: "hung", over: 3, size: 1.12, live: rock(6, 8, 6, 0.05) },
+        { cue: "moon", over: 2.4, to: [0, -20], size: 1.25 },
+      ],
+    });
     const teeth = s.marks.length;
     letterize(s, (g) => (g.scale(ck, ck), put(g, 236, 226, 1, -0.06, (g) => put(g, 0, 10, 1, 0, smile()))), { x: cx, y: cy, w: CAT[0] * ck, h: CAT[1] * ck, part: 2, z: -0.4, step: 4.1, size: 9.3, sway: 0.08, glow: 0.25, fine: true });
     thin(teeth);
@@ -941,20 +1056,44 @@ export const aliceScene: Scene = {
     s.rest(2);
     canopy(s, [...crowns(7, curve([1010, 330], [1200, 372], [1420, 366]), 16), ...crowns(9, curve([1500, 350], [1700, 310], [1880, 210]), 30)], ramp("#3a2a58", "#7a4a6a", "#d98a4a", "#ffcf6a", "#fff0b0"), 13, 40, [11, 19], 2, -0.3);
 
+    // The one who asks, and what answers her
+    s.name(2, "at her", {
+      passing: true,
+      from: [320, 0],
+      live: rock(4, 3, 3, 0.03),
+      then: [
+        { cue: "asked", live: rock(0.9, 3, 5, 0.05) },
+        { cue: "so was she", over: 1.7, turn: Math.PI * 2, live: rock(4, 3, 3, 0.03) },
+      ],
+    });
+    set(2, falling, FALLING, 1560, 590, 1.2, 0.8, { step: 5, faces: [[96, 112, 90, 92]] });
+    s.name(2, "Which way", { passing: true, from: [0, 260], live: rock(3, 0, 0, 0.02), then: [{ cue: "hardly", live: rock(0.7, 6, 0, 0.3) }, { cue: "mad", over: 2, turn: -Math.PI * 2 }, { cue: "Then it", over: 1.6, gone: 1 }] });
+    set(2, signpost, SIGNPOST, 1170, 540, 0.9, 1, { step: 5.6 });
+
     // 3: tea. The three crowd together at the far end, and the table runs crookedly up to them
     s.name(3, "table");
     shade(s, 3, 1370, 940, 210, 14, -0.2, "#0c1420");
-    s.name(3, "Hare", { from: [-180, 0], live: rock(2.6, 3, 4, 0.05) });
+    const [sips, sits, dozes] = [rock(2.6, 3, 4, 0.05), rock(3.4, 5, 2, 0.045), rock(5, 1, 2, 0.02, 0.03)];
+    s.name(3, "Hare", { from: [-180, 0], live: sips, then: [{ cue: "shouted", live: hop(20, 0.3, 0.05) }, { cue: "every place", live: sips }, { cue: "minute", live: tremble(2) }, { cue: "moved", over: 1.5, to: [66, 14], live: sips }] });
     set(3, hare, [HARE[0], 330], 1176, 442, 0, 0.74, { step: 4.7, faces: [[64, 142, 116, 118]] });
-    s.name(3, "Hatter", { from: [220, 0], live: rock(3.4, 5, 2, 0.045) });
+    s.name(3, "Hatter", { from: [220, 0], live: sits, then: [{ cue: "shouted", live: hop(24, 0.34, 0.04) }, { cue: "every place", live: sits }, { cue: "quarrelled", live: tremble(3.4) }, { cue: "watch", live: sits }, { cue: "moved", over: 1.5, to: [72, 18] }] });
     set(3, hatter, [HATTER[0], 396], 1312, 384, 0.1, 0.74, { step: 4.7, faces: [[96, 146, 92, 98], [232, 130, 84, 84]] });
     s.name(3, "table");
     set(3, chairs, TEA, 1120, 628, -0.05, 1, { step: 5.6 });
     letterize(s, table, { x: 1120, y: 628, w: TEA[0], h: TEA[1], part: 3, z: 0.3, step: 7.4, size: 15.4, sway: 0.05, outline: NIGHT });
-    s.name(3, "cups", { live: rock(1.7, 1, 1.5, 0.004) });
+    s.name(3, "cups", { live: rock(1.7, 1, 1.5, 0.004), then: [{ cue: "moved", live: rock(0.35, 3, 2, 0.006) }] });
     set(3, service, TEA, 1120, 628, 0.4, 1, { step: 4.4, sway: 0.05 });
-    s.name(3, "Dormouse", { live: rock(5, 1, 2, 0.02, 0.03) });
+    s.name(3, "Dormouse", { live: dozes, then: [{ cue: "shouted", over: 0.4, size: 1.2, live: hop(12, 0.3, 0.03) }, { cue: "every place", over: 1.4, size: 1, live: dozes }, { cue: "moved", over: 1.5, to: [62, 16] }] });
     set(3, dormouse, DORMOUSE, 1256, 582, 0.45, 0.8, { step: 4.6, faces: [[18, 78, 100, 52]] });
+    s.name(3, "Time", {
+      passing: true,
+      from: [120, -420],
+      live: rock(2.2, 14, 3, 0.16),
+      then: [{ cue: "six", over: 0.8, size: 1.3 }, { cue: "and six", over: 0.5, size: 1.12, live: tremble(5) }, { cue: "minute", over: 1.4, to: [60, -120], gone: 1 }],
+    });
+    set(3, six, SIX, 1590, 330, 1, 1, { step: 5 });
+    s.name(3, "for tea", { passing: true, from: [60, -160], live: rock(2, 3, 5, 0.04), then: [{ cue: "never", over: 0.8, turn: -0.5 }, { cue: "wash", over: 1, to: [40, -60], gone: 1 }] });
+    set(3, teapot, [190, 150], 1420, 560, 1, 0.9, { step: 4.8 });
     s.rest(3);
     for (const [a, b] of [[0.62, 0.08], [0.26, 0.76]]) {
       const [x, y, k] = place(a, b);
@@ -972,11 +1111,17 @@ export const aliceScene: Scene = {
     for (const [x, y, p] of [[1862, 516, 0], [1906, 584, 1], [1846, 612, 0.4], [1890, 676, 0]]) set(4, (g) => put(g, 30, 30, 1, x, rose(p)), [60, 60], x - 45, y - 45, 0.78, 1.5, { step: 4.5, size: 9.4, sway: 0.3 });
     s.name(4, "red");
     for (let i = 0; i < 22; i++) s.add({ x: 1846 + s.soft() * 34, y: 690 + s.r() * 20, z: 0.8, size: s.range(9, 15), rot: s.soft() * 0.4, color: ramp("#a8122c", "#ff4a44")(s.r()), part: 4, flow: [0, 80], speed: 0.2 });
-    s.name(4, "Queen", { from: [240, 0], live: rock(4, 3, 2, 0.015, 0.006), then: [{ cue: "stamped", live: hop(24, 0.34, 0.03) }, { cue: "face", live: tremble(3) }] });
+    s.name(4, "Queen", { from: [240, 0], live: rock(4, 3, 2, 0.015, 0.006), then: [{ cue: "hated", live: tremble(2.6) }, { cue: "played", over: 1.4, to: [-110, 0], live: rock(2, 6, 3, 0.04) }, { cue: "stamped", live: hop(24, 0.34, 0.03) }, { cue: "Off", over: 0.5, size: 1.14, live: tremble(4) }, { cue: "face", over: 1.4, to: [-90, -30], size: 1.26, live: tremble(2.4) }] });
     set(4, queen, QUEEN, 1536, 398, 0.7, 0.96, { step: 6.6, faces: [[158, 112, 130, 150], [0, 206, 70, 64]] });
-    s.name(4, "flamingos", { from: [-160, 60], live: rock(2.2, 6, 5, 0.09) });
+    // Balls that roll wherever they like
+    const [curls, far] = [hop(12, 0.42, 0.08), -Math.PI * 4];
+    s.name(4, "balls", { passing: true, from: [420, 20], live: curls, then: [{ cue: "waited", over: 2.4, to: [-380, 20], turn: far }, { cue: "screamed", over: 0.8, gone: 1 }] });
+    set(4, hedgehog, HEDGEHOG, 1240, 850, 1, 0.9, { step: 4.4 });
+    s.name(4, "hedgehogs", { passing: true, from: [420, 20], live: curls, then: [{ cue: "waited", over: 2, to: [-240, -30], turn: far }, { cue: "screamed", over: 0.8, gone: 1 }] });
+    set(4, hedgehog, HEDGEHOG, 1390, 900, 1.2, 1, { step: 4.4 });
+    s.name(4, "flamingos", { from: [-160, 60], live: rock(2.2, 6, 5, 0.09), then: [{ cue: "waited", over: 0.5, turn: 0.7 }, { cue: "a turn", over: 0.6, turn: -0.3 }, { cue: "Every", over: 1, turn: 0 }, { cue: "screamed", live: tremble(3) }] });
     set(4, flamingo, FLAMINGO, 1516, 690, 0.8, 0.74, { step: 4.6, faces: [[20, 14, 78, 70]] });
-    s.name(4, "gardeners", { from: [220, 0], live: rock(2.4, 3, 2, 0.04) });
+    s.name(4, "gardeners", { from: [220, 0], live: rock(2.4, 3, 2, 0.04), then: [{ cue: "painting", live: rock(0.6, 4, 3, 0.07) }, { cue: "mistakes", live: tremble(3) }, { cue: "played", live: rock(2.4, 3, 2, 0.04) }, { cue: "heads", over: 1.3, to: [130, 10], live: tremble(4) }] });
     set(4, gardener, GARDENER, 1796, 716, 0.95, 0.76, { step: 4.8, faces: [[54, 20, 74, 68]] });
 
     // 5: the whole pack in the air, and Alice asleep under it on the river bank
@@ -986,12 +1131,30 @@ export const aliceScene: Scene = {
       const [x, y] = arc(t);
       const k = 1 - t * 0.52;
       const flat = 0.45 + Math.abs(Math.cos(i * 1.9)) * 0.55;
-      s.name(5, i < 4 ? "Cards" : i < 9 ? "flew" : "whirling", { from: [(960 - x) * 0.7, 500], live: rock(3 + (i % 4), 16, 20, 0.3) });
+      // Two and two go together.
+      if (i % 2 === 0) s.name(5, i < 4 ? "Cards" : i < 10 ? "flew" : "whirling", { from: [(960 - x) * 0.7, 500], live: rock(3 + (i % 4), 16, 20, 0.2), then: i < 4 ? [{ cue: "nothing", live: tremble(4) }, { cue: "flew", live: rock(3 + i, 16, 20, 0.2) }] : [] });
       set(5, (g) => put(g, 80, 80, 1, i * 2.4, (g) => (g.scale(flat, 1), g.translate(-50, -70), card(SUITS[i % 4], i % 7 === 3)(g))), [160, 160], x - 80 * k + (i % 3 - 1) * 34, y - 80 * k + ((i * 2) % 3 - 1) * 26, i % 2 ? 1 : -0.9, k, { step: 4.7 + k * 1.2, sway: 0.25 });
     }
     s.name(5, "whirling");
     strand(s, arc, { part: 5, c: ramp("#d9a93f", "#ffe9b0", "#fffaf0"), n: 240, size: [8, 16], z: 0.4, width: (t) => 70 - t * 40, flow: 90, speed: 0.22, alpha: 0.8 });
     s.rest(5);
+    // Stolen before anybody has had a good look at them, and Alice, who will not be small any longer
+    s.name(5, "somebody", { passing: true, from: [0, 120], live: rock(2.6, 3, 4, 0.03), then: [{ cue: "tarts", over: 2, to: [820, -30], turn: 0.3 }, { cue: "growing", over: 0.5, gone: 1 }] });
+    set(5, tarts, TARTS, 1180, 640, 1.3, 1, { step: 4.8 });
+    s.name(5, "Alice", {
+      passing: true,
+      live: rock(4, 3, 3, 0.02),
+      then: [
+        { cue: "Alice", over: 0.01, to: [0, 190], size: 0.34 },
+        { cue: "taller", over: 1, to: [0, 120], size: 0.58 },
+        { cue: "and taller", over: 1, to: [0, 50], size: 0.84 },
+        { cue: "own size", over: 1.2, to: [0, 0], size: 1.08 },
+        { cue: "nothing", live: hop(10, 0.5, 0.03) },
+        { cue: "air", live: tremble(4) },
+        { cue: "woke", over: 1.2, gone: 1 },
+      ],
+    });
+    set(5, falling, FALLING, 1180, 420, 1.1, 1.15, { step: 5.4, faces: [[96, 112, 90, 92]] });
     // The bank, where the grass is long
     for (let x = 1236; x < 1960; x += 6)
       for (let r = 0; r < 5; r++) {

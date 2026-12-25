@@ -4,19 +4,32 @@
 
 [![CI](https://github.com/whyparamvir/SMRITI/actions/workflows/ci.yml/badge.svg)](https://github.com/whyparamvir/SMRITI/actions/workflows/ci.yml)
 
-![A moving picture. As a page of Peter Pan is read, its words fly into the painting beside it: a black ship rises before the moon, Peter and Hook cross swords, Hook falls overboard, and a crocodile with a clock comes up to meet him.](docs/screens/live.webp)
+![A moving picture. As a page of Peter Pan is read, the painting beside it plays the story: a black ship rises before the moon, Peter and Hook cross swords, Hook falls overboard, and a crocodile with a clock comes up to meet him.](docs/screens/live.webp)
 
-*Read a page aloud. Each word flies off it as you speak, and what it says happens. This is the last chapter of Peter Pan, at reading speed.*
+*Read a page aloud, and the painting beside it does what you read. This is the last chapter of Peter Pan, at reading speed.*
 
-*Smriti* means memory. It is a shelf of books that paint themselves. You read one aloud, chapter by chapter. Say “Rabbit”, and the word flies into the picture, bursts into letters, and a rabbit runs in. Say that the Cat vanished, and it does, from the tip of its tail to its grin. You can stop there: it is a book. Or you can turn on memory mode. Then the page disappears, the colour drains out, and the letters blow away. To bring the picture back, you say what you remember, in your own language. The parts you remember return. The parts you miss stay as faint outlines until you answer a question about them. If you never come back, the book fades on its shelf.
+*Smriti* means memory. It is a shelf of books that paint themselves. You read one aloud, chapter by chapter. Say “Rabbit”, and a rabbit runs in, painted in letters. Say that the Cat vanished, and it does, from the tip of its tail to its grin. You can stop there: it is a book. Or you can turn on memory mode. Then the page disappears, the colour drains out, and the letters blow away. To bring the picture back, you say what you remember, in your own language. The parts you remember return. The parts you miss stay as faint outlines until you answer a question about them. If you never come back, the book fades on its shelf.
 
 **Open it on a laptop: [smriti-ten-pi.vercel.app](https://smriti-ten-pi.vercel.app/).** Or [watch it for a minute](https://smriti-ten-pi.vercel.app/demo.mp4). The clip is silent, and its reader is simulated at a normal reading pace.
+
+## Why
+
+“Read more” is on many New Year lists, and it has two problems. A page keeps still while a phone does not. And a few weeks after a book is finished, most of it is gone. In SMRITI the page moves too, but only for as long as you read. And what you have read stays with you, because the book asks for it back.
+
+## Try it in two minutes
+
+1. Open [the site](https://smriti-ten-pi.vercel.app/) in Chrome or Edge on a laptop, and press **Enter**.
+2. Choose *Alice in Wonderland*, then **Read** beside a chapter. *A Grin Without a Cat* is a good one.
+3. Press **Read aloud**, allow the microphone, and read at your own pace. No microphone? Press the words as you go.
+4. At the end, press **Memorize**, and tell the story back in English or any of ten Indian languages.
+
+In a hurry? **Watch it happen** on the first page shows the memory part by itself.
 
 ## What you can do in it
 
 - **Choose from painted covers.** The start page shows one book large, with its painting alive behind it, and all others below as covers: the ones you have begun, books, stories, and your own. A gold line shows how far you have read. A cover loses its colours as you forget the book.
 - **See the chapters.** Every book opens on its own page, with four things to do: read, listen, share, or memorize. Below them are its chapters in a list, each with its piece of the painting, its first lines, and two buttons: read it, or memorize it. A chapter is a pencil sketch until you have read it.
-- **Read a book that paints itself.** The page starts beside bare paper. Read it aloud, and SMRITI follows your voice, word by word. What you name comes into the picture and moves there, the camera goes close to it, and what happens in the story happens before your eyes: Alice shrinks beside the bottle, a cyclone takes the house, a tiger comes to the cave. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready, each retold in six short chapters: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
+- **Read a book that paints itself.** The page starts beside bare paper. Read it aloud, and SMRITI follows your voice, word by word. What you name comes into the picture and moves there, the camera goes close to it, and what happens in the story happens before your eyes: Alice shrinks until the bottle is taller than she is, a cyclone takes the house, a tiger comes to the cave. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready, each retold in six short chapters: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
 
   ![Four moments. The Cheshire Cat lies on its branch. Its tail and back are gone. Half its face is gone. Only the grin is left.](docs/screens/vanish.jpg)
 
@@ -64,6 +77,8 @@
 | *A drawing, repainted in letters. This one was drawn by a script, to test with* | *A pasted story, while it is read. Nobody prepared this picture* |
 
 ## Which Sarvam product does what
+
+Sarvam does the listening, the judging, the directing and the talking. Without it, nobody would hear you read, and no book could tell what you remember.
 
 Every call to Sarvam goes through one file, [`src/lib/sarvam.ts`](src/lib/sarvam.ts).
 

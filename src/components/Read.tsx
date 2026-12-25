@@ -8,7 +8,6 @@ import { isBook, wordsOf } from "@/lib/follow";
 import { tagOf } from "@/lib/language";
 import { titleIn } from "@/lib/translations";
 import type { Beat } from "@/lib/types";
-import { Flight } from "./Flight";
 import { Act } from "./Icon";
 import { Notice } from "./Make";
 import { Orb } from "./Orb";
@@ -29,7 +28,7 @@ const Marks = ({ v }: { v: View }) => (
   </ol>
 );
 
-/** The words of a passage. Those that were read have gone into the picture. Pressing one reads as far as that. */
+/** The words of a passage. Those that were read grow pale. Pressing one reads as far as that. */
 function Words({ v, d, text }: { v: View; d: Director; text: string }) {
   const { step } = v.game;
   const busy = v.reading || v.auto;
@@ -63,14 +62,13 @@ function Reading({ v, d }: { v: View; d: Director }) {
 
 /** A child's world: one passage at a time, beside its picture. */
 function Line({ v, d }: { v: View; d: Director }) {
-  const page = useRef<HTMLParagraphElement>(null);
   const world = v.game.world!;
   const text = passage(v, world.beats[v.game.step]);
   return (
     <>
       <section className="read">
         <h2 lang={tagOf(heading(v))}>{heading(v)}</h2>
-        <p className="passage" ref={page} key={v.game.step} lang={tagOf(text)}>
+        <p className="passage" key={v.game.step} lang={tagOf(text)}>
           <Words v={v} d={d} text={text} />
         </p>
         <Reading v={v} d={d} />
@@ -81,14 +79,13 @@ function Line({ v, d }: { v: View; d: Director }) {
           </p>
         )}
       </section>
-      <Flight v={v} d={d} page={page} text={text} />
     </>
   );
 }
 
 const Hold = ({ v, d }: { v: View; d: Director }) => <Act main name={v.held ? "play" : "pause"} label={v.held ? "Go on" : "Pause"} onClick={d.hold} />;
 
-/** A grown-up's book: a chapter on its page. Words leave it as they are read, and become the picture beside it. */
+/** A grown-up's book: a chapter on its page. The picture beside it changes with every word that is read. */
 function Book({ v, d }: { v: View; d: Director }) {
   const sheet = useRef<HTMLDivElement>(null);
   const world = v.game.world!;
@@ -130,7 +127,6 @@ function Book({ v, d }: { v: View; d: Director }) {
         <Reading v={v} d={d} />
         <Notice v={v} />
       </section>
-      <Flight v={v} d={d} page={sheet} text={text} />
     </>
   );
 }
