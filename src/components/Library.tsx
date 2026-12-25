@@ -12,7 +12,7 @@ export function Library({ v, d }: { v: View; d: Director }) {
   if (v.found.length)
     return (
       <section className="found" data-busy={v.thinking ? "" : undefined}>
-        <h2 lang={tagOf(v.wish)}>{v.wish}</h2>
+        <h2 lang={tagOf(v.wish)}>“{v.wish}”</h2>
         <ul>
           {v.found.map((b) => (
             <li key={b.address}>
@@ -24,13 +24,15 @@ export function Library({ v, d }: { v: View; d: Director }) {
             </li>
           ))}
         </ul>
-        <Notice v={v} />
         {v.thinking ? (
           <p className="busy" role="status">
             {v.doing}
           </p>
         ) : (
-          <Act name="search" label="Something else" onClick={d.openLibrary} />
+          <div className="acts">
+            <Act name="search" label="Something else" onClick={d.openLibrary} />
+            <Notice v={v} />
+          </div>
         )}
       </section>
     );

@@ -72,3 +72,9 @@ export function chapterIn(w: World, i: number, lang: Lang): string {
   const first = words.slice(0, FIRST_WORDS).join(" ").replace(/[^\p{L}\p{M}\p{N}”"!?]+$/u, "");
   return words.length > FIRST_WORDS ? `${first}…` : first;
 }
+/** What stands under that name: the passage, but for the words that have become its name. */
+export function underName(w: World, i: number, lang: Lang, text: string): string {
+  if (nameIn(w, i, lang)) return text;
+  const rest = wordsOf(text).slice(FIRST_WORDS).join(" ");
+  return rest && `…${rest}`;
+}

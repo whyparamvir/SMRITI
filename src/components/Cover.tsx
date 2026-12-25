@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
-import { chapterIn } from "@/lib/chapters";
+import { chapterIn, underName } from "@/lib/chapters";
 import { coverOf } from "@/lib/covers";
 import { wordsOf } from "@/lib/follow";
 import { tagOf } from "@/lib/language";
@@ -39,21 +39,24 @@ export function Cover({ v, d }: { v: View; d: Director }) {
         <ol className="chapters">
           {world.beats.map((b, i) => {
             const name = chapterIn(world, i, v.lang);
-            const text = texts[b.id];
+            const text = underName(world, i, v.lang, texts[b.id]);
             const done = isDone(v.progress, world.id, b.id);
             const here = begun && i === nextChapter(v.progress, world);
             return (
-              <li key={b.id} data-done={done ? "" : undefined} data-here={here ? "" : undefined}>
+              <li key={b.id} data-done={done ? "" : undefined} aria-current={here ? "step" : undefined}>
                 <small>{done ? <Icon name="check" /> : i + 1}</small>
                 <b style={cover && piece(cover.src, cover.looks[i])}>
                   <Icon name="play" />
                 </b>
                 <div>
-                  <h4 lang={tagOf(name)}>{name}</h4>
+                  <h4 lang={tagOf(name)}>
+                    <button disabled={v.moving} onClick={() => void d.open("read", i)}>
+                      {name}
+                    </button>
+                  </h4>
                   {text && <p lang={tagOf(text)}>{text}</p>}
                 </div>
-                <Act name="read" label={here ? "Continue" : done ? "Read again" : "Read"} disabled={v.moving} onClick={() => void d.open("read", i)} />
-                <Act name="memory" label="Memorize" disabled={v.moving} onClick={() => void d.recallIt(b.id)} />
+                <Act plain name="memory" label="Memorize" disabled={v.moving} onClick={() => void d.recallIt(b.id)} />
               </li>
             );
           })}

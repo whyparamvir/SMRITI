@@ -34,7 +34,7 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 ## What you can do in it
 
 - **Choose from painted covers.** The start page shows one book large, with its painting alive behind it, and all others below as covers: the ones you have begun, books, your own, and a few for school. A gold line shows how far you have read. A cover loses its colours as you forget the book.
-- **See the chapters.** Every book opens on its own page, with four things to do: read, listen, share, or memorize. Below them are its chapters in a list, each with its piece of the painting, its first lines, and two buttons: read it, or memorize it. A chapter is a pencil sketch until you have read it.
+- **See the chapters.** Every book opens on its own page, with four things to do: read, listen, share, or memorize. Below them are its chapters in a list, each with its piece of the painting and its first lines. Press one to read it, or memorize just that one. Those you have read carry a gold tick.
 - **Read a book that paints itself.** The page starts beside bare paper. Read it aloud, and SMRITI follows your voice, word by word. What you name comes into the picture and moves there, the camera goes close to it, and what happens on the page happens before your eyes: Alice shrinks until the bottle is taller than she is, a cyclone takes the house, a tiger comes to the cave. The picture goes where the book goes: down the rabbit hole, into the Count’s chamber, before the throne of Oz. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready, each retold in six short chapters: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
 
   ![Four places. Alice falls past shelves of books, jars and clocks. Dracula holds his lamp in a stone chamber with a window over the snow. The great head hangs over an emerald throne. Wendy sews Peter’s shadow on in the nursery, beside a sleeping brother.](docs/screens/rooms.jpg)
@@ -43,14 +43,14 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 
   ![The words “a ghost story for a stormy night”, above old title pages with the names of books and their authors](docs/screens/library.jpg)
 
-- **Talk to somebody on the page.** Press the sign at the end of a passage, and speak. Count Dracula answers from beside his fire, the Cheshire Cat fills in again around its grin, and in the lesson on rain a raindrop does. They answer aloud, in your language, and you can cut in at any time. They know what you have read and nothing after it, so they cannot give the story away. In a book you made or found, Sarvam chooses who comes.
+- **Talk to somebody on the page.** Under every passage stands who you can talk to. Press it, and speak. Count Dracula answers from beside his fire, the Cheshire Cat fills in again around its grin, and in the lesson on rain a raindrop does. They answer aloud, in your language, and you can cut in at any time. They know what you have read and nothing after it, so they cannot give the story away. In a book you made or found, Sarvam chooses who comes.
 
   ![Four talks, with the answers in red beside the page. The Scarecrow in English, Rahmat in Punjabi, a raindrop in Tamil, and Alice in Hindi, still falling.](docs/screens/talk.jpg)
 
   *Four real answers. Asked in Punjabi what is in his big bag, Rahmat laughs: "There is an elephant in it!"*
 
 - **Read for school.** *How a Leaf Makes Food*. *The Water Cycle*. *The Monkey and the Crocodile*, a fable from the Panchatantra. One short passage at a time, in large letters. A child can read it aloud, or let the narrator do it.
-- **Leave a note in the margin.** Press the pen at the end of a passage and say what it makes you think of. Your words are written beside it, without the ums, in the language you spoke. They travel with the book when you send it. A reader who does not know that language presses the note and reads it in their own.
+- **Leave a note in the margin.** Press *Leave a note* under a passage and say what it makes you think of. Your words are written beside it, without the ums, in the language you spoke. They travel with the book when you send it. A reader who does not know that language presses the note and reads it in their own.
 
   ![A page of The Kabuliwala with a note in red beside it, in Gujarati, signed by Nani](docs/screens/margin.jpg)
 
@@ -91,7 +91,7 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 | *The Jungle Book* | *Dracula* |
 | ![Mini at her window, a tall man with a sack, a bride, a cell with eight bars, mountains and the print of a small hand](docs/screens/kabuliwala.jpg) | ![Inside a leaf, water climbs, sunlight falls and gases flow](docs/screens/leaf.jpg) |
 | *The Kabuliwala: eight bars, one for each year* | *Science: inside a leaf* |
-| ![The page of The Wonderful Wizard of Oz: its painting, four buttons, and a list of chapters, each with a small picture, its first lines, and buttons to read or memorize it](docs/screens/chapters.jpg) | ![A cream page: a reader's name, two books, how each part came back, and a quotation](docs/screens/memory-book.jpg) |
+| ![The page of The Wonderful Wizard of Oz: its painting, four buttons, and a list of chapters, each with a small picture, its first lines, and the word Memorize](docs/screens/chapters.jpg) | ![A cream page: a reader's name, two books, how each part came back, and a quotation](docs/screens/memory-book.jpg) |
 | *A book and its chapters. Two have not been read yet* | *The memory book, with an invented reader* |
 | ![A crayon drawing of a girl with a kite, repainted in letters on a sheet of paper](docs/screens/drawing.jpg) | ![A pasted page beside the picture made from it. A wolf leaps at a sheep, the sheep runs, and a shepherd stands before his huts and a pine tree](docs/screens/page.jpg) |
 | *A drawing, repainted in letters. This one was drawn by a script, to test with* | *A pasted page, while it is read. Nobody prepared this picture* |

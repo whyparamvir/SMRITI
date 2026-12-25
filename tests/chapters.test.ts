@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chapterIn } from "@/lib/chapters";
+import { chapterIn, underName } from "@/lib/chapters";
 import { coverOf } from "@/lib/covers";
 import { langOf } from "@/lib/language";
 import { finished, isDone, nextChapter, shareRead, without, type Progress } from "@/lib/progress";
@@ -19,6 +19,8 @@ describe("chapters", () => {
   });
   it("begin as their words begin when nobody named them", () => {
     expect(own.beats.map((_, i) => chapterIn(own, i, "hi-IN"))).toEqual(["Every evening my grandmother lit…", "Then, the frogs sang"]);
+    expect(own.beats.map((b, i) => underName(own, i, "hi-IN", b.passage))).toEqual(["…a small brass lamp.", ""]);
+    expect(underName(monkey, 0, "hi-IN", "All of it")).toBe("All of it");
   });
   it("each have a place on the cover", () => {
     for (const w of WORLDS) {

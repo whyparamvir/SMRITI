@@ -114,7 +114,7 @@ A book that is longer than one world goes on. What is left of it waits in the br
 
 ## Talking to somebody on the page
 
-1. The reader presses the sign at the end of a passage. `engine/line.ts` asks for the microphone first, so nobody is called in vain.
+1. The reader presses *Talk to …* under a passage. `engine/line.ts` asks for the microphone first, so nobody is called in vain.
 2. `/api/talk` does two things at once. The 105B gives somebody on the page their first words, in the reader's language. In a book that is not built in, it also chooses who comes: a person or an animal in a story, a thing in a lesson, and never a real person of history. Meanwhile `lib/talk.ts` asks Voice Agents for an address. It carries a signature, works once, and is the only thing the browser gets to see.
 3. The browser opens that address and says who is speaking, what has been read, and how to begin. Both agents are told the same ([`voice-agents.md`](voice-agents.md)). One has a deep voice, the other a bright one.
 4. `public/mic.js` hands over the reader's voice in pieces of 30 milliseconds. The answer comes in pieces too. `engine/sound.ts` plays them without a gap, and falls silent the moment the reader cuts in.

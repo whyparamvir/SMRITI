@@ -1,4 +1,3 @@
-import { isBook } from "@/lib/follow";
 import type { Beat, World } from "@/lib/types";
 import { ramp, SCENERY, Sheet, type Buffers } from "../paint";
 import { aliceScene } from "./alice";
@@ -26,7 +25,7 @@ export const SCENES: Record<Exclude<World["scene"], "page">, Scene> = {
   dracula: draculaScene,
 };
 
-/** In a book the picture moves over, to leave room for a whole page of words. */
+/** The picture moves over, to leave room for a whole page of words. */
 const ASIDE = 0.863;
 export const asideY = (y: number) => y * ASIDE + 136;
 
@@ -34,14 +33,14 @@ export function worldScene(world: World): Buffers {
   const drawn = pictures.get(world.id);
   const sheet = world.scene !== "page" ? SCENES[world.scene].paint() : drawn ? drawingScene(world, drawn) : pageScene(world);
   sheet.widen();
-  if (isBook(world)) sheet.shrink(ASIDE, 118, asideY(0));
+  sheet.shrink(ASIDE, 118, asideY(0));
   return sheet.toBuffers();
 }
 
 /** How the parts of a world move, in units of the stage. */
 export function driftOf(world: World): Scene["drift"] {
   const drift = world.scene === "page" ? undefined : SCENES[world.scene].drift;
-  const k = (isBook(world) ? ASIDE : 1) / 100;
+  const k = ASIDE / 100;
   return drift && ((part, t) => {
     const [x, y, seen] = drift(part, t);
     return [x * k, -y * k, seen];

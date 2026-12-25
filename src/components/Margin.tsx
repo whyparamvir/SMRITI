@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import type { Director } from "@/engine/director";
-import { aside, type View } from "@/engine/view";
+import type { View } from "@/engine/view";
 import { turnNote } from "@/lib/client";
 import { langOf, tagOf } from "@/lib/language";
 import { beside, type Note } from "@/lib/notes";
 import type { Lang } from "@/lib/types";
-import { Act, Icon } from "./Icon";
+import { Act } from "./Icon";
 import { Orb } from "./Orb";
 
 /** What others said about the passage that is open, in their own words. */
@@ -40,14 +40,6 @@ function Beside({ n, lang, drop }: { n: Note; lang: Lang; drop: () => void }) {
     </p>
   );
 }
-
-/** It lies at the end of a passage, for whoever has something to say about it. */
-export const Pen = ({ v, d }: { v: View; d: Director }) =>
-  !v.demo && !v.reading && !v.auto && !aside(v) && (
-    <button className="pen" aria-label="Leave a note here" title="Leave a note here" disabled={v.moving} onClick={() => void d.startNote()}>
-      <Icon name="pen" />
-    </button>
-  );
 
 /** Somebody is saying a note, or it is being written down. */
 export const Noting = ({ v, d }: { v: View; d: Director }) => (

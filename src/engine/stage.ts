@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { isBook } from "@/lib/follow";
 import type { Look } from "@/lib/covers";
 import type { World } from "@/lib/types";
 import { ATLAS_SIDE, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
@@ -89,8 +88,8 @@ const SPREAD = 1.5;
 const GLOBE_AT = [3.1, 0.1, 0, 0.98];
 /** Behind the menu, the painting is this much smaller, in the upper right corner. */
 const FEATURED = 0.76;
-/** The piece of the sheet that becomes a cover, in its pixels, and the size of the cover itself. A book's picture starts further right. */
-const crop = (w: World) => ({ x: isBook(w) ? 662 : 620, y: isBook(w) ? 86 : 52, w: 1300, h: 975 });
+/** The piece of the sheet that becomes a cover, in its pixels, and the size of the cover itself. */
+const CUT = { x: 662, y: 86, w: 1300, h: 975 };
 const COVER = { w: 960, h: 720 };
 
 
@@ -360,7 +359,7 @@ export class Stage {
     this.load(`world:${world.id}`, () => worldScene(world));
     this.ground(world);
     this.drift = driftOf(world);
-    this.glow = isBook(world) || world.picture ? 0.6 : 1;
+    this.glow = 0.6;
     const { light, gone } = fading(v);
     for (let i = 0; i < PARTS; i++) {
       this.part(i).set(1, i === SCENERY ? 0 : gone, 0, 0);
@@ -395,7 +394,6 @@ export class Stage {
   /** Paints a cover, out of sight: the finished picture, and where in it each part is. */
   async cover(world: World): Promise<{ picture: Blob; looks: Look[] }> {
     const { centers, ...b } = worldScene(world);
-    const cut = crop(world);
     const uniforms = [...new Set([this.letters, this.sky, this.final, this.blur].flatMap((m) => Object.values(m.uniforms)))];
     const inUse = uniforms.map((u) => u.value);
     uniforms.forEach((u) => (u.value = spare(u.value)));
@@ -410,8 +408,8 @@ export class Stage {
     camera.updateMatrixWorld();
     const pixels = new Uint8Array(w * h * 4);
     try {
-      const k = 1080 / cut.h;
-      const [x, y] = [(960 - cut.x - cut.w / 2) * 0.01 * k, (cut.y + cut.h / 2 - 540) * 0.01 * k];
+      const k = 1080 / CUT.h;
+      const [x, y] = [(960 - CUT.x - CUT.w / 2) * 0.01 * k, (CUT.y + CUT.h / 2 - 540) * 0.01 * k];
       this.ground(world);
       this.u.uThing.value.forEach((t: THREE.Vector4) => t.set(0, 0, 0, 1));
       this.u.uPivot.value.forEach((p: THREE.Vector4) => p.set(0, 0, 1, 0));
@@ -430,7 +428,7 @@ export class Stage {
       this.sky.uniforms.uWall.value.set(0, 0, 0, 0);
       this.sky.uniforms.uShift.value.set(0, 0);
       this.final.uniforms.uSize.value.set(w, h);
-      this.draw(front, camera, targets, targets[3], isBook(world) || world.picture ? 0.6 : 1);
+      this.draw(front, camera, targets, targets[3], 0.6);
       this.renderer.readRenderTargetPixels(targets[3], 0, 0, w, h, pixels);
     } finally {
       uniforms.forEach((u, i) => (u.value = inUse[i]));
@@ -446,7 +444,7 @@ export class Stage {
     canvas.getContext("2d")!.putImageData(image, 0, 0);
     const looks = world.beats.map((_, i): Look => {
       const c = centers[i];
-      return [(c.x - cut.x) / cut.w, (c.y - cut.y) / cut.h, Math.min(0.62, Math.max(0.3, (c.spread * 3.4) / cut.w))].map((n) => +n.toFixed(3)) as Look;
+      return [(c.x - CUT.x) / CUT.w, (c.y - CUT.y) / CUT.h, Math.min(0.62, Math.max(0.3, (c.spread * 3.4) / CUT.w))].map((n) => +n.toFixed(3)) as Look;
     });
     return { picture: await canvas.convertToBlob({ type: "image/webp", quality: 0.72 }), looks };
   }
@@ -455,7 +453,7 @@ export class Stage {
     const mood = MOODS[world.mood];
     mood.sky.forEach((c, i) => (this.sky.uniforms.uSky.value[i] as THREE.Vector3).set(...hex(c)));
     mood.ground.forEach((c, i) => (this.sky.uniforms.uGround.value[i] as THREE.Vector3).set(...hex(c)));
-    this.sky.uniforms.uHorizon.value = (540 - (isBook(world) ? asideY(mood.horizon) : mood.horizon)) / 100;
+    this.sky.uniforms.uHorizon.value = (540 - asideY(mood.horizon)) / 100;
   }
 
   /**
@@ -472,13 +470,12 @@ export class Stage {
     this.load(`world:${world.id}`, () => worldScene(world));
     this.ground(world);
     this.lay(1);
-    const book = isBook(world);
     // The sheet that a child has drawn on keeps its edge.
-    this.margin.set(book ? -1.2 : -2.1, book ? 0.55 : 0.8, world.picture ? 0 : 2.9);
+    this.margin.set(-1.2, 0.55, world.picture ? 0 : 2.9);
     const lost = mode === "recall";
     this.u.uBrush.value = lost ? 0 : 1;
-    // Paper beside a dark painting must not glow, whether it is the reader's page or a child's drawing.
-    this.glow = book || world.picture ? 0.25 : 1;
+    // Paper beside a dark painting must not glow.
+    this.glow = 0.25;
     this.drift = driftOf(world);
     for (let i = 0; i < PARTS; i++) {
       this.lights[i] = 1;

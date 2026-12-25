@@ -91,12 +91,16 @@ function Card({ v, d, world }: { v: View; d: Director; world: World }) {
   );
 }
 
+const KEPT = "Keep going";
+/** Covers beside each other. */
+const ROW = 6;
+
 /** One book large, and every other one below it, by kind. */
 export function Home({ v, d }: { v: View; d: Director }) {
   const begun = v.worlds.filter((w) => v.memories[w.id] || (shareRead(v.progress, w) > 0 && shareRead(v.progress, w) < 1));
   const last = (w: World) => Math.max(v.progress[w.id]?.at ?? 0, v.memories[w.id]?.last ?? 0);
   const shelves = [
-    { name: "Keep going", worlds: begun.sort((a, b) => last(b) - last(a)) },
+    { name: KEPT, worlds: begun.sort((a, b) => last(b) - last(a)) },
     { name: "Books", worlds: v.worlds.slice(FIRST_BOOK, WORLDS.length) },
     { name: "Yours", worlds: v.worlds.slice(WORLDS.length) },
     { name: "For school", worlds: v.worlds.slice(0, FIRST_BOOK) },
@@ -107,19 +111,22 @@ export function Home({ v, d }: { v: View; d: Director }) {
         <Act name="chapters" label="Chapters" disabled={v.moving} onClick={() => d.look(v.focus)} />
       </Hero>
       <div className="shelves">
-        {shelves.map(({ name, worlds }, i) => {
+        {shelves.map(({ name, worlds }) => {
           const make = name === "Yours";
           if (!worlds.length && !make) return null;
+          const wide = name === KEPT ? ROW : Math.min(ROW, worlds.length + (make ? 2 : 0));
           return (
-            <section key={name} aria-label={name}>
-              <h3>{name}</h3>
-              {i === 0 && Object.keys(v.memories).length > 0 && (
-                <label className="ahead">
-                  <Icon name="ahead" />
-                  <input type="range" aria-label="Look ahead, in days" min={0} max={FURTHEST_DAYS} value={v.ahead} onChange={(e) => d.lookAhead(Number(e.target.value))} />
-                  <output>{v.ahead === 0 ? "Today" : v.ahead === 1 ? "Tomorrow" : `In ${v.ahead} days`}</output>
-                </label>
-              )}
+            <section key={name} aria-label={name} style={{ "--n": wide } as CSSProperties}>
+              <header>
+                <h3>{name}</h3>
+                {name === KEPT && Object.keys(v.memories).length > 0 && (
+                  <label className="ahead">
+                    <Icon name="ahead" />
+                    <input type="range" aria-label="Look ahead, in days" min={0} max={FURTHEST_DAYS} value={v.ahead} onChange={(e) => d.lookAhead(Number(e.target.value))} />
+                    <output>{v.ahead === 0 ? "Today" : v.ahead === 1 ? "Tomorrow" : `In ${v.ahead} days`}</output>
+                  </label>
+                )}
+              </header>
               <div className="covers">
                 {worlds.map((w) => (
                   <Card key={w.id} v={v} d={d} world={w} />

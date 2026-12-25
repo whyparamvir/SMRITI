@@ -37,10 +37,10 @@ export const Icon = ({ name }: { name: IconName }) => (
   </svg>
 );
 
-type Props = { name?: IconName; label: string; onClick?: () => void; main?: boolean; disabled?: boolean; pressed?: boolean; submit?: boolean; quiet?: boolean };
-/** Everything to press, but for the orb and the covers. One on each screen is `main`. A `quiet` one is only a sign, and says its name when pointed at. */
-export const Act = ({ name, label, onClick, main, disabled, pressed, submit, quiet }: Props) => (
-  <button type={submit ? "submit" : "button"} className={main ? "act main" : "act"} onClick={onClick} disabled={disabled} aria-pressed={pressed} data-quiet={quiet ? "" : undefined}>
+type Props = { name?: IconName; label: string; onClick?: () => void; main?: boolean; disabled?: boolean; pressed?: boolean; submit?: boolean; quiet?: boolean; plain?: boolean };
+/** Everything to press, but for the orb and the covers. One on each screen is `main`. A `quiet` one is only a sign, and says its name when pointed at. A `plain` one stands beside something else, and has no ground of its own. */
+export const Act = ({ name, label, onClick, main, disabled, pressed, submit, quiet, plain }: Props) => (
+  <button type={submit ? "submit" : "button"} className={main ? "act main" : "act"} onClick={onClick} disabled={disabled} aria-pressed={pressed} data-quiet={quiet ? "" : undefined} data-plain={plain ? "" : undefined}>
     {name && <Icon name={name} />}
     <span>{label}</span>
   </button>

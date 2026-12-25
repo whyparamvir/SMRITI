@@ -1,5 +1,3 @@
-import type { World } from "./types";
-
 /** Finds the place on a page that a reader has got to, from what was heard so far. */
 export const plain = (w: string) => w.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 export const wordsOf = (text: string) => text.split(/\s+/).filter(Boolean);
@@ -40,6 +38,3 @@ export function reached(page: string[], heard: string, from: number): number {
   });
   return from + at;
 }
-
-/** Grown-up books are read from paper, a chapter to a page. Children's worlds, and drawings, show a line at a time. */
-export const isBook = (w: World) => !w.picture && !["river", "leaf", "rain"].includes(w.scene);

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Director } from "@/engine/director";
 import type { Fonts } from "@/engine/glyphs";
 import type { View } from "@/engine/view";
-import { isBook } from "@/lib/follow";
 import { asked, ownWords } from "@/lib/game";
 import { nameOf, tellingsOf } from "@/lib/journal";
 import { dueText } from "@/lib/review";
@@ -71,11 +70,10 @@ function Laptop({ fonts, canTalk }: Props) {
 
   const { screen } = v;
   const phase = screen === "world" ? v.game.phase : undefined;
-  const book = !!phase && !!v.game.world && isBook(v.game.world);
   // Ink on paper, until the whole sheet has its colour back.
   const paper = !v.leaving && (screen === "book" || (!!phase && (phase !== "alive" || v.landing)));
   return (
-    <main className="stage" data-ground={paper ? "paper" : "paint"} data-screen={screen} data-phase={phase} data-book={book ? "" : undefined} data-leaving={v.leaving ? "" : undefined} data-calm={v.calm ? "" : undefined}>
+    <main className="stage" data-ground={paper ? "paper" : "paint"} data-screen={screen} data-phase={phase} data-leaving={v.leaving ? "" : undefined} data-calm={v.calm ? "" : undefined}>
       <canvas ref={canvas} aria-hidden="true" />
       {v.failed ? (
         <p className="failed" role="alert">

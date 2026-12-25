@@ -1,6 +1,5 @@
 import { ApiFailure, lend, look, makeWorld, type Lent } from "@/lib/client";
 import { CannotOpen, openFile, PAGES_SENT, type Opened } from "@/lib/files";
-import { isBook } from "@/lib/follow";
 import { PAGE_MIN } from "@/lib/page-limits";
 import { onePage } from "@/lib/page-text";
 import { store } from "@/lib/store";
@@ -114,7 +113,7 @@ export abstract class Maker extends Keeper {
       this.rest = null;
       this.set({ draft: "", told: false });
       await this.addWorld(world);
-      await this.open(isBook(world) && !world.clips ? "read" : "listen");
+      await this.open(world.picture || world.clips ? "listen" : "read");
     } catch (e) {
       if (visit !== this.visit) return;
       const unusable = e instanceof ApiFailure && e.code === "bad_input";

@@ -115,12 +115,12 @@ export function Make({ v, d }: { v: View; d: Director }) {
             <p className="quiet">A few sentences more</p>
           ) : (
             <div className="acts">
-              <Act name="camera" label="Show a page or a drawing" onClick={() => setCamera(true)} />
-              <Act name="file" label="Open a photo or a recording" onClick={() => file.current?.click()} />
+              <Act name="camera" label="Use the camera" onClick={() => setCamera(true)} />
+              <Act name="file" label="Open a file" onClick={() => file.current?.click()} />
             </div>
           )}
           <p className="quiet">
-            {v.told ? "Told in the voice of this recording. It stays in this browser." : "Read by Sarvam AI, kept only in this browser."}
+            {v.told ? "Told in the voice of this recording. It stays in this browser." : `${n ? "" : "A page, a drawing, a PDF or a recording. "}Read by Sarvam AI, kept only in this browser.`}
           </p>
         </>
       )}

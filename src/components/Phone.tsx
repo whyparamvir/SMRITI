@@ -5,7 +5,7 @@ import type { Gift } from "@/lib/gift";
 import { ownMarks } from "@/lib/journal";
 import { tagOf } from "@/lib/language";
 
-/** Links are opened on phones first. The words can be read there; the world waits for a laptop. */
+/** Links are opened on phones first. The words can be read there, and the film can be watched; the world waits for a laptop. */
 export function Phone() {
   const [gift, setGift] = useState<Gift | null>(null);
   useEffect(() => {
@@ -44,8 +44,9 @@ export function Phone() {
         स्मृति
       </p>
       <h1>SMRITI</h1>
-      <p>A book that dies when you forget it.</p>
-      <p className="quiet">This world is too large for this window. Make it wider, or open SMRITI on a laptop.</p>
+      <p className="line">Books you watch as you read.</p>
+      <video src="/demo.mp4" poster="/covers/alice.webp" preload="none" controls playsInline aria-label="A film about SMRITI, two minutes long" />
+      <p className="quiet">The books themselves need a wider window. Open SMRITI on a laptop.</p>
     </main>
   );
 }

@@ -9,6 +9,7 @@ The rules behind every screen. They were put together from the guides at the end
 - **At least 44 pixels high**, with the sign before the word, on one line.
 - **It says what happens**, starting with a verb: Read, Continue, Listen, Memorize, Copy the link.
 - **It answers at once.** Lighter when pointed at, a little smaller while pressed, in less than a fifth of a second.
+- **What is only offered on the side has no ground** until it is pointed at: a note, a talk, one chapter to memorize. A column of six filled buttons is a wall.
 - **The keyboard has a ring of its own**, 2 pixels wide, in the shape of the button. It is not there for somebody with a mouse, and nothing is ringed when a page opens.
 - A list to choose from has an arrow. Whoever is chosen in a list has a tint, not a line.
 - On a painting, buttons and words get a dark ground first.
@@ -16,16 +17,18 @@ The rules behind every screen. They were put together from the guides at the end
 ## Words
 
 - Two families: Rozha One speaks for SMRITI, Tiro for the books. Seven sizes, and no eighth.
-- No bold and no underline to stress something. Italics are for one line under a title. Red ink is for the word that is being read.
+- No bold and no underline to stress something. Italics are for one line under a title. Red ink is for the word that is being read, and for what people say beside the print. Words that were read grow pale, but can still be read.
 - Capitals only for the name, with a little air between them (0.12 em).
 - Lines of 45 to 75 letters. Text on a picture always has at least 4.5 to 1.
 
 ## Space and motion
 
 - Space separates, lines hardly ever do. Five steps of space, one edge.
+- **Every book has the same page.** Its title and chapter at the top, the words in letters as large as the page allows, and what can be pressed at the foot, where it never moves. Nothing on the paper touches the painting.
+- Words beside a globe or a painting stand on night of their own. What scrolls is gone before it reaches the signs in the corners.
 - What moves, moves because of a word that was read, or because it is alive.
 - If the computer asks for less motion, nothing crosses the screen and the camera stands still, but the painting still follows the reader. A switch in the corner brings the rest back.
 
 ## Where this comes from
 
-[Apple, Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) · [Android, Buttons](https://developer.android.com/design/ui/tv/guides/components/buttons) · [Nielsen Norman Group, Clickable elements](https://www.nngroup.com/articles/clickable-elements/) and [Text over images](https://www.nngroup.com/articles/text-over-images/) · [Vercel, Web Interface Guidelines](https://vercel.com/design/guidelines) · [Rauno Freiberg, Web Interface Guidelines](https://interfaces.rauno.me/) · [Butterick’s Practical Typography](https://practicaltypography.com/summary-of-key-rules.html) · [Sara Soueidan, Focus indicators](https://sarasoueidan.com/blog/focus-indicators/) · [WCAG 2.2, Target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+[Impeccable](https://github.com/pbakaus/impeccable), a design skill, for the last review · [Apple, Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) · [Android, Buttons](https://developer.android.com/design/ui/tv/guides/components/buttons) · [Nielsen Norman Group, Clickable elements](https://www.nngroup.com/articles/clickable-elements/) and [Text over images](https://www.nngroup.com/articles/text-over-images/) · [Vercel, Web Interface Guidelines](https://vercel.com/design/guidelines) · [Rauno Freiberg, Web Interface Guidelines](https://interfaces.rauno.me/) · [Butterick’s Practical Typography](https://practicaltypography.com/summary-of-key-rules.html) · [Sara Soueidan, Focus indicators](https://sarasoueidan.com/blog/focus-indicators/) · [WCAG 2.2, Target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)

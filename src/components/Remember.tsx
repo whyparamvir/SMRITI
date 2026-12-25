@@ -8,6 +8,7 @@ import { tagOf } from "@/lib/language";
 import { Act } from "./Icon";
 import { Notice } from "./Make";
 import { Orb } from "./Orb";
+import { Text } from "./Text";
 
 const HOLD_MS = 350;
 
@@ -21,11 +22,9 @@ export function Remember({ v, d }: { v: View; d: Director }) {
 
   if (game.phase === "told")
     return (
-      <section className="remember" data-told="">
+      <section className="page">
         <p className="ask-from">This is how it was</p>
-        <p className="told" lang={tagOf(line?.passage ?? "")}>
-          {line?.passage}
-        </p>
+        <Text text={line?.passage ?? ""} />
         {!v.demo && (
           <div className="acts">
             <Act main name="check" label="I have it" disabled={v.moving} onClick={() => void d.carryOn()} />

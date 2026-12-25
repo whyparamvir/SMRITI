@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBook, reached, wordsOf } from "@/lib/follow";
+import { reached, wordsOf } from "@/lib/follow";
 import { TOLD } from "@/lib/translations";
 import { WORLDS } from "@/lib/worlds";
 
@@ -29,13 +29,5 @@ describe("following a reader down the page", () => {
       const words = wordsOf((await open()).told.kabuli.prison[0]);
       expect(reached(words, words.slice(0, 15).join(" ").replace(/[“”।.,]/g, ""), 0)).toBe(15);
     }
-  });
-});
-
-describe("the pages of a book", () => {
-  it("gives grown-ups paper, and children the painting itself", () => {
-    expect(WORLDS.filter((w) => !isBook(w)).map((w) => w.id)).toEqual(["monkey", "leaf", "rain"]);
-    expect(isBook({ ...WORLDS[0], scene: "page" })).toBe(true);
-    expect(isBook({ ...WORLDS[0], scene: "page", picture: "data:" })).toBe(false);
   });
 });
