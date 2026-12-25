@@ -16,7 +16,7 @@ const RECALL: EarOptions = { peekMs: 3_000, breathAfterMs: 17_000, pieceMs: 27_0
 export const STORY: EarOptions = { ...RECALL, peekMs: 9_000, maxMs: 200_000 };
 export const SAMPLE: EarOptions = { ...RECALL, peekMs: 60_000, maxMs: 14_500 };
 /** Short pieces, so that the page keeps up with the reader. */
-export const FOLLOW: EarOptions = { peekMs: 2_000, breathAfterMs: 5_000, pieceMs: 13_000, maxMs: 600_000 };
+export const FOLLOW: EarOptions = { peekMs: 1_500, breathAfterMs: 4_000, pieceMs: 13_000, maxMs: 600_000 };
 
 export type Heard = {
   /** Loudness, 0 to 1, many times a second. */

@@ -109,7 +109,7 @@ function Book({ v, d }: { v: View; d: Director }) {
               {wordsOf(passage(v, b)).map((w, n) => {
                 const here = page.from + i === step && n === v.at;
                 return (
-                  <span key={n} ref={here ? now : undefined} data-read={n < read ? "" : undefined} data-now={busy && here ? "" : undefined}>
+                  <span key={n} ref={here ? now : undefined} data-read={n < read ? "" : undefined} data-now={busy && here ? "" : undefined} onClick={() => d.readTo(page.from + i, n + 1)}>
                     {w}{" "}
                   </span>
                 );

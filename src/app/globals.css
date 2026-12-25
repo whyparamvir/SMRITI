@@ -706,6 +706,7 @@ option {
 }
 .page .text span {
   transition: opacity 0.9s;
+  cursor: pointer;
 }
 /* The words that were read have gone into the picture. */
 .page [data-read] {

@@ -54,9 +54,9 @@ flowchart LR
 
 ## Following a reader
 
-1. `ear.ts` records in short pieces that end at a breath, and hands over a glimpse every two seconds.
+1. `ear.ts` records in short pieces that end at a breath, and hands over a glimpse every second and a half.
 2. Saaras writes each glimpse down. `reached()` in `lib/follow.ts` lines it up with the page and finds the last word read. It forgives words that were misheard, and a common word cannot pull it down the page.
-3. That answer is a second or two old. In between, `follower.ts` moves on at the reader's own pace, for as long as their voice can be heard, and never more than eight words.
+3. That answer is a second or two old. In between, `lib/pace.ts` moves on at the reader's own speed, measured in words per second of voice. It waits when they pause, paints nothing before it has heard them, and never turns a page early.
 4. The director turns the place into two things: which words have left the page, and how much of the picture has grown.
 
 ## Sending without a server
@@ -104,6 +104,7 @@ A book that is longer than one world goes on. What is left of it waits in the br
 | No microphone, or permission refused | A line asking them to type instead |
 | Sarvam refuses the key, has no credit, or is rate limited | A line saying the listeners are resting. Reading still works |
 | A piece of a reading is not understood | The page waits, and the next piece catches up |
+| Nobody can listen to a reading | A line that says so. Pressing the words paints them instead |
 | Translation fails | The world opens in English |
 | A lent voice cannot be reached | The storyteller reads that line instead |
 | A file cannot be opened, or nothing is seen in a picture | A line saying what does work |

@@ -3,7 +3,7 @@ import { Follower } from "./follower";
 import { nextPages } from "./rest";
 import { keepRecording, readingOf, saveReading } from "./shelf";
 import { Speaker } from "./speaker";
-import { pause } from "./view";
+import { pause, SAY } from "./view";
 
 /** Opens a world and reads through it: page by page, aloud, or being read to. */
 export abstract class Pages extends Speaker {
@@ -106,6 +106,19 @@ export abstract class Pages extends Speaker {
     this.set({ at });
   }
 
+  /** All the words of the open book, and which of them each passage begins with. */
+  private get wording() {
+    const words = this.view.game.world!.beats.map((_, i) => this.wordsIn(i));
+    return { all: words.flat(), starts: words.map((_, i) => words.slice(0, i).flat().length) };
+  }
+  /** So many words of the book have been read. What was painted earlier stays. Tells whether that was the last of them. */
+  private cover(words: number): boolean {
+    const { all, starts } = this.wording;
+    const step = starts.findLastIndex((s, i) => s <= words && (s < all.length || i === 0));
+    if (step >= this.view.game.step) this.reach(step, words - starts[step]);
+    return words >= all.length;
+  }
+
   /** The reader reads aloud. SMRITI follows, and keeps the recording. */
   readMyself = async () => {
     const { game, moving } = this.view;
@@ -115,20 +128,24 @@ export abstract class Pages extends Speaker {
     this.sound.wake();
     this.set({ notice: "", auto: false });
     const visit = this.visit;
-    const words = game.world.beats.map((_, i) => this.wordsIn(i));
-    const starts = words.map((_, i) => words.slice(0, i).flat().length);
-    const all = words.flat();
+    const { all, starts } = this.wording;
     const reach = (n: number) => {
       if (visit !== this.visit || this.view.game.phase !== "read") return;
-      const step = starts.findLastIndex((s, i) => s <= n && (s < all.length || i === 0));
-      this.reach(step, n - starts[step]);
-      if (n >= all.length) void this.stopReading();
+      if (this.cover(n)) void this.stopReading();
     };
     try {
-      const follower = await Follower.start(all, starts[game.step] + this.view.at, {
+      const ends = this.pages.map((p) => starts[p.from + p.beats.length] ?? all.length);
+      const follower = await Follower.start(all, starts[game.step] + this.view.at, ends, {
         reach,
         level: this.level,
         limit: () => void this.stopReading(),
+        deaf: () => {
+          if (visit !== this.visit || !this.view.reading) return;
+          this.follower?.cancel();
+          this.follower = null;
+          this.level(0);
+          this.set({ reading: false, notice: SAY.deaf });
+        },
       });
       if (visit !== this.visit) return follower.cancel();
       this.follower = follower;
@@ -138,6 +155,18 @@ export abstract class Pages extends Speaker {
     } finally {
       this.opening = false;
     }
+  };
+
+  /** The reader presses a word: everything up to it has been read. It works with or without a microphone. */
+  readTo = (step: number, word: number) => {
+    const { game, moving, auto } = this.view;
+    if (moving || auto || game.phase !== "read" || step < game.step) return;
+    const words = this.wording.starts[step] + word;
+    this.follower?.move(words);
+    if (!this.cover(words)) return;
+    if (this.follower) return void this.stopReading();
+    this.stage?.attend();
+    this.send({ type: "END" });
   };
 
   stopReading = async () => {

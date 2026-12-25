@@ -17,17 +17,20 @@ export class Teller {
   private busy = false;
   private ear: Ear | null = null;
 
-  private constructor(private onText: OnText) {}
+  private constructor(
+    private onText: OnText,
+    private onFail: (e: unknown) => void,
+  ) {}
 
-  static async start(on: { text: OnText; level: (v: number) => void; limit: () => void }, options: EarOptions = STORY): Promise<Teller> {
-    const t = new Teller(on.text);
+  static async start(on: { text: OnText; level: (v: number) => void; limit: () => void; fail?: (e: unknown) => void }, options: EarOptions = STORY): Promise<Teller> {
+    const t = new Teller(on.text, on.fail ?? (() => {}));
     t.ear = await Ear.open(
       {
         onLevel: on.level,
         onPeek: (blob, n) => void t.peek(blob, n),
         onPiece: (blob, n) => {
           const job = t.write(blob, n);
-          job.catch(() => {});
+          job.catch(t.onFail);
           t.jobs.push(job);
         },
       },
@@ -50,8 +53,9 @@ export class Teller {
       if (this.whole.has(n)) return;
       this.texts[n] = text;
       this.onText(this.text, n, text, saidAt);
-    } catch {
-      // The whole piece is written down when it ends.
+    } catch (e) {
+      // The whole piece is written down when it ends, so a glimpse may be lost.
+      this.onFail(e);
     } finally {
       this.busy = false;
     }

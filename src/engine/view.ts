@@ -109,6 +109,7 @@ export const SAY: Record<string, string> = {
   busy: "Many readers are here at once. Wait a minute, then try again.",
   full: "Your sky is full. Let one of your own worlds go first, then try again.",
   resting: "The listeners are resting. You can still read, and hear “Watch it happen”.",
+  deaf: "I can’t hear you right now. Press the words as you read them, and they are painted too.",
   bad_input: "That didn’t come through. Try once more.",
   try_again: "Something slipped. Please try again.",
   nothing_seen: "I could not see a page or a drawing there. Hold it flat, in good light, and fill the picture with it.",

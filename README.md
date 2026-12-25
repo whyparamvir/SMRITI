@@ -14,7 +14,7 @@
 
 ## What you can do in it
 
-- **Read a book that paints itself.** Read the page aloud, and SMRITI follows your voice. Each word you speak fades from the paper and becomes part of the picture, a little like watching a film while you read. Your reading is recorded, so you can hear yourself read it. Or let the storyteller read, and watch the same thing happen. Six classics are ready, each retold in three pages: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
+- **Read a book that paints itself.** Read the page aloud, and SMRITI follows your voice. Each word you speak fades from the paper and becomes part of the picture, a little like watching a film while you read. It keeps your pace: it waits when you pause, and never runs ahead. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Or let the storyteller read, and watch the same thing happen. Six classics are ready, each retold in three pages: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
 - **Read a child's world.** *The Monkey and the Crocodile*, from the Panchatantra. *How a Leaf Makes Food*. *The Water Cycle*. One passage at a time, each with its own part of the picture, read aloud by a narrator.
 - **Choose from one shelf.** Every story, every book and every world of your own hangs in the same night sky, one click away, and as bright as you remember it.
 - **Just listen.** The pages turn by themselves while the picture grows. Nothing is asked. A child can hear the same story every night.
@@ -146,7 +146,7 @@ Without a key you can still read the built-in worlds, and hear them in English. 
 - **Sending was tested between browsers, not between phones.** We have not checked what WhatsApp does to a file. If it changes one, SMRITI can still write the recording down again.
 - **Translations were made by AI,** including the four written out in full. Native speakers have not checked them.
 - **A lent voice is an imitation.** Sarvam's voice cloning is in beta. We tested it with AI voices standing in for a parent.
-- **The request limiter is per server instance:** 480 requests in 10 minutes for each address. It slows abuse down. It is not a hard cap across a whole deployment.
+- **The request limiter is per server instance:** 700 requests in 10 minutes for each address. It slows abuse down. It is not a hard cap across a whole deployment.
 - **A retelling can last up to 100 seconds,** a story you tell up to 200, and a book you read aloud up to ten minutes. Then the microphone stops.
 - **Everything stays in one browser.** Clear its data and it is gone. The sky holds ten worlds of your own.
 - **Worlds from a page look simpler** than the built-in ones. The model picks emoji for each part. Some of them become figures we painted for our own books, and the rest are emoji redrawn in letters.
