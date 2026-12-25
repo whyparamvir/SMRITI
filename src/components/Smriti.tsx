@@ -55,7 +55,8 @@ function Laptop({ fonts }: { fonts: Fonts }) {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") return director.back();
       if (e.repeat || (e.target instanceof HTMLElement && e.target.closest("input, textarea, select"))) return;
-      const { screen, game, auto } = director.snapshot();
+      const { screen, game, auto, ready } = director.snapshot();
+      if (screen === "title" && ready && e.key === "Enter" && e.target === document.body) return director.goHome();
       if (screen === "world" && game.phase === "read" && !auto && e.key === "ArrowRight") void director.next();
       else if (screen === "world" && auto && e.key === " ") {
         e.preventDefault();
@@ -69,10 +70,10 @@ function Laptop({ fonts }: { fonts: Fonts }) {
   const { screen } = v;
   const phase = screen === "world" ? v.game.phase : undefined;
   const book = !!phase && !!v.game.world && isBook(v.game.world);
-  // Ink on paper once the page is gone, until colour returns. A book is paper from the start.
-  const paper = !v.leaving && (screen === "book" || (!!phase && ["forget", "recall", "ask", "told", ...(v.landing ? ["alive"] : []), ...(book ? ["read", "heard"] : [])].includes(phase)));
+  // Ink on paper, until the whole sheet has its colour back.
+  const paper = !v.leaving && (screen === "book" || (!!phase && (phase !== "alive" || v.landing)));
   return (
-    <main className="stage" data-ground={paper ? "paper" : "paint"} data-screen={screen} data-phase={phase} data-book={book ? "" : undefined} data-leaving={v.leaving ? "" : undefined}>
+    <main className="stage" data-ground={paper ? "paper" : "paint"} data-screen={screen} data-phase={phase} data-book={book ? "" : undefined} data-leaving={v.leaving ? "" : undefined} data-calm={v.calm ? "" : undefined}>
       <canvas ref={canvas} aria-hidden="true" />
       {v.failed ? (
         <p className="failed" role="alert">
@@ -116,6 +117,7 @@ function Corner({ v, d }: { v: View; d: Director }) {
       {v.demo && <span className="tag">Demonstration, with Sarvam Bulbul voices</span>}
       <div>
         {menu && <Choices v={v} d={d} />}
+        {v.asksCalm && <Act quiet name={v.calm ? "still" : "motion"} label={v.calm ? "Less motion" : "All motion"} onClick={d.toggleMotion} />}
         {v.screen === "home" && <Act quiet name="journal" label="Memory book" onClick={d.openBook} />}
         <Act quiet name={v.muted ? "silent" : "sound"} label={v.muted ? "Sound off" : "Sound on"} pressed={v.muted} onClick={d.toggleMute} />
       </div>

@@ -1,5 +1,5 @@
-import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type RGB } from "../paint";
-import { across, curve, disc, down, dust, fill, gold, limb, oval, shade, strand, through, trace, within, type Bend, type G, type P, type Scene } from "./tools";
+import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type Live, type RGB } from "../paint";
+import { across, breathe, curve, disc, down, dust, fill, gold, hop, limb, oval, put, rock, shade, strand, through, trace, tremble, within, type Bend, type G, type P, type Scene } from "./tools";
 
 const round = (g: G, x: number, y: number, r0: number, r1: number, ...c: string[]) => {
   const q = g.createRadialGradient(x, y, r0, x, y, r1);
@@ -508,15 +508,53 @@ const farmhouse =
       oval(g, 67, 130, 9, 6, "#8d8798");
       return;
     }
-    oval(g, 66, 140, 17, 18, "#f49ab2");
-    oval(g, 67, 143, 11, 12, "#f3c49a");
-    for (const x of [63, 72]) oval(g, x, 142, 2.6, 3.4, "#1a0d0c");
-    fill(g, "#7fa8dc", "M52 186 C52 164 58 158 67 158 C76 158 82 164 82 187Z");
-    oval(g, 78, 170, 10, 9, "#17171f");
-    oval(g, 80, 168, 2, 2, "#ffffff");
+  };
+/** Dorothy in its door, with Toto in her arms. */
+const doorway: Draw = (g) => {
+  oval(g, 66, 140, 17, 18, "#f49ab2");
+  oval(g, 67, 143, 11, 12, "#f3c49a");
+  for (const x of [63, 72]) oval(g, x, 142, 2.6, 3.4, "#1a0d0c");
+  fill(g, "#7fa8dc", "M52 186 C52 164 58 158 67 158 C76 158 82 164 82 187Z");
+  oval(g, 78, 170, 10, 9, "#17171f");
+  oval(g, 80, 168, 2, 2, "#ffffff");
+};
+
+/** 124 x 220. One of the small people of that country, in a pointed hat with bells. In the city they wear green spectacles. */
+const FOLK: P = [124, 220];
+const folk =
+  (cloth: string, dark: string, glasses = false): Draw =>
+  (g) => {
+    for (const [x, u] of [[50, 44], [74, 80]]) {
+      limb(g, [[x, 168], [u, 202]], 15, dark);
+      oval(g, u + 4, 208, 16, 9, "#4a2c1c");
+    }
+    // Arms in the air
+    limb(g, [[42, 118], [14, 116], [12, 82]], 14, dark);
+    limb(g, [[82, 118], [110, 116], [112, 82]], 14, cloth);
+    for (const x of [12, 112]) oval(g, x, 74, 8, 9, "#f0bd92");
+    fill(g, across(g, 24, 100, dark, cloth, cloth), "M46 102 C30 128 26 156 20 182 C46 194 78 194 104 182 C98 156 94 128 78 102Z");
+    trace(g, "#ffe08a", 5, "M24 176 C48 186 76 186 100 176");
+    limb(g, [[46, 104], [62, 110], [78, 104]], 9, "#fff6e2");
+    oval(g, 62, 78, 25, 26, "#f3c49a");
+    for (const x of [46, 78]) oval(g, x, 86, 6, 4.5, "#f0896e");
+    for (const x of [53, 72]) {
+      if (glasses) oval(g, x, 76, 11, 11, "#1f8a5e");
+      eye(g, x, 76, glasses ? 8 : 6.5, glasses ? "#8ff0b0" : "#3f6a8c");
+    }
+    trace(g, "#8e2430", 4, "M54 91 Q62 98 71 91");
+    fill(g, across(g, 34, 92, dark, cloth, cloth), "M34 62 C48 46 54 24 62 2 C70 24 76 46 90 62Z");
+    oval(g, 62, 62, 40, 8, cloth);
+    for (const x of [24, 43, 62, 81, 100]) oval(g, x, 69 - Math.abs(x - 62) * 0.08, 4, 4.4, "#ffd873");
   };
 
-/** 400 x 500. An enormous head with no hair and no body, lit from below by the city. */
+/** 90 x 70. */
+const brain: Draw = (g) => {
+  for (const [x, y, r] of [[24, 36, 20], [40, 24, 20], [62, 26, 21], [70, 44, 17], [44, 46, 24]]) oval(g, x, y, r, r, "#f7a9b8");
+  trace(g, "#c25a7e", 4.5, "M45 6 C38 22 52 34 44 66", "M14 36 C22 28 30 40 24 50", "M30 18 C34 28 26 32 32 40", "M60 14 C56 26 70 28 64 40", "M58 50 C64 44 74 52 78 42");
+};
+const heart: Draw = (g) => fill(g, "#f0382c", "M20 37 C6 27 1 18 3 10 C5 2 16 1 20 10 C24 1 35 2 37 10 C39 18 34 27 20 37Z");
+
+/** 400 x 500. An enormous head with no hair and no body, lit from below by the city. Its eyes are empty and its lips are shut. */
 const HEAD: P = [400, 500];
 const greatHead: Draw = (g) => {
   const [deep, dark, mid, pale, light] = ["#0d2730", "#28575a", "#74a183", "#d6dba6", "#fffad8"];
@@ -541,10 +579,6 @@ const greatHead: Draw = (g) => {
     fill(g, pale, `M${at(10)} 222 C${at(34)} 184 ${at(106)} 172 ${at(152)} 218 C${at(112)} 200 ${at(58)} 204 ${at(26)} 234Z`);
     trace(g, light, 7, `M${at(22)} 214 C${at(50)} 188 ${at(104)} 184 ${at(144)} 210`);
     oval(g, at(76), 246, 49, 27, "#fffdec");
-    oval(g, at(76) - 6, 248, 25, 25, "#0b6e4c");
-    oval(g, at(76) - 6, 248, 19, 19, "#2fcf8c");
-    oval(g, at(76) - 6, 249, 10, 13, "#07161a");
-    oval(g, at(76) - 14, 239, 6.5, 6.5, "#ffffff");
     fill(g, mid, `M${at(22)} 246 C${at(42)} 206 ${at(112)} 204 ${at(130)} 248 C${at(106)} 230 ${at(48)} 230 ${at(22)} 246Z`);
     trace(g, deep, 4, `M${at(24)} 247 C${at(48)} 229 ${at(106)} 229 ${at(129)} 248`);
     trace(g, "#5c9079", 4.5, `M${at(36)} 286 C${at(62)} 300 ${at(96)} 298 ${at(116)} 282`);
@@ -555,14 +589,23 @@ const greatHead: Draw = (g) => {
   // The nose, bright underneath
   fill(g, down(g, 224, 360, mid, "#b4c594", pale, light), "M186 224 C190 282 180 306 158 328 C154 352 184 350 200 360 C216 350 246 352 242 328 C220 306 210 282 214 224Z");
   for (const x of [178, 222]) oval(g, x, 343, 10, 5.5, deep);
-  // A mouth that opens and shuts by itself
   fill(g, down(g, 380, 446, "#6f9a7e", "#8fae88", "#fffad8"), "M122 402 C152 380 184 378 200 386 C216 378 248 380 278 402 C252 440 226 446 200 446 C174 446 148 440 122 402Z");
-  fill(g, deep, "M134 403 C166 394 184 398 200 401 C216 398 234 394 266 403 C240 424 224 428 200 428 C176 428 160 424 134 403Z");
   trace(g, "#8fae88", 5, "M150 440 C182 456 218 456 250 440");
   trace(g, light, 4, "M126 400 C154 380 184 380 200 387 C216 380 246 380 274 400");
   oval(g, 200, 470, 34, 9, "#ffffff80");
 };
-
+/** Its eyes, under their lids. */
+const gaze: Draw = (g) => {
+  for (const x of [118, 270])
+    within(g, `M${x - 48} 247 C${x - 22} 229 ${x + 34} 229 ${x + 60} 247 C${x + 40} 282 ${x - 28} 282 ${x - 48} 247Z`, () => {
+      oval(g, x, 248, 25, 25, "#0b6e4c");
+      oval(g, x, 248, 19, 19, "#2fcf8c");
+      oval(g, x, 249, 10, 13, "#07161a");
+      oval(g, x - 8, 239, 6.5, 6.5, "#ffffff");
+    });
+};
+/** Its mouth, which opens and shuts by itself. */
+const speech: Draw = (g) => fill(g, "#0d2730", "M134 403 C166 394 184 398 200 401 C216 398 234 394 266 403 C240 424 224 428 200 428 C176 428 160 424 134 403Z");
 
 /** Where the city stands, and all the light comes from. */
 const [CX, CY] = [1440, 606];
@@ -639,6 +682,31 @@ const sign: Draw = (g) => {
   bricks(g, through([[350, 432, 26], [364, 452, 34], [432, 488, 48], [424, 538, 62], [306, 586, 82], [262, 640, 104], [350, 716, 140]]), (t, u) => gold(0.98 - u * 0.3 - (Math.floor(t * 400) % 3) * 0.12), "#6d4a16", 0.35, 4);
 };
 
+// ---- how they move ----
+
+/** Someone on their way: a step, and another. */
+const walk = hop(9, 0.42, 0.03);
+/** Keeps a piece in step with the thing named `n` before it, whose middle is `u`, `v` away. The stage starts everything it names 1.7 seconds apart. */
+const along =
+  (live: Live, n: number, [u, v]: P = [0, 0]): Live =>
+  (t) => {
+    const [x, y, turn = 0, ...more] = live(t - n * 1.7);
+    return [x + turn * v, y - turn * u, turn, ...more];
+  };
+/** The house rides round the top of the storm, and is lost in it on the far side. */
+const ride: Live = (t) => {
+  const [c, q] = [Math.cos(t * 1.3), Math.sin(t * 1.3)];
+  return [c * 150 - 60, q * 48, c * 0.16, 0.9 + q * 0.14, Math.max(0, -q * 3 - 2)];
+};
+const drowse = rock(11, 12, 8, 0.05);
+/** The great head hangs in the air. */
+const hang = rock(9, 7, 6);
+/** The Witch goes on melting for as long as anyone looks. */
+const melting: Live = (t) => {
+  const k = Math.min(1, Math.max(0, (Math.sin(t * 0.3 - 1.4) - 0.3) * 2.2));
+  return [Math.sin(t * 2) * 3, k * 280, Math.sin(t * 1.4) * 0.02, 1, k];
+};
+
 export const ozScene: Scene = {
   paint() {
     const s = new Sheet(1900);
@@ -684,7 +752,25 @@ export const ozScene: Scene = {
       }
     }, { x: 720, y: 980, w: 1200, h: 118, part: SCENERY, z: 1.4, step: 5, size: 11, sway: 0.5 });
 
+    /** A figure with its feet at `foot`. Its face, a window of the drawing, is painted again in finer strokes. */
+    const stand = (draw: Draw, size: P, k: number, x: number, foot: number, part: number, z: number, face?: [number, number, number, number], step = 4.7) => {
+      const y = foot - size[1] * k;
+      letterize(s, (g) => (g.scale(k, k), draw(g)), { x, y, w: size[0] * k, h: size[1] * k, part, z, step, size: step * 2.2, sway: 0.08, outline: dark, fine: !face });
+      if (!face) return;
+      const [u, v, w, h] = face;
+      letterize(s, (g) => (g.scale(k, k), g.translate(-u, -v), draw(g)), { x: x + u * k, y: y + v * k, w: w * k, h: h * k, part, z: z + 0.03, step: 3.6, size: 7.6, sway: 0.08, outline: dark, fine: true });
+    };
+
     // 0: the cyclone, turning, with a small house high on its shoulder
+    s.name(0, "The cyclone", {
+      live: rock(20, 12, 3, 0.02),
+      then: [
+        { cue: "The cyclone", over: 0, to: [560, 215], size: 0.5 },
+        { cue: "came", over: 4.5, to: [0, 0], size: 1 },
+        { cue: "wind", over: 1.8, to: [560, 70], size: 1.12 },
+        { cue: "carried", over: 2.2, to: [0, 0], size: 1 },
+      ],
+    });
     const storm = ramp("#0b1722", "#1d2f40", "#3f5768", "#7f959c", "#c9ccb6", "#f3ecc8");
     const trunk = (t: number) => ({ x: 872 + 118 * Math.sin(Math.PI * t ** 0.9) + 24 * t, y: -175 + 826 * t, r: 17 + 318 * (1 - t) ** 1.75 });
     for (let i = 0; i < 92; i++) {
@@ -714,34 +800,138 @@ export const ozScene: Scene = {
         });
       }
     }
-    letterize(s, (g) => (g.translate(118, 112), g.rotate(-0.26), g.scale(0.86, 0.86), g.translate(-110, -105), farmhouse(false)(g)), { x: 966, y: -26, w: 236, h: 224, part: 0, z: 0.6, step: 4.2, size: 9.2, sway: 0.3, outline: "#0b1722", fine: true });
+    s.name(0, "Kansas", {
+      then: [
+        { cue: "Kansas", over: 0, to: [520, 704], turn: 0.26 - Math.PI * 4 },
+        { cue: "wind", live: tremble(5) },
+        { cue: "spun", over: 1.7, to: [400, 330], turn: 0.26 - Math.PI * 2 },
+        { cue: "carried", over: 2.2, to: [0, 0], turn: 0, live: ride },
+        { cue: "feather", live: rock(6, 30, 24, 0.12) },
+        { cue: "asleep", live: drowse },
+      ],
+    });
+    const tilted = (draw: Draw) => letterize(s, (g) => (g.translate(118, 112), g.rotate(-0.26), g.scale(0.86, 0.86), g.translate(-110, -105), draw(g)), { x: 966, y: -26, w: 236, h: 224, part: 0, z: 0.6, step: 4.2, size: 9.2, sway: 0.3, outline: "#0b1722", fine: true });
+    tilted(farmhouse(false));
+    s.name(0, "held", { live: along(rock(6, 30, 24, 0.12), 1, [-24, 58]), then: [{ cue: "asleep", live: along(drowse, 1, [-24, 58]) }] });
+    tilted(doorway);
     // Dust, where its foot walks
+    s.rest(0);
     for (let i = 0; i < 260; i++) {
       const u = s.soft();
       s.add({ x: 896 + u * 150, y: 652 + s.soft() * 26 * (1.2 - Math.abs(u)), z: 0.3, size: s.range(12, 24), rot: s.soft(), color: ramp("#5b5a62", "#a59f92", "#d9d0b0")(s.r()), alpha: s.range(0.3, 0.8), part: 0, flow: [90 * (s.r() < 0.5 ? 1 : -1), -14], speed: 0.3, sway: 0.6 });
     }
 
+    // Down on the prairie the dog runs off, the girl runs after him, and then both run for the house
+    s.name(0, "Dorothy", {
+      passing: true,
+      from: [-330, 0],
+      live: hop(16, 0.34, 0.06),
+      then: [
+        { cue: "stopped", live: breathe },
+        { cue: "catch", over: 1.4, to: [90, 0], live: hop(16, 0.34, 0.06) },
+        { cue: "late", over: 1.5, to: [414, -60], size: 0.3 },
+        { cue: "cellar", over: 0.8, gone: 1 },
+      ],
+    });
+    stand(dorothy("walk"), DOROTHY, 0.66, 1070, 1010, 0, 1, [52, 32, 136, 116], 4.2);
+    s.name(0, "dog", { passing: true, from: [-420, 0], live: hop(30, 0.26, 0.12), then: [{ cue: "late", over: 1.3, to: [225, -130], size: 0.34 }, { cue: "cellar", over: 0.8, gone: 1 }] });
+    stand(toto, TOTO, 0.8, 1290, 1020, 0, 1.05, undefined, 4);
+
     // 1: the road of yellow brick, and Dorothy in the silver shoes
+    s.name(1, "road");
     letterize(s, (g) => {
       g.translate(-690, -590);
       bricks(g, road, (t, u) => ramp("#fff6b8", "#ffd84e", "#e0a028", "#8a5a1c")(t * 0.44 + u * 0.14 + s.soft() * 0.18), "#7a5018", 0.46, 5);
     }, { x: 690, y: 590, w: 960, h: 510, part: 1, z: -0.9, step: 5.4, size: 11.5, sway: 0.04 });
-    /** A figure with its feet at `foot`. Its face, a window of the drawing, is painted again in finer strokes. */
-    const stand = (draw: Draw, size: P, k: number, x: number, foot: number, part: number, z: number, face?: [number, number, number, number], step = 4.7) => {
-      const y = foot - size[1] * k;
-      letterize(s, (g) => (g.scale(k, k), draw(g)), { x, y, w: size[0] * k, h: size[1] * k, part, z, step, size: step * 2.2, sway: 0.08, outline: dark, fine: !face });
-      if (!face) return;
-      const [u, v, w, h] = face;
-      letterize(s, (g) => (g.scale(k, k), g.translate(-u, -v), draw(g)), { x: x + u * k, y: y + v * k, w: w * k, h: h * k, part, z: z + 0.03, step: 3.6, size: 7.6, sway: 0.08, outline: dark, fine: true });
-    };
+    s.rest(1);
     shade(s, 1, 1330, 1056, 104, 10, 0.7, "#3a2410");
+    // The storm lets go of the house, and she comes out of its door
+    s.name(1, "Dorothy", { passing: true, from: [170, -640], then: [{ cue: "landed", live: hop(10, 0.3, 0.02) }, { cue: "East", live: rock(9) }, { cue: "Follow", over: 2.4, gone: 1 }] });
+    stand(farmhouse(false), FARMHOUSE, 1.3, 790, 980, 1, 0.5);
+    s.name(1, "out", {
+      live: walk,
+      after: breathe,
+      then: [
+        { cue: "out", over: 0, to: [-430, 20], size: 0.45 },
+        { cue: "bright", over: 2, to: [-100, 0], size: 1 },
+        { cue: "house", live: breathe },
+        { cue: "shoes", live: hop(22, 0.4, 0.05) },
+        { cue: "Only", live: breathe },
+        { cue: "tied", live: hop(8, 0.5, 0.03) },
+        { cue: "set out", over: 2.2, to: [0, 0], live: walk },
+      ],
+    });
     stand(dorothy("walk"), DOROTHY, 0.9, 1205, 1058, 1, 0.9, [52, 32, 136, 116], 4.2);
+    s.name(1, "Toto", {
+      live: hop(12, 0.3, 0.08),
+      after: rock(2.4, 1, 2, 0.02),
+      then: [
+        { cue: "Toto", over: 0, to: [-545, -60], size: 0.6 },
+        { cue: "heels", over: 1.6, to: [-385, 0], size: 1 },
+        { cue: "danced", live: hop(34, 0.3, 0.14) },
+        { cue: "kind", live: hop(6, 0.4, 0.04) },
+        { cue: "set out", over: 1.8, to: [0, 0], live: hop(14, 0.3, 0.08) },
+      ],
+    });
     stand(toto, TOTO, 0.9, 1380, 1078, 1, 1.05, undefined, 4);
+    // All that can be seen of the Witch of the East. Her stockings crumble, and the shoes fly to Dorothy.
+    s.name(1, "Wicked", { passing: true, from: [-60, 0], fades: [-1, 0], then: [{ cue: "silver", over: 1.3, to: [150, 84], live: rock(1.2, 0, 3, 0.04) }, { cue: "Only", over: 1.4, gone: 1 }] });
+    letterize(s, (g) => {
+      for (const y of [22, 46]) {
+        limb(g, [[4, y + 4], [78, y]], 15, "#f6f0e4");
+        for (let x = 14; x < 74; x += 15) limb(g, [[x, y - 3], [x + 1, y + 10]], 6, "#8a2a4a");
+        shoe(g, 84, y + 6, -0.5, 0.9);
+      }
+    }, { x: 1030, y: 906, w: 150, h: 72, part: 1, z: 0.95, step: 3.4, size: 7.6, sway: 0.1, outline: dark, fine: true });
+    const dance = [{ cue: "danced", live: hop(40, 0.36, 0.2) }, { cue: "kind", live: hop(12, 0.5, 0.06) }, { cue: "brick", over: 2, gone: 1 as const }];
+    s.name(1, "people", { passing: true, from: [260, 40], live: hop(16, 0.4, 0.08), then: dance });
+    stand(folk("#4f8fd8", "#24509a"), FOLK, 0.95, 1486, 1000, 1, 0.6, [20, 0, 84, 108], 4.2);
+    s.name(1, "people there", { passing: true, from: [240, 60], live: hop(16, 0.4, 0.08), then: dance });
+    stand(folk("#3f78c0", "#1c3f80"), FOLK, 1, 1716, 1030, 1, 0.65, [20, 0, 84, 108], 4.2);
+    s.name(1, "there", { passing: true, from: [280, -40], live: hop(16, 0.4, 0.08), then: dance });
+    stand(folk("#6fb0e0", "#2f62a8"), FOLK, 0.86, 1606, 930, 1, 0.55, [20, 0, 84, 108], 4.2);
+    // The good witch turns on her heel three times, and is gone
+    s.name(1, "kind", { passing: true, from: [220, -30], live: breathe, then: [{ cue: "gave", over: 1, to: [-10, 0] }, { cue: "Wizard", live: hop(14, 0.45, 0.06) }, { cue: "brick", over: 1.8, turn: Math.PI * 6, gone: 1 }] });
+    stand(folk("#fffaf0", "#cbbfe0"), FOLK, 1.12, 1345, 1056, 1, 0.85, [20, 0, 84, 108], 4.2);
 
     // 2: three friends who each want one thing
     for (const [x, y, w] of [[868, 1052, 130], [1050, 1006, 74], [1170, 1008, 74]]) shade(s, 2, x, y, w, 9, 0.3, "#3a2410");
+    s.name(2, "Woodman", { from: [-220, 0], live: hop(8, 0.55, 0.035), after: breathe, then: [{ cue: "joined", live: breathe }, { cue: "hollow", live: rock(0.6, 0, 1, 0.02) }, { cue: "Lion was", live: breathe }, { cue: "come", live: hop(8, 0.5, 0.035) }] });
     stand(woodman, WOODMAN, 0.82, 924, 1004, 2, 0.4, [76, 74, 108, 90]);
+    s.name(2, "Scarecrow", {
+      from: [-120, -430],
+      live: rock(2.2, 9, 4, 0.08),
+      after: rock(4, 5, 2, 0.03),
+      then: [
+        { cue: "stuffed", over: 0.9, to: [-40, 124], turn: -1.36, live: rock(3, 2, 1, 0.02) },
+        { cue: "wished", over: 1.2, to: [0, 0], turn: 0, live: rock(2.2, 9, 4, 0.08) },
+        { cue: "come", live: hop(16, 0.44, 0.1) },
+      ],
+    });
     stand(scarecrow, SCARECROW, 0.82, 1062, 1006, 2, 0.55, [76, 60, 100, 110]);
+    // What they are made of, and what they wish for
+    s.name(2, "straw", { passing: true, live: rock(3, 6, 4, 0.05), then: [{ cue: "hollow", over: 1.6, gone: 1 }] });
+    for (let i = 0; i < 90; i++) s.add({ x: 1130 + s.soft() * 210, y: 930 + s.soft() * 90, z: 0.6, size: s.range(13, 22), rot: s.r() * 3, color: ramp("#c9932e", "#f6d873", "#ffeeb0")(s.r()), part: 2, flow: [s.soft() * 90, -70], speed: 0.4, sway: 0.6 });
+    s.name(2, "brains", { passing: true, from: [0, 110], live: rock(2, 3, 5, 0.06, 0.05), then: [{ cue: "heart", over: 1.6, to: [0, -60], gone: 1 }] });
+    letterize(s, (g) => put(g, 6, 6, 1.24, 0, brain), { x: 1080, y: 540, w: 124, h: 100, part: 2, z: 0.8, step: 3.8, size: 8.6, sway: 0.2, outline: "#fff0c0", fine: true });
+    s.name(2, "hollow", { passing: true, live: rock(1.2, 0, 0, 0, 0.22), then: [{ cue: "heart", over: 0.8, gone: 1 }] });
+    for (const k of [1, 2, 3]) strand(s, (u) => [1052 + Math.cos(u * 6.283) * k * 30, 830 + Math.sin(u * 6.283) * k * 30], { part: 2, c: ramp("#9fb6d8", "#ffffff"), n: 22 * k, size: [11, 16], z: 0.7, glow: 0.3 });
+    s.name(2, "heart", { passing: true, live: rock(1.7, 0, 0, 0, 0.13), then: [{ cue: "biggest", over: 2.4, to: [0, -120], gone: 1 }] });
+    letterize(s, (g) => put(g, 6, 6, 2.5, 0, heart), { x: 996, y: 770, w: 112, h: 108, part: 2, z: 0.72, step: 4, size: 9, sway: 0.1, outline: "#fff0c0", glow: 0.2 });
+    s.name(2, "tears", { passing: true, then: [{ cue: "courage", over: 0.8, gone: 1 }] });
+    for (const x of [868, 948]) strand(s, (t) => [x + Math.sin(t * 5) * 6, 900 + t * 150], { part: 2, c: ramp("#5fbfe2", "#9fdcf2", "#dff6ff"), n: 26, size: [15, 24], z: 0.95, width: () => 7, flow: 70, speed: 0.7 });
+    s.name(2, "Lion", {
+      from: [150, -380],
+      live: rock(3.4, 2, 3, 0.012, 0.014),
+      after: rock(3.4, 2, 3, 0.012, 0.014),
+      then: [
+        { cue: "biggest", over: 0.9, to: [6, -24], size: 1.12 },
+        { cue: "afraid", over: 0.7, to: [-6, 34], size: 0.82, live: tremble(6) },
+        { cue: "tears", live: rock(1.6, 3, 3, 0.05) },
+        { cue: "courage", over: 1, to: [6, -24], size: 1.12, live: hop(14, 0.5, 0.03) },
+        { cue: "come", over: 1.2, to: [0, 0], size: 1, live: walk },
+      ],
+    });
     stand(lion, LION, 0.8, 728, 1054, 2, 0.75, [140, 60, 172, 170], 5);
 
     // 3: the Emerald City, blazing, and over it the enormous head. Its crown is half smoke.
@@ -752,28 +942,105 @@ export const ozScene: Scene = {
         oval(g, s.r() * 400, v, 7 * (1.1 - v / 260), 5, "#000000");
       }
     };
+    s.name(3, "enormous", { from: [0, 340], live: hang });
     letterize(s, (g) => (greatHead(g), smoke(g)), { x: CX - 200, y: -138, w: HEAD[0], h: HEAD[1], part: 3, z: -4.2, step: 6.4, size: 14, sway: 0.4, alpha: 0.9, glow: 0.1 });
     letterize(s, (g) => (g.translate(-58, -180), greatHead(g)), { x: CX - 142, y: 42, w: 284, h: 100, part: 3, z: -4.15, step: 4.4, size: 9, sway: 0.4, fine: true });
+    const roll: Live = (t) => {
+      const [x, y] = along(hang, 1)(t);
+      return [x + Math.cos(t * 1.5) * 15, y + Math.sin(t * 1.5) * 6];
+    };
+    s.name(3, "enormous head", { from: [0, 340], live: along(hang, 1), then: [{ cue: "eyes", live: roll }, { cue: "found", over: 0.6, to: [-9, 8], live: along(hang, 1) }, { cue: "Wicked", over: 0.8, to: [14, 0] }] });
+    letterize(s, (g) => (g.translate(-58, -180), gaze(g)), { x: CX - 142, y: 42, w: 284, h: 100, part: 3, z: -4.14, step: 4.4, size: 9, sway: 0.4, fine: true });
+    const speak: Live = (t) => {
+      const [x, y] = along(hang, 2)(t);
+      return [x, y + (Math.sin(t * 13) + Math.sin(t * 7.7)) * 4];
+    };
+    s.name(3, "I am Oz", { live: speak, after: along(hang, 2), then: [{ cue: "West", live: along(hang, 2) }] });
+    letterize(s, speech, { x: CX - 200, y: -138, w: HEAD[0], h: HEAD[1], part: 3, z: -4.13, step: 5, size: 11, sway: 0.4, alpha: 0.9 });
+    s.name(3, "shone", { live: rock(5, 0, 0, 0, 0.03) });
     disc(s, CX, CY - 60, 330, ramp("#fffbd0", "#f7e08a", "#8fd090", "#2f8a6c"), 3, -4.1, { size: 18, gap: 18, alpha: 0.34, glow: 0.7 });
     disc(s, CX, CY - 70, 190, ramp("#fffde0", "#fff0a0", "#f0dc80"), 3, -4, { size: 20, gap: 17, alpha: 0.5, glow: 0.6 });
+    s.name(3, "Emerald", { from: [0, 240] });
     letterize(s, city, { x: CX - 236, y: 238, w: CITY[0], h: CITY[1], part: 3, z: -3.8, step: 4.8, size: 10.4, sway: 0.04 });
     for (const [x, w, top] of TOWERS)
       for (let y = top + 16; y < 322; y += 19)
         for (const k of w > 50 ? [-17, 0, 17] : [0]) for (let i = 0; i < 2; i++) s.add({ x: CX - 236 + x + k, y: 238 + y + i * 3, z: -3.7, size: 11, rot: 1.57 + s.soft() * 0.2, color: hex(s.r() < 0.8 ? "#ffdf78" : "#ffffff"), part: 3, glow: 0.4, sway: 0.05 });
+    s.name(3, "shone");
     for (let i = 0; i < 620; i++) {
       const a = Math.PI * (0.04 + 0.92 * (Math.floor(s.r() * 17) / 16)) + s.soft() * 0.02;
       const r = s.range(230, 660);
       s.add({ x: CX - Math.cos(a) * r, y: CY - 40 - Math.sin(a) * r, z: -4.6, size: s.range(12, 22), rot: a, color: ramp("#d8fcc8", "#f7e08a")(s.r()), alpha: 0.8 * (1.1 - r / 680), part: 3, flow: [-Math.cos(a) * 90, -Math.sin(a) * 90], speed: 0.2, glow: 0.6 });
     }
+    // Three of its citizens. They run from the terrible voice.
+    s.name(3, "everyone", { passing: true, from: [-200, -330], live: rock(2.4, 4, 5, 0.03), then: [{ cue: "Terrible", over: 1.8, to: [240, 20], gone: 1, live: hop(24, 0.26, 0.06) }] });
+    stand(folk("#4fc08a", "#1a7552", true), FOLK, 1.2, 1490, 1010, 3, 0.8, [20, 0, 84, 108], 4.2);
+    stand(folk("#8fd090", "#3f8a5e", true), FOLK, 1.05, 1640, 950, 3, 0.7, [20, 0, 84, 108], 4.2);
+    stand(folk("#2fa070", "#0f5a44", true), FOLK, 1.25, 1760, 1030, 3, 0.85, [20, 0, 84, 108], 4.2);
+    // Its promise, and its price
+    s.name(3, "home", { passing: true, from: [-180, 60], live: rock(4, 6, 8, 0.03), then: [{ cue: "wish", over: 2, gone: 1 }] });
+    stand(farmhouse(true), FARMHOUSE, 1.05, 1690, 330, 3, -1);
+    s.name(3, "must", { passing: true, from: [240, 0], live: rock(3, 12, 9, 0.07), then: [{ cue: "West", over: 3, gone: 1 }] });
+    stand(witch, [WITCH[0], 392], 0.72, 1664, 392, 3, -1, [104, 90, 128, 128]);
 
     // 4: one bucket of water, a silver shoe let fall, and the Witch of the West going like sugar in tea
+    s.name(4, "Witch", {
+      from: [320, 0],
+      live: rock(3, 5, 3, 0.03),
+      after: melting,
+      fades: [0, 1],
+      then: [
+        { cue: "caught", over: 0.7, to: [-170, 0] },
+        { cue: "made", over: 1.4, to: [-10, 0] },
+        { cue: "wanted", live: hop(12, 0.4, 0.05) },
+        { cue: "snatched", over: 0.6, to: [-190, 0] },
+        { cue: "one Dorothy", over: 1.2, to: [0, 0], live: rock(1.6, 6, 5, 0.04) },
+        { cue: "screamed", over: 0.4, size: 1.08, live: tremble(9) },
+        { cue: "sank", over: 1, to: [0, 90] },
+        { cue: "melted", over: 3, to: [0, 310], size: 0.9, gone: 1 },
+      ],
+    });
     stand(witch, WITCH, 0.84, 1598, 1046, 4, 0.8, [104, 90, 128, 128]);
+    // Her one eye looks over the whole country
+    s.name(4, "only", {
+      passing: true,
+      live: (t) => {
+        const a = Math.sin(t * 1.2) * 0.1;
+        return [a * 42, -a * 479, a];
+      },
+      then: [{ cue: "caught", over: 0.7, gone: 1 }],
+    });
+    strand(s, curve([1719, 774], [760, 690]), { part: 4, c: ramp("#ffd45a", "#fff6c0"), n: 520, size: [13, 24], z: -0.4, width: (t) => 5 + t * 64, flow: -70, speed: 0.4, glow: 0.6, alpha: 0.9 });
+    s.name(4, "made", { passing: true, live: rock(0.9, 46, 0, 0.12), then: [{ cue: "silver", over: 0.8, gone: 1 }] });
+    letterize(s, (g) => {
+      for (let i = 0; i < 15; i++) oval(g, 14 + i * 9.4, 62 - Math.sin(i * 2.3) * 9, 13, 12, i % 2 ? "#ffffff" : "#bfe6f4");
+      fill(g, "#ffe9b0", "M28 40 H122 L126 62 H24Z");
+      fill(g, "#a86a34", "M22 22 C40 10 110 10 128 22 L126 42 H24Z");
+    }, { x: 1500, y: 976, w: 156, h: 82, part: 4, z: 1.2, step: 3.8, size: 8.4, sway: 0.2, outline: dark, fine: true });
+    s.rest(4);
     for (let i = 0; i < 190; i++) {
       const [a, d] = [s.r() * 6.283, Math.sqrt(s.r())];
       s.add({ x: 1738 + Math.cos(a) * d * 168, y: 1040 + Math.sin(a) * d * 21, z: Math.sin(a) > 0 ? 0.9 : 0.7, size: s.range(14, 22), rot: s.soft() * 0.2, color: ramp("#4a2a1c", "#8a5228", "#d99a4e", "#ffe0a0")(0.42 - Math.sin(a) * d * 0.2 + s.soft() * 0.3), part: 4, flow: [Math.cos(a) * 26, Math.sin(a) * 4], speed: 0.22 });
     }
+    s.name(4, "melted");
     for (let i = 0; i < 70; i++) s.add({ x: 1738 + s.soft() * 140, y: s.range(900, 1030), z: 0.95, size: s.range(10, 20), rot: s.r() * 6, color: ramp("#a878b8", "#e8d0b0")(s.r()), alpha: 0.5, part: 4, flow: [s.soft() * 20, -110], speed: 0.24, sway: 0.8 });
+    s.name(4, "wanted", {
+      live: rock(1.4, 0, 4, 0.05, 0.06),
+      after: rock(5, 1, 2, 0.03),
+      then: [
+        { cue: "wanted", over: 0, to: [-236, 74], turn: 0.38 },
+        { cue: "silver", over: 1, size: 1.3 },
+        { cue: "snatched", over: 1.3, to: [30, -150], turn: 0, size: 1 },
+        { cue: "screamed", over: 0.9, to: [0, 0], live: rock(5, 1, 2, 0.03) },
+      ],
+    });
     letterize(s, (g) => shoe(g, 14, 58, -0.38, 1.25), { x: 1546, y: 912, w: 104, h: 74, part: 4, z: 1, step: 3.2, size: 7.4, sway: 0.2, outline: dark, fine: true });
+    s.name(4, "made her", {
+      then: [
+        { cue: "made her", over: 0, to: [40, 220], turn: -1.25 },
+        { cue: "picked", over: 1, to: [-20, 50], turn: -0.9 },
+        { cue: "threw", over: 0.35, to: [0, 0], turn: 0, live: rock(3, 3, 4, 0.04) },
+      ],
+    });
     letterize(s, (g) => {
       g.translate(46, 46);
       g.rotate(1.25);
@@ -781,36 +1048,52 @@ export const ozScene: Scene = {
       for (const y of [-12, 18]) trace(g, "#4a6675", 5, `M-26 ${y} H26`);
       oval(g, 0, -26, 28, 10, "#bff0fb");
     }, { x: 1402, y: 762, w: 92, h: 92, part: 4, z: 1, step: 3.6, size: 8, sway: 0.2, outline: dark, fine: true });
+    s.name(4, "threw", { from: [-110, 40] });
     const splash = ramp("#3f8fb8", "#8fd8f0", "#f4ffff");
     for (const [lift, n] of [[0, 150], [40, 100], [-36, 90]])
       strand(s, curve([1476, 798], [1560, 700 - lift], [1650, 760 - lift], [1722, 912 - lift * 0.4]), { part: 4, c: splash, n, size: [11, 19], z: 1.1, width: (t) => 10 + t * 24, flow: 70, speed: 0.55, glow: 0.15 });
 
     // 5: a small old man with threads in his hands, and a girl on her way home
-    letterize(s, (g) => {
+    const screen: Draw = (g) => {
       for (const [x, y, c] of [[4, 22, "#1f7a5a"], [50, 6, "#3fa87c"], [96, 20, "#17604a"]] as const) {
         fill(g, c, `M${x} ${y} L${x + 46} ${y + 12 - (x % 3) * 8} V${y + 176} L${x} ${y + 184}Z`);
         trace(g, "#e8c45a", 4, `M${x + 3} ${y + 4} L${x + 43} ${y + 14 - (x % 3) * 8} V${y + 172} L${x + 3} ${y + 180}Z`);
         oval(g, x + 23, y + 92, 11, 24, "#e8c45a");
         oval(g, x + 23, y + 92, 6, 17, c);
       }
-    }, { x: 1756, y: 452, w: 148, h: 212, part: 5, z: 0.1, step: 4.8, size: 10.4, sway: 0.04, outline: dark });
+    };
+    s.name(5, "screen");
+    letterize(s, screen, { x: 1756, y: 452, w: 148, h: 212, part: 5, z: 0.1, step: 4.8, size: 10.4, sway: 0.04, outline: dark });
+    // The half of it that hides him falls over
+    s.name(5, "Behind", { passing: true, then: [{ cue: "man", over: 1, to: [-110, 96], turn: -1.5 }, { cue: "pulling", over: 1.2, gone: 1 }] });
+    letterize(s, (g) => (g.scale(1.14, 1.14), screen(g)), { x: 1630, y: 430, w: 170, h: 242, part: 5, z: 0.5, step: 4.8, size: 10.4, sway: 0.04, outline: dark });
+    s.name(5, "small", { live: breathe, after: breathe, then: [{ cue: "pulling", live: rock(1.5, 0, 5, 0.03) }, { cue: "paper", live: hop(18, 0.3, 0.05) }, { cue: "kind", live: breathe }, { cue: "needed", live: rock(1.6, 3, 2, 0.09) }] });
     stand(wizard, WIZARD, 0.84, 1650, 668, 5, 0.3, [36, 14, 112, 100]);
+    s.name(5, "threads", { live: rock(1.5, 0, 9), after: rock(4, 0, 3) });
     for (const [x, y, u, v] of [[1674, 498, 1546, 306], [1786, 494, 1618, 150]]) strand(s, curve([x, y], [(x + u) / 2 + 20, (y + v) / 2 + 40], [u, v]), { part: 5, c: ramp("#f7e6b0", "#fffbe0"), n: 50, size: [7, 10], z: 0.2 });
+    s.name(5, "the great Oz", { passing: true, from: [0, -240], live: rock(1.5, 6, 9, 0.05), then: [{ cue: "paper", over: 1.4, to: [-60, 330], turn: 1.2, size: 0.8, live: rock(4, 2, 1, 0.02) }, { cue: "friends", over: 1.6, gone: 1 }] });
+    letterize(s, (g) => (g.scale(0.5, 0.5), greatHead(g)), { x: 1500, y: 130, w: 200, h: 250, part: 5, z: 0.25, step: 4.4, size: 9.6, sway: 0.2, outline: "#f7e6b0", color: ([r, q, b]) => [0.3 + r * 0.7, 0.28 + q * 0.7, 0.2 + b * 0.7] });
+    s.name(5, "three times", { live: rock(5, 14, 12, 0.05), then: [{ cue: "three times", over: 0, to: [150, 340], size: 0.8 }, { cue: "flew", over: 1.6, to: [0, 0], size: 1 }, { cue: "Toto to", over: 1.8, to: [-170, 70], size: 0.9 }] });
     stand(dorothy("fly"), FLYING, 0.76, 1000, 552, 5, 1, [30, 4, 150, 120], 4.2);
     // Three knocks of the heels ring out, and the sparks come after her like the tail of a comet
+    s.name(5, "knocked", { live: rock(1.54, 0, 0, 0, 0.35), after: rock(3, 0, 0, 0, 0.12), then: [{ cue: "knocked", over: 0, to: [58, 532], size: 1.6 }, { cue: "flew", over: 1.6, to: [0, 0], size: 1 }] });
     for (const k of [1, 2, 3]) strand(s, (u) => [1232 + Math.cos(u * 6.283) * k * 21, 508 + Math.sin(u * 6.283) * k * 17], { part: 5, c: ramp("#9fb6d8", "#ffffff"), n: 14 * k, size: [8, 12], z: 0.9, alpha: 1.1 - k * 0.26, glow: 0.3 });
+    s.name(5, "flew", { from: [60, 200] });
     strand(s, curve([1244, 516], [1340, 610], [1320, 690], [1230, 760]), { part: 5, c: ramp("#8fa6cc", "#dfe9f5", "#ffffff"), n: 190, size: [5, 12], z: 0.95, width: (u) => 6 + u * 64, flow: 46, speed: 0.4, glow: 0.4 });
+    s.name(5, "home", { from: [0, 90], live: rock(4, 0, 0, 0, 0.02), then: [{ cue: "Aunt", over: 0.8, size: 1.25 }] });
     stand(farmhouse(true), FARMHOUSE, 0.58, 742, 692, 5, 0.35);
     // What the three friends had all along: a light behind the brow, a heart, and courage in the breast
-    letterize(s, (g) => fill(g, "#f0382c", "M20 37 C6 27 1 18 3 10 C5 2 16 1 20 10 C24 1 35 2 37 10 C39 18 34 27 20 37Z"), { x: 1026, y: 788, w: 40, h: 38, part: 5, z: 0.6, step: 3.4, size: 8, sway: 0.1, outline: "#fff0c0", glow: 0.2 });
-    for (const [x, y] of [[1148, 676], [902, 968]])
+    s.name(5, "loving", { from: [650, -290], live: rock(1.7, 0, 0, 0, 0.16) });
+    letterize(s, heart, { x: 1026, y: 788, w: 40, h: 38, part: 5, z: 0.6, step: 3.4, size: 8, sway: 0.1, outline: "#fff0c0", glow: 0.2 });
+    for (const [cue, x, y] of [["wise", 1148, 676], ["brave", 902, 968]] as const) {
+      s.name(5, cue, { from: [1700 - x, 520 - y], live: rock(2.6, 0, 0, 0, 0.2) });
       for (let i = 0; i < 46; i++) {
         const [a, d] = [s.r() * 6.283, s.r()];
         s.add({ x: x + Math.cos(a) * d * 24, y: y + Math.sin(a) * d * 24, z: 0.95, size: 13 - d * 7, rot: a, color: ramp("#ffeb9a", "#ffb92e")(d), part: 5, glow: 0.45, flow: [Math.cos(a) * 16, Math.sin(a) * 16], speed: 0.3 });
       }
+    }
     return s;
   },
-  drift: (part, t) => (part === 0 ? [Math.sin(t * 0.32) * 12, Math.sin(t * 0.47) * 3] : [0, 0]),
   emblem(s, part) {
     disc(s, 960, 440, 300, ramp("#ffe9a6", "#d9a93f", "#5b6db1"), part, -1.2, { size: 15, gap: 26, alpha: 0.4, glow: 0.4 });
     letterize(s, sign, { x: 610, y: 122, w: 700, h: 720, part, z: -0.4, step: 5.8, size: 13, sway: 0.12 });

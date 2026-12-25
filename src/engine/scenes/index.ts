@@ -14,7 +14,7 @@ import { panScene } from "./pan";
 import { rainScene } from "./rain";
 import { disc, strand, type Scene } from "./tools";
 
-const SCENES: Record<Exclude<World["scene"], "page">, Scene> = {
+export const SCENES: Record<Exclude<World["scene"], "page">, Scene> = {
   river: monkeyScene,
   leaf: leafScene,
   rain: rainScene,

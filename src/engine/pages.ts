@@ -1,4 +1,5 @@
-import { isBook, wordsOf } from "@/lib/follow";
+import { cueAt } from "@/lib/cues";
+import { wordsOf } from "@/lib/follow";
 import { nextChapter } from "@/lib/progress";
 import type { World } from "@/lib/types";
 import { Follower } from "./follower";
@@ -24,18 +25,13 @@ export abstract class Pages extends Speaker {
     if (world.more) void nextPages(world, this.view.lang).catch(() => {});
     this.set({ moving: false });
     if (mode === "listen") return this.playThrough();
-    // A book waits to be read. A child's world begins by itself.
-    if (isBook(world)) return;
-    void this.readAloud(world.beats[chapter]);
-    this.prepare(world.beats[chapter + 1]);
-    void this.stage?.build(chapter);
   };
 
-  /** Memory mode: the page is gone, and so are the parts of the picture that the reader has read. */
-  recallIt = async () => {
+  /** Memory mode: the page is gone, and so are the parts of the picture that the reader has read, or the one chapter that is asked for. */
+  recallIt = async (chapter?: string) => {
     if (this.view.moving) return;
     const world = this.view.worlds[this.view.focus];
-    const known = this.known(world);
+    const known = chapter ? [chapter] : this.known(world);
     this.set({ auto: false, readByYou: false });
     if (await this.dive(world, () => this.send({ type: "RECALL", world, known }), "recall", world.beats.map((b) => known.includes(b.id)))) this.set({ moving: false });
   };
@@ -50,8 +46,16 @@ export abstract class Pages extends Speaker {
     if (visit !== this.visit) return false;
     this.set({ screen: "world", lines, thinking: false });
     begin();
-    await this.stage?.enter(world, mode, there);
+    await this.enter(world, mode, there);
     return visit === this.visit;
+  }
+
+  protected enter(world: World, mode: "read" | "recall", there: boolean[]) {
+    return this.stage?.enter(world, mode, there, (i, cue) => {
+      const beat = world.beats[i];
+      const line = this.view.lines[beat?.id];
+      return beat ? cueAt(cue, beat.passage, line?.passage, line?.places) : 0;
+    });
   }
 
   /** The chapters that somebody can be asked about: those they have read. In the demonstration, all of them. */
@@ -73,17 +77,13 @@ export abstract class Pages extends Speaker {
     this.turned = now;
     this.hush();
     this.set({ at: 0, auto: false });
-    // A quick reader may turn the page before its letters have landed.
-    if (isBook(world)) void this.stage?.build(step);
+    // Whoever turns the page early still gets the whole picture.
+    this.stage?.skip(step);
     if (last) return this.end();
     this.send({ type: "NEXT" });
-    if (isBook(world)) return;
-    void this.stage?.build(step + 1);
-    void this.readAloud(world.beats[step + 1]);
-    this.prepare(world.beats[step + 2]);
   };
   protected end() {
-    this.stage?.attend();
+    void this.stage?.whole();
     this.send({ type: "END" });
   }
 
@@ -124,10 +124,11 @@ export abstract class Pages extends Speaker {
   /** Everything up to this word has been read. Those words have left the page, and the picture has grown by as much. */
   private reach(step: number, at: number) {
     while (this.view.game.step < step) {
-      this.stage?.grow(this.view.game.step, 1);
+      const all = this.wordsIn(this.view.game.step).length;
+      this.stage?.read(this.view.game.step, all, all);
       this.send({ type: "NEXT" });
     }
-    this.stage?.grow(step, at / Math.max(1, this.wordsIn(step).length));
+    this.stage?.read(step, at, this.wordsIn(step).length);
     this.set({ at });
   }
 
@@ -174,6 +175,7 @@ export abstract class Pages extends Speaker {
       });
       if (visit !== this.visit) return follower.cancel();
       this.follower = follower;
+      this.reach(this.view.game.step, this.view.at);
       this.set({ reading: true });
     } catch {
       this.set({ notice: "I can’t reach a microphone. Let the storyteller read it to you." });
@@ -254,8 +256,8 @@ export abstract class Pages extends Speaker {
     for (let i = this.view.game.step; i < beats.length; i++) {
       if (i > this.view.game.step) this.send({ type: "NEXT" });
       this.set({ at: 0 });
-      if (!isBook(world)) void this.stage?.build(i);
       if (this.view.skipped) {
+        this.stage?.skip(i);
         await pause(600);
         if (visit !== this.visit) return false;
         continue;
@@ -269,11 +271,12 @@ export abstract class Pages extends Speaker {
         silent = performance.now();
         return pause(slow);
       });
-      const stop = isBook(world) ? this.paintAlong(i, () => (silent ? (performance.now() - silent) / slow : 0)) : () => {};
+      this.reach(i, 0);
+      const stop = this.paintAlong(i, () => (silent ? (performance.now() - silent) / slow : 0));
       await Promise.race([Promise.all([read, pause(3600)]), cut]);
       stop();
       if (visit !== this.visit || !this.view.auto) return false;
-      if (isBook(world)) this.reach(i, this.wordsIn(i).length);
+      this.reach(i, this.wordsIn(i).length);
       while (this.view.held && visit === this.visit) await pause(120);
       await pause(i === beats.length - 1 ? 1500 : 650);
       if (visit !== this.visit || !this.view.auto) return false;

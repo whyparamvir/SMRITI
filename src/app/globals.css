@@ -29,8 +29,6 @@
   --s3: 1.4rem;
   --s4: 2.4rem;
   --edge: 5vw;
-  /* A hundredth of the painting's height, so that words can hang on the picture. */
-  --u: min(1vh, 0.5625vw);
 }
 html {
   /* 16px on a laptop of 1536 by 864, and in proportion everywhere else. */
@@ -161,101 +159,119 @@ canvas {
   font-weight: 400;
 }
 
-/* A word that can be pressed carries a hairline. The one to press carries gold. */
+/* ---- what can be pressed ---- */
+
+/*
+ * One sign each, never two: a capsule is filled, a sign stands in a circle, a word inside a sentence is underlined.
+ * One capsule on each screen is gold. That is the one to press.
+ */
 button,
 select {
   cursor: pointer;
-  padding: 0.35em 0;
+  padding: 0;
   text-shadow: inherit;
-}
-:is(button, select):not(.act, .orb, .card) {
-  background: linear-gradient(var(--hair), var(--hair)) 0 calc(100% - 0.18em) / 100% 1px no-repeat;
-}
-:is(button, select):not(.act, .orb, .card):hover:not(:disabled) {
-  background-image: linear-gradient(currentColor, currentColor);
-}
-button.main:not(.act) {
-  font-size: var(--t-lead);
-  background-image: linear-gradient(var(--mark), var(--mark));
-  background-size: 100% 2px;
-}
-button.main:not(.act):hover:not(:disabled) {
-  background-size: 100% 4px;
 }
 button:disabled,
 [aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
 }
-/* Everything else to press is a sign in a thin ring, with a word or two under it. */
 .icon {
   width: 1.5rem;
   aspect-ratio: 1;
+  flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .acts {
   display: flex;
   flex-wrap: wrap;
-  align-items: start;
-  gap: var(--s3) var(--s4);
+  align-items: center;
+  gap: var(--s2);
 }
 .act {
+  --fill: color-mix(in srgb, var(--fore) 15%, transparent);
   position: relative;
-  display: grid;
-  justify-items: center;
-  gap: var(--s1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: max(3.1rem, 44px);
+  padding: 0 1.4rem;
+  border-radius: 99px;
+  background: var(--fill);
+  font-size: var(--t-body);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.16s, filter 0.16s, scale 0.12s;
+}
+.act:has(.icon) {
+  padding-left: 1.1rem;
+}
+.act:hover:not(:disabled, [aria-disabled="true"]) {
+  --fill: color-mix(in srgb, var(--fore) 28%, transparent);
+}
+.act:active:not(:disabled, [aria-disabled="true"]) {
+  scale: 0.96;
+}
+.act.main {
+  color: #2b1704;
+  background: linear-gradient(#ffdf8e, #eab03a);
+  box-shadow: 0 6px 22px rgb(120 70 10 / 0.32);
+  text-shadow: none;
+}
+.act.main:hover:not(:disabled, [aria-disabled="true"]) {
+  filter: brightness(1.08);
+}
+.act[data-quiet] {
+  width: max(2.9rem, 44px);
+  min-height: 0;
+  aspect-ratio: 1;
   padding: 0;
-  font-size: var(--t-small);
-  line-height: 1.3;
 }
-.act .icon {
-  width: 3.6rem;
-  padding: 1rem;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--hair);
-  background: color-mix(in srgb, var(--halo) 45%, transparent);
-  transition: box-shadow 0.3s, color 0.3s, scale 0.3s;
-}
-.act:hover:not(:disabled) .icon {
-  color: var(--mark);
-  box-shadow: inset 0 0 0 1.5px var(--mark);
-}
-.act.main .icon {
-  color: #2b1704;
-  background: radial-gradient(circle at 36% 30%, #fff3c4, #f0b83e 42%, #b5651d);
-  box-shadow: 0 6px 24px rgb(120 70 10 / 0.35);
-}
-.act.main:hover:not(:disabled) .icon {
-  color: #2b1704;
-  scale: 1.07;
-}
-/* These say what they are when somebody points at them. */
 .act[data-quiet] span {
   position: absolute;
-  top: calc(100% + 0.3rem);
-  width: max-content;
+  top: calc(100% + 0.4rem);
+  font-size: var(--t-small);
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity 0.16s;
   pointer-events: none;
 }
 .act[data-quiet]:is(:hover, :focus-visible) span {
   opacity: 1;
 }
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.link:hover {
+  color: var(--mark);
+}
+/* A list to choose from. The arrow says so. */
 select {
   appearance: none;
   field-sizing: content;
+  min-height: 44px;
+  padding: 0 2.1rem 0 1rem;
+  border-radius: 99px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4ead2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500l6 6 6-6'/%3E%3C/svg%3E") calc(100% - 0.8rem) 50% / 1rem no-repeat;
+  transition: background-color 0.16s;
+}
+select:hover {
+  background-color: color-mix(in srgb, var(--fore) 15%, transparent);
 }
 option {
   color: var(--ink);
   background: var(--bone);
 }
+/* Seen by whoever uses the keyboard. It follows the shape of what it is around. */
 :focus-visible {
   outline: 2px solid var(--mark);
-  outline-offset: 6px;
+  outline-offset: 3px;
 }
 ::placeholder {
   color: inherit;
@@ -281,12 +297,6 @@ option {
   margin-top: var(--s1);
   background: linear-gradient(90deg, transparent, var(--gold), transparent) 0 0 / 40% 100% no-repeat;
   animation: thread 1.8s infinite ease-in-out;
-}
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2) var(--s4);
-  align-items: baseline;
 }
 .marks {
   display: flex;
@@ -330,11 +340,7 @@ option {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: var(--s3);
-}
-.corner .icon {
-  width: 2.7rem;
-  padding: 0.7rem;
+  gap: var(--s1);
 }
 .corner .act:last-child span {
   right: 0;
@@ -342,9 +348,6 @@ option {
 .corner .mark {
   font: 400 2rem / 1.4 var(--display);
   color: #fff6dc;
-}
-.tag {
-  font-style: italic;
 }
 .failed {
   position: absolute;
@@ -357,13 +360,17 @@ option {
   font-size: var(--t-lead);
 }
 
-/* Beside a book, this sign lies on the painting and not on the page. */
-.stage[data-book]:is([data-phase="read"], [data-phase="heard"]) .corner > div {
+/* Beside a page these signs lie on the picture. It is paper or paint by turns, so they bring a ground of their own. */
+.stage[data-screen="world"] .corner > div {
   --halo: rgb(8 6 20 / 0.75);
-  --fore: var(--bone);
-  --hair: rgb(244 234 210 / 0.38);
   color: var(--bone);
-  text-shadow: 0 0 18px rgb(8 6 20 / 0.75), 0 0 3px rgb(8 6 20 / 0.75);
+  text-shadow: 0 0 18px var(--halo), 0 0 3px var(--halo);
+}
+.stage[data-screen="world"] .corner > div .act {
+  background: rgb(24 18 38 / 0.55);
+}
+.stage[data-screen="world"] .corner > div .act:hover {
+  background: rgb(24 18 38 / 0.8);
 }
 
 /* ---- the title ---- */
@@ -385,9 +392,12 @@ option {
   margin-left: 0.012em;
 }
 .title h1 small {
-  font-size: var(--t-lead);
-  letter-spacing: 0.42em;
+  font-size: 1.7rem;
+  letter-spacing: 0.12em;
   color: var(--gold);
+}
+.title .acts {
+  margin-top: var(--s2);
 }
 
 /* ---- the shelves: a painting behind everything, one book large, and covers below ---- */
@@ -415,15 +425,14 @@ canvas {
 .hero {
   height: 57vh;
   padding: 0 var(--edge) var(--s3);
-  width: 46rem;
-  max-width: 52vw;
+  max-width: 58vw;
   display: grid;
   align-content: end;
   gap: var(--s2);
   animation: rise 0.9s both cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .cover .hero {
-  height: 63vh;
+  height: 50vh;
 }
 .hero h2 {
   font-size: calc(var(--t-title) * 1.25);
@@ -437,14 +446,13 @@ canvas {
 .shelves {
   position: relative;
   padding-bottom: var(--s4);
-  background: linear-gradient(transparent, var(--night) 14rem);
+  background: linear-gradient(transparent, var(--night) 10rem);
 }
 .shelves > section {
   padding: var(--s2) var(--edge) var(--s2);
   position: relative;
 }
-.shelves h3,
-.cover h3 {
+.shelves h3 {
   font-size: var(--t-lead);
   line-height: 1.6;
 }
@@ -460,9 +468,6 @@ canvas {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 1.1rem;
-}
-.cover .covers {
-  padding: var(--s1) var(--edge) var(--s4);
 }
 .card {
   position: relative;
@@ -494,7 +499,7 @@ canvas {
   scale: 1.06;
 }
 /* What is forgotten loses its colours first, and then its light. */
-.card:not(.chapter) b {
+.card b {
   filter: saturate(calc(0.12 + 0.88 * var(--life))) brightness(calc(0.5 + 0.5 * var(--life)));
 }
 .card > span {
@@ -541,22 +546,85 @@ canvas {
   width: 2.6rem;
   margin-bottom: 1.2rem;
 }
-/* A chapter is ink on paper until it has been read. */
-.chapter:not([data-done]) b {
+/* The chapters, one under another. The whole line reads, and only the last button does something else. */
+.chapters {
+  padding: var(--s1) calc(var(--edge) - var(--s2)) 0;
+}
+.chapters li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.6rem 11rem minmax(0, 1fr) 10.4rem 10rem;
+  align-items: center;
+  gap: var(--s2) 1.2rem;
+  padding: var(--s2);
+  border-radius: 1rem;
+  transition: background-color 0.16s;
+}
+.chapters li:hover,
+.chapters [data-here] {
+  background: color-mix(in srgb, var(--fore) 7%, transparent);
+}
+.chapters small {
+  font-size: var(--t-body);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.chapters [data-done] small {
+  color: var(--gold);
+  opacity: 1;
+}
+.chapters small .icon {
+  display: block;
+}
+.chapters b {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border-radius: 0.5rem;
+  background: #0d1536 center / cover no-repeat;
+}
+/* It is ink on paper until it has been read. */
+.chapters li:not([data-done], :hover) b {
   filter: grayscale(1) sepia(0.35) contrast(0.85) brightness(0.9);
 }
-.chapter:not([data-done]):hover b {
-  filter: none;
+.chapters b .icon {
+  width: 2.6rem;
+  padding: 0.65rem;
+  border-radius: 50%;
+  fill: currentColor;
+  background: rgb(5 8 23 / 0.7);
+  opacity: 0;
+  transition: opacity 0.16s;
 }
-.chapter small {
-  display: block;
-  font: 400 var(--t-small) / 1.3 var(--read);
-  color: var(--gold);
+.chapters li:hover b .icon {
+  opacity: 1;
 }
-.chapter small .icon {
-  width: 1.1rem;
-  stroke-width: 2.4;
-  vertical-align: middle;
+.chapters h4 {
+  font-family: var(--speak);
+  font-size: var(--t-lead);
+  line-height: 1.3;
+}
+.chapters p {
+  max-width: 46rem;
+  font-size: var(--t-small);
+  opacity: 0.8;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.chapters .act {
+  position: static;
+  width: 100%;
+}
+.chapters .act:nth-last-child(2)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.chapters .act:last-child {
+  position: relative;
 }
 .ahead {
   position: absolute;
@@ -598,10 +666,6 @@ canvas {
 }
 .make > p {
   line-height: 1.6;
-}
-.make p > button {
-  padding: 0;
-  background-position: 0 100%;
 }
 .make textarea {
   field-sizing: content;
@@ -763,20 +827,56 @@ canvas {
   gap: var(--s3);
 }
 .read h2 {
-  font-size: var(--t-small);
-  font-style: italic;
-  opacity: 0.85;
+  font-size: var(--t-body);
+  opacity: 0.8;
 }
 .passage {
   font-size: var(--t-read);
   min-height: 9em;
 }
-.passage span {
-  animation: word 0.9s both;
+/* What has been read is in the picture now. What is being said is written in red. */
+[data-word] {
+  cursor: pointer;
+  transition: opacity 0.9s, color 0.2s;
+}
+[data-read] {
+  opacity: 0.26;
+}
+[data-now] {
+  color: var(--lac);
+}
+/* Spoken words on their way into the picture: gold ink, with a dark rim that reads on paper and on paint. */
+.flight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.flight span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--speak);
+  font-size: 2.3rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #ffe7a6;
+  text-shadow: 0 0 2px #2b1207, 0 0 5px #2b1207, 0 2px 14px rgb(43 18 7 / 0.75);
+  will-change: transform, opacity;
+}
+.flight [data-names] {
+  font-size: 4.6rem;
+  color: #ffcf52;
+}
+/* Words are long in these, and look large. */
+.flight:is(:lang(ta), :lang(ml)) span {
+  font-size: 1.6rem;
+}
+.flight:is(:lang(ta), :lang(ml)) [data-names] {
+  font-size: 3rem;
 }
 .read .notice {
   max-width: 19rem;
-  font-style: italic;
 }
 /* Tamil and Malayalam words are long. Set at this size, they look as large as the others. */
 :is(.passage, .told):is(:lang(ta), :lang(ml)) {
@@ -810,8 +910,9 @@ canvas {
   gap: var(--s3);
 }
 .page header p {
+  display: flex;
+  justify-content: space-between;
   font-size: var(--t-small);
-  font-style: italic;
   opacity: 0.75;
 }
 .page h2 {
@@ -827,32 +928,21 @@ canvas {
   line-height: 1.6;
   animation: rise 0.9s both cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.page .text span {
-  transition: opacity 0.9s;
-  cursor: pointer;
-}
-/* The words that were read have gone into the picture. */
-.page [data-read] {
-  opacity: 0.26;
-}
-.page [data-now] {
-  background: linear-gradient(var(--lac), var(--lac)) 0 92% / 92% 2px no-repeat;
+/* The three ways to go on stand in one row. */
+:is(.page, .read) .acts {
+  flex-wrap: nowrap;
 }
 .page .acts {
-  align-items: center;
-  flex-wrap: nowrap;
   min-height: 5.4rem;
 }
-.page .orb {
+.read .acts {
+  width: max-content;
+}
+:is(.page, .read) .orb {
   width: 4.6rem;
 }
-.page .tell {
+:is(.page, .read) .tell {
   gap: var(--s2);
-}
-.folio {
-  margin-left: auto;
-  font-size: var(--t-small);
-  opacity: 0.7;
 }
 .heard-out {
   left: var(--edge);
@@ -879,24 +969,11 @@ canvas {
   top: 50%;
   translate: 0 -50%;
 }
-/* The river, once it is back, runs under the words. They keep a sheet of paper of their own. */
-.remember::before {
-  content: "";
-  position: absolute;
-  inset: -8rem -7rem -7rem -14rem;
-  z-index: -1;
-  background: rgb(226 214 189 / 0.96);
-  mask:
-    linear-gradient(90deg, #000 72%, transparent),
-    linear-gradient(transparent, #000 7rem calc(100% - 6rem), transparent);
-  mask-composite: intersect;
-}
 .remember h2 {
   font-size: var(--t-ask);
   line-height: 1.28;
 }
 .ask-from {
-  font-style: italic;
   color: var(--lac);
 }
 .told {
@@ -966,6 +1043,11 @@ canvas {
   display: grid;
   align-content: start;
   gap: var(--s3);
+  margin-left: -1rem;
+  padding-left: 1rem;
+}
+.tellings .act {
+  margin-top: var(--s2);
 }
 .book aside div ul {
   padding-left: 1.2rem;
@@ -974,16 +1056,21 @@ canvas {
   display: flex;
   gap: var(--s2);
 }
-.book button:not(:hover) {
-  background-image: linear-gradient(rgb(23 27 31 / 0.2), rgb(23 27 31 / 0.2));
+/* Who the book is open at. */
+.tab {
+  width: 100%;
+  min-height: 44px;
+  margin-left: -1rem;
+  padding: 0 1rem;
+  border-radius: 0.7rem;
+  text-align: left;
+  transition: background-color 0.16s;
 }
-.book [aria-pressed="true"],
-.book [aria-pressed="true"]:hover {
-  background-image: linear-gradient(var(--lac), var(--lac));
-  background-size: 100% 2px;
+.tab:hover {
+  background: rgb(23 27 31 / 0.07);
 }
-.book .group {
-  font-style: italic;
+.tab[aria-pressed="true"] {
+  background: rgb(23 27 31 / 0.13);
 }
 .book input {
   width: 100%;
@@ -1080,12 +1167,6 @@ canvas {
     transform: translateY(1.2rem);
   }
 }
-@keyframes word {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-  }
-}
 @keyframes blow {
   to {
     opacity: 0;
@@ -1127,13 +1208,10 @@ canvas {
   }
 }
 /* Less motion: things fade where they are, and nothing travels. */
-@media (prefers-reduced-motion: reduce) {
-  .stage > :is(section, form):not(.vanish),
+.stage[data-calm] {
+  > :is(section, form):not(.vanish),
   .hero,
   .page .text {
-    animation-name: arrive;
-  }
-  .passage span {
     animation-name: arrive;
   }
   .vanish span {

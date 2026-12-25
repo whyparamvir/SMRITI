@@ -1,5 +1,5 @@
 import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type Ramp, type RGB } from "../paint";
-import { canopy, curve, disc, down, dust, fill, limb, oval, put, shade, skyLetters, strand, through, trace, within, type Bend, type G, type P, type Scene } from "./tools";
+import { canopy, curve, disc, down, dust, fill, hop, limb, oval, put, rock, shade, skyLetters, strand, through, trace, tremble, within, type Bend, type G, type P, type Scene } from "./tools";
 
 /** Draws a half twice, mirrored about x = 0. */
 const both = (g: G, draw: (g: G, d: 1 | -1) => void) => {
@@ -860,21 +860,50 @@ export const aliceScene: Scene = {
 
     // 0: an old tree, the hole among its roots, and Alice falling past the shelves
     const old = ramp("#1a0d28", "#3a2042", "#6a3f56", "#b06f62", "#f0b084");
+    s.name(0, "tree");
     wood(s, [[850, 330, 120], [800, 170, 84], [770, 10, 66], [700, -170, 50]], old, { part: 0, z: -1.9, twist: 0.05 });
     wood(s, [[880, 310, 110], [950, 150, 70], [1010, 0, 48], [1130, -160, 30]], old, { part: 0, z: -1.9, twist: 0.06 });
     wood(s, [[868, 936, 440], [864, 830, 384], [858, 640, 360], [856, 470, 268], [866, 340, 190], [890, 270, 90]], old, { part: 0, z: -1.7 });
     wood(s, [[840, 480, 60], [930, 372, 128], [1080, 344, 94], [1290, 352, 82], [1500, 346, 68], [1680, 306, 50], [1800, 236, 34], [1930, 210, 18]], old, { part: 0, z: -1.5, twist: 0.05 });
     for (const p of [[[780, 830, 110], [720, 900, 80], [650, 950, 40]], [[960, 820, 120], [1040, 890, 74], [1130, 926, 26]], [[880, 870, 110], [905, 915, 66], [950, 934, 24]]] as Bend[][]) wood(s, p, old, { part: 0, z: -1.45, twist: 0.06 });
+    s.rest(0);
     canopy(s, [...crowns(24, curve([660, -40], [1000, -190], [1500, -170], [1960, -110]), 70), ...crowns(9, curve([700, 60], [760, 160], [740, 230]), 60), ...crowns(8, curve([1740, 250], [1840, 190], [1950, 190]), 50)], ramp("#120a22", "#241c44", "#30406a", "#3a6a70"), 21, 84, [18, 30], 0, -1.8, 0.95);
     for (let i = 0; i < 150; i++) s.add({ x: s.range(660, 1170), y: 936 + s.soft() * 16, z: -1.2, size: s.range(16, 26), rot: -1.5 + s.soft() * 0.5, color: ramp("#163f3e", "#2f7a58", "#7aa860")(s.r()), part: 0, sway: 0.4 });
+    s.name(0, "hole");
     letterize(s, well(s), { x: 700, y: 446, w: WELL[0], h: WELL[1], part: 0, z: -1.3, step: 5.5, size: 11.4, sway: 0.05 });
     wood(s, Array.from({ length: 14 }, (_, i): Bend => [865 + Math.cos(i * 0.5236 + 1.6) * 164, 656 + Math.sin(i * 0.5236 + 1.6) * 210, 36 + (i % 3) * 8]), ramp("#2a1430", "#7a4650", "#d08a5c", "#ffd08a"), { part: 0, z: -1.1, twist: 0.07 });
+    s.name(0, "Down");
     strand(s, (t) => [872 + Math.cos(t * 19) * 132 * (1 - t), 690 + Math.sin(t * 19) * 170 * (1 - t)], { part: 0, c: ramp("#d98a4a", "#ffe9b0"), n: 130, size: [7, 14], z: -0.9, width: () => 9, flow: -52, speed: 0.22, glow: 0.4 });
+    s.name(0, "fell", { from: [0, -420], live: rock(7, 16, 24, 0.16), then: [{ cue: "wonder", over: 6, to: [0, 60], size: 0.62, live: rock(5, 24, 20, 0.5) }] });
     set(0, falling, FALLING, 760, 484, -0.7, 0.78, { turn: 0.24, sway: 0.4, step: 5, faces: [[96, 112, 90, 92]] });
+    s.name(0, "Rabbit", {
+      from: [620, 0],
+      live: hop(22, 0.5, 0.05),
+      then: [
+        { cue: "staring", live: rock(3, 2, 2, 0.03) },
+        { cue: "late", live: hop(26, 0.36, 0.07) },
+        { cue: "popped", over: 1.5, to: [-210, -60], size: 0.3, turn: -0.5 },
+        { cue: "hole", over: 0.7, gone: 1 },
+      ],
+    });
     shade(s, 0, 1100, 868, 96, 10, 0.4, "#0c1420");
     set(0, rabbit, RABBIT, 984, 574, 0.8, 0.9, { step: 4.8, faces: [[0, 118, 70, 76], [42, 66, 88, 72]] });
 
     // 1: the pool of tears, the bottle, and a door with a golden key
+    // She is only there in the telling, first too big and then too small.
+    s.name(1, "Alice", {
+      passing: true,
+      from: [260, 0],
+      live: rock(3, 3, 2, 0.02),
+      then: [
+        { cue: "shrank", over: 2.2, to: [-60, 190], size: 0.3 },
+        { cue: "grow", over: 2.6, to: [40, -190], size: 1.75 },
+        { cue: "cried", over: 1.2, live: tremble(3) },
+        { cue: "pool", over: 2, gone: 1 },
+      ],
+    });
+    set(1, falling, FALLING, 930, 560, 1.5, 0.9, { step: 5, faces: [[96, 112, 90, 92]] });
+    s.name(1, "tears", { from: [0, 160] });
     for (let r = 0; r < 17; r++) {
       const t = r / 16;
       const half = Math.sqrt(1 - (t * 2 - 1) ** 2) * 285 + 14;
@@ -887,29 +916,46 @@ export const aliceScene: Scene = {
         if (!edge && s.r() < 0.7) s.add({ x, y, z: 0.6, size: 24, rot: s.soft() * 0.1, color: ramp("#5ab4d0", "#235f9f", "#173a78")(t + s.soft() * 0.1), part: 1, sway: 0.2 });
       }
     }
+    s.rest(1);
     disc(s, 772, 884, 120, ramp("#fff2b0", "#f0b45a", "#a85a5a"), 1, 0.5, { size: 14, gap: 16, alpha: 0.24, glow: 0.6 });
+    s.name(1, "door");
     set(1, door, DOOR, 722, 806, 0.9, 0.8, { step: 5 });
+    s.name(1, "bottle", { from: [0, -260], live: rock(4, 2, 2, 0.05) });
     set(1, bottle, BOTTLE, 846, 790, 1.2, 0.94, { step: 5.6, faces: [[6, 160, 158, 100]] });
+    s.name(1, "key", { from: [-60, -300], live: rock(5, 3, 7, 0.14) });
     set(1, key, KEY, 722, 990, 1.3, 0.8, { turn: -0.24, step: 4 });
+    s.name(1, "swimming", { from: [360, 0], live: rock(4.4, 14, 7, 0.06) });
     set(1, swimming, SWIMMING, 1000, 910, 1.4, 1, { step: 5.2, faces: [[72, 26, 82, 86]] });
 
     // 2: the Cat. Its body is thin paint, and its grin is thick
     const [cx, cy, ck] = [958, -46, 0.96];
+    // It goes as it does in the book, from the end of its tail. In the finished picture it comes and goes.
+    const lies = rock(8, 3, 2, 0.012, 0.008);
+    s.name(2, "cat", { live: lies, after: (t) => [...(lies(t).slice(0, 4) as [number, number, number, number]), Math.min(1, Math.max(0, (Math.sin(t * 0.262 - 1.6) - 0.4) * 2.4))], fades: [1, 0.2], then: [{ cue: "vanished", over: 8, gone: 1 }] });
     set(2, tabby, CAT, cx, cy, -0.6, ck, { step: 7.2, size: 15, alpha: 0.8, faces: [[114, 104, 108, 94], [250, 98, 108, 92]] });
+    s.name(2, "grinned", { live: rock(8, 3, 2, 0.02, 0.02), then: [{ cue: "hung", over: 3, size: 1.12, live: rock(6, 8, 6, 0.05) }] });
     const teeth = s.marks.length;
     letterize(s, (g) => (g.scale(ck, ck), put(g, 236, 226, 1, -0.06, (g) => put(g, 0, 10, 1, 0, smile()))), { x: cx, y: cy, w: CAT[0] * ck, h: CAT[1] * ck, part: 2, z: -0.4, step: 4.1, size: 9.3, sway: 0.08, glow: 0.25, fine: true });
     thin(teeth);
     for (const d of [-1, 1]) for (const [y0, y1] of [[-2, -44], [12, 6], [26, 62]]) strand(s, curve([1185 + d * 78, 172 + y0], [1185 + d * 150, 172 + (y0 + y1) / 2 - 8], [1185 + d * 226, 172 + y1 - d * 12]), { part: 2, c: ramp("#e8d6b0", "#fffbe8"), n: 22, size: [8, 11], z: -0.25 });
+    s.rest(2);
     canopy(s, [...crowns(7, curve([1010, 330], [1200, 372], [1420, 366]), 16), ...crowns(9, curve([1500, 350], [1700, 310], [1880, 210]), 30)], ramp("#3a2a58", "#7a4a6a", "#d98a4a", "#ffcf6a", "#fff0b0"), 13, 40, [11, 19], 2, -0.3);
 
     // 3: tea. The three crowd together at the far end, and the table runs crookedly up to them
+    s.name(3, "table");
     shade(s, 3, 1370, 940, 210, 14, -0.2, "#0c1420");
+    s.name(3, "Hare", { from: [-180, 0], live: rock(2.6, 3, 4, 0.05) });
     set(3, hare, [HARE[0], 330], 1176, 442, 0, 0.74, { step: 4.7, faces: [[64, 142, 116, 118]] });
+    s.name(3, "Hatter", { from: [220, 0], live: rock(3.4, 5, 2, 0.045) });
     set(3, hatter, [HATTER[0], 396], 1312, 384, 0.1, 0.74, { step: 4.7, faces: [[96, 146, 92, 98], [232, 130, 84, 84]] });
+    s.name(3, "table");
     set(3, chairs, TEA, 1120, 628, -0.05, 1, { step: 5.6 });
     letterize(s, table, { x: 1120, y: 628, w: TEA[0], h: TEA[1], part: 3, z: 0.3, step: 7.4, size: 15.4, sway: 0.05, outline: NIGHT });
+    s.name(3, "cups", { live: rock(1.7, 1, 1.5, 0.004) });
     set(3, service, TEA, 1120, 628, 0.4, 1, { step: 4.4, sway: 0.05 });
+    s.name(3, "Dormouse", { live: rock(5, 1, 2, 0.02, 0.03) });
     set(3, dormouse, DORMOUSE, 1256, 582, 0.45, 0.8, { step: 4.6, faces: [[18, 78, 100, 52]] });
+    s.rest(3);
     for (const [a, b] of [[0.62, 0.08], [0.26, 0.76]]) {
       const [x, y, k] = place(a, b);
       disc(s, 1120 + x, 628 + y - 82 * k, 95 * k, ramp("#fff2b0", "#f6a13a", "#a84a5a"), 3, 0.45, { size: 13, gap: 15, alpha: 0.2, glow: 0.8 });
@@ -918,13 +964,19 @@ export const aliceScene: Scene = {
     strand(s, curve([1290, 740], [1260, 690], [1330, 660], [1300, 600]), { part: 3, c: ramp("#cbb8dc", "#fff6ff"), n: 30, size: [10, 18], z: 0.7, width: (t) => 4 + t * 12, flow: 46, speed: 0.2, alpha: 0.5 });
 
     // 4: the Queen, her roses, and the paint still wet
+    s.rest(4);
     shade(s, 4, 1740, 938, 170, 13, 0.2, "#0c1420");
     const leaves = ramp("#17503f", "#3f8a4c", "#b4d468");
     for (let i = 0; i < 170; i++) s.add({ x: 1876 + s.soft() * 70, y: 600 + s.soft() * 150, z: 0.74, size: s.range(16, 25), rot: s.r() * 6, color: leaves(s.r()), part: 4, sway: 0.8 });
+    s.name(4, "roses", { live: rock(5, 3, 2, 0.05) });
     for (const [x, y, p] of [[1862, 516, 0], [1906, 584, 1], [1846, 612, 0.4], [1890, 676, 0]]) set(4, (g) => put(g, 30, 30, 1, x, rose(p)), [60, 60], x - 45, y - 45, 0.78, 1.5, { step: 4.5, size: 9.4, sway: 0.3 });
+    s.name(4, "red");
     for (let i = 0; i < 22; i++) s.add({ x: 1846 + s.soft() * 34, y: 690 + s.r() * 20, z: 0.8, size: s.range(9, 15), rot: s.soft() * 0.4, color: ramp("#a8122c", "#ff4a44")(s.r()), part: 4, flow: [0, 80], speed: 0.2 });
+    s.name(4, "Queen", { from: [240, 0], live: rock(4, 3, 2, 0.015, 0.006), then: [{ cue: "stamped", live: hop(24, 0.34, 0.03) }, { cue: "face", live: tremble(3) }] });
     set(4, queen, QUEEN, 1536, 398, 0.7, 0.96, { step: 6.6, faces: [[158, 112, 130, 150], [0, 206, 70, 64]] });
+    s.name(4, "flamingos", { from: [-160, 60], live: rock(2.2, 6, 5, 0.09) });
     set(4, flamingo, FLAMINGO, 1516, 690, 0.8, 0.74, { step: 4.6, faces: [[20, 14, 78, 70]] });
+    s.name(4, "gardeners", { from: [220, 0], live: rock(2.4, 3, 2, 0.04) });
     set(4, gardener, GARDENER, 1796, 716, 0.95, 0.76, { step: 4.8, faces: [[54, 20, 74, 68]] });
 
     // 5: the whole pack in the air, and Alice asleep under it on the river bank
@@ -934,24 +986,23 @@ export const aliceScene: Scene = {
       const [x, y] = arc(t);
       const k = 1 - t * 0.52;
       const flat = 0.45 + Math.abs(Math.cos(i * 1.9)) * 0.55;
+      s.name(5, i < 4 ? "Cards" : i < 9 ? "flew" : "whirling", { from: [(960 - x) * 0.7, 500], live: rock(3 + (i % 4), 16, 20, 0.3) });
       set(5, (g) => put(g, 80, 80, 1, i * 2.4, (g) => (g.scale(flat, 1), g.translate(-50, -70), card(SUITS[i % 4], i % 7 === 3)(g))), [160, 160], x - 80 * k + (i % 3 - 1) * 34, y - 80 * k + ((i * 2) % 3 - 1) * 26, i % 2 ? 1 : -0.9, k, { step: 4.7 + k * 1.2, sway: 0.25 });
     }
+    s.name(5, "whirling");
     strand(s, arc, { part: 5, c: ramp("#d9a93f", "#ffe9b0", "#fffaf0"), n: 240, size: [8, 16], z: 0.4, width: (t) => 70 - t * 40, flow: 90, speed: 0.22, alpha: 0.8 });
+    s.rest(5);
     // The bank, where the grass is long
     for (let x = 1236; x < 1960; x += 6)
       for (let r = 0; r < 5; r++) {
         const y = 1014 + r * 17 - Math.sin((x - 1236) * 0.0046) * 26;
         s.add({ x: x + s.soft() * 5, y, z: 1.3, size: s.range(15, 23), rot: r ? s.soft() * 0.4 : -1.4 + s.soft() * 0.5, color: ramp("#a4c45c", "#4f8a4c", "#1f5a48", "#143a40")(r / 5 + s.soft() * 0.14), part: 5, sway: 0.5 });
       }
+    s.name(5, "woke", { live: rock(6, 0, 1, 0.006, 0.01) });
     set(5, asleep, ASLEEP, 1290, 872, 1.6, 0.95, { step: 6.2, faces: [[96, 70, 116, 112]] });
+    s.name(5, "leaves");
     for (let i = 0; i < 80; i++) s.add({ x: s.range(1260, 1700), y: s.range(810, 960), z: 1.9, size: s.range(11, 20), rot: s.r() * 6, color: hex(s.pick(["#e2572e", "#f0a83c", "#c23a3a", "#ffd98a"])), part: 5, flow: [-60, 90], speed: 0.09, sway: 1.4 });
     return s;
-  },
-  drift(part, t) {
-    if (part !== 2) return [0, 0];
-    // Every 24 seconds the Cat goes, and its grin stays
-    const gone = Math.min(1, Math.max(0, (Math.sin(t * 0.262 - 1.6) - 0.4) * 2.4));
-    return [Math.sin(t * 0.31) * 3, Math.sin(t * 0.52) * 3 + gone * 6, 1 - gone];
   },
   emblem(s, part) {
     const line = "#3a4f97";

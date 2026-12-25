@@ -7,30 +7,10 @@
  */
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { register } from "node:module";
+import { load } from "./app.mjs";
 
-// Let Node load the app's TypeScript as it is, so the questions tested are the ones in recall.ts.
-register(
-  `data:text/javascript,${encodeURIComponent(`
-    import { readFile } from "node:fs/promises";
-    import { createRequire } from "node:module";
-    const ts = createRequire(${JSON.stringify(import.meta.url)})("typescript");
-    export async function resolve(name, ctx, next) {
-      if (name === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
-      const bare = name.startsWith(".") && !/\\.[a-z]+$/.test(name);
-      return next(bare ? name + ".ts" : name, ctx);
-    }
-    export async function load(url, ctx, next) {
-      if (!url.startsWith("file:") || !url.endsWith(".ts")) return next(url, ctx);
-      const { outputText } = ts.transpileModule(await readFile(new URL(url), "utf8"), {
-        compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-      });
-      return { format: "module", source: outputText, shortCircuit: true };
-    }
-  `)}`,
-);
-const { KNOWN_AT, WRONG_AT, scoreRetelling, verdict } = await import("../src/lib/recall.ts");
-const { WORLDS } = await import("../src/lib/worlds.ts");
+const { KNOWN_AT, WRONG_AT, scoreRetelling, verdict } = await load("lib/recall.ts");
+const { WORLDS } = await load("lib/worlds.ts");
 
 const RAW = new URL("../bench/raw.json", import.meta.url);
 const VERDICTS = ["remembered", "missing", "wrong"];

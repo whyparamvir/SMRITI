@@ -26,6 +26,10 @@ export type Voice = (typeof VOICES)[number];
 export type Verdict = "remembered" | "missing" | "wrong";
 export type Score = { known: number; wrong: number; verdict: Verdict };
 
+export const DOES = ["jump", "run", "leave", "fly", "fall", "fight", "tremble", "grow", "shrink", "spin", "vanish"] as const;
+/** The word of a passage that brings something into the picture, and those that make it act. All are written as they stand there. */
+export type Cue = { word?: string; deeds?: { at: string; does: (typeof DOES)[number] }[] };
+
 export type Beat = {
   id: string;
   /** What the reader reads. */
@@ -39,6 +43,8 @@ export type Beat = {
   asker: Voice;
   /** Silhouettes to paint, for worlds made from a pasted page. */
   emoji?: string[];
+  /** For each of them, the word that names it, and what it does at which words. */
+  cues?: Cue[];
   /** Where this thing is in the reader's drawing: left, top, right, bottom, from 0 to 1. */
   box?: [number, number, number, number];
 };

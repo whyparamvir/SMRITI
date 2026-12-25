@@ -1,6 +1,8 @@
 const PATHS = {
   sound: "M4 9.5v5h3.2l4.8 4v-13l-4.8 4z M15.3 9.2a4 4 0 0 1 0 5.6 M18 6.7a7.5 7.5 0 0 1 0 10.6",
   silent: "M4 9.5v5h3.2l4.8 4v-13l-4.8 4z M15.6 9.6l5 5 M20.6 9.6l-5 5",
+  motion: "M3.500 9c3-3.400 5.700-3.400 8.500 0s5.500 3.400 8.500 0 M3.500 15.500c3-3.400 5.700-3.400 8.500 0s5.500 3.400 8.500 0",
+  still: "M3.500 9h17 M3.500 15.500h17",
   back: "M20 12H5 M11.2 5.6 4.8 12l6.4 6.4",
   next: "M4 12h15 M12.8 5.6 19.2 12l-6.400 6.400",
   read: "M12 6.600C10 5.100 7 4.600 3.600 5v13.200c3.400-.4 6.400.1 8.400 1.600 2-1.500 5-2 8.400-1.600V5C17 4.600 14 5.100 12 6.600z M12 6.600v13.200",
@@ -33,11 +35,11 @@ export const Icon = ({ name }: { name: IconName }) => (
   </svg>
 );
 
-type Props = { name: IconName; label: string; onClick?: () => void; main?: boolean; disabled?: boolean; pressed?: boolean; submit?: boolean; quiet?: boolean };
-/** A round button with a sign and one or two words. A `quiet` one keeps its words until somebody points at it. */
+type Props = { name?: IconName; label: string; onClick?: () => void; main?: boolean; disabled?: boolean; pressed?: boolean; submit?: boolean; quiet?: boolean };
+/** Everything to press, but for the orb and the covers. One on each screen is `main`. A `quiet` one is only a sign, and says its name when pointed at. */
 export const Act = ({ name, label, onClick, main, disabled, pressed, submit, quiet }: Props) => (
   <button type={submit ? "submit" : "button"} className={main ? "act main" : "act"} onClick={onClick} disabled={disabled} aria-pressed={pressed} data-quiet={quiet ? "" : undefined}>
-    <Icon name={name} />
+    {name && <Icon name={name} />}
     <span>{label}</span>
   </button>
 );

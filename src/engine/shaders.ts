@@ -1,5 +1,5 @@
 import { ATLAS_SIDE } from "./glyphs";
-import { CAMERA, MEMORIES, PARTS, SCENERY } from "./paint";
+import { CAMERA, MEMORIES, PARTS, SCENERY, THINGS } from "./paint";
 
 /** Atlas pixels per glyph. */
 export const CELL = 96;
@@ -47,12 +47,14 @@ const WASH = /* glsl */ `
 uniform vec4 uWash[${PARTS}];
 uniform float uPaint, uClear;
 uniform vec3 uMargin;
-/** The left of the sheet can stay a bare page, to read from or to remember on: its right edge, its foot, and how softly it ends. */
+/** The left of the sheet can stay a bare page, to read from or to remember on: its right edge, how softly it ends, and how far from it the scenery is still thin. */
 float blank(vec2 p, float edge){
-  return uClear * smoothstep(uMargin.x, uMargin.x - uMargin.z, p.x + edge * .35 * uMargin.z) * smoothstep(uMargin.y - .5, uMargin.y, p.y + edge * .1);
+  return uClear * smoothstep(uMargin.x, uMargin.x - uMargin.y, p.x + edge * .35 * uMargin.y);
 }
 /** The ragged outline of a wash. */
 float ragged(vec2 p){ return (fbm(p * .55 + 3.) - .5) * 2.6 + (noise(p * 3.1) - .5) * .5; }
+/** The same outline without its finest teeth, for letters, which are larger than those. */
+float roughly(vec2 p){ p = p * .55 + 3.; return (.5 * noise(p) + .25 * noise(p * 2.03 + 17.1) - .39) * 2.6; }
 float painted(vec2 p, float edge){
   float all = smoothstep(-.35, .35, uPaint * 3.4 - 1.7 + edge * .55 + p.y * .1 * (1. - uPaint));
   if (uPaint <= .001) all = 0.;
@@ -73,13 +75,21 @@ in vec4 aHome;   // x, y, z, size
 in vec4 aLook;   // r, g, b, alpha
 in vec4 aMisc;   // rotation, glyph, part, sway
 in vec4 aFlow;   // dx, dy, speed, glow
+in vec4 aCue;    // thing, its turn in the painting, and the place it bursts from
 uniform mat4 viewMatrix, projectionMatrix;
 uniform float uTime, uVoice, uKeep, uFade;
 uniform vec4 uParts[${PARTS}];   // formed, gone, wrong, flash
 uniform vec4 uPlace[${PARTS}];   // offset, scale
 uniform float uPhase[${PARTS}];
-uniform float uBrush, uHurt;
-/** 1 for someone who asked for less motion: letters fade where they stand. */
+/** What a thing is doing: how far it has moved and turned, and how much of it is painted. Then its middle, its size, and how much colour it has of its own. */
+uniform vec4 uThing[${THINGS}];
+uniform vec4 uPivot[${THINGS}];
+/** How much of a thing has vanished, and the side it begins with. */
+uniform vec3 uGone[${THINGS}];
+/** 1 while someone reads, and the picture is painted word by word. */
+uniform float uBrush;
+uniform float uHurt;
+/** 1 for someone who asked for less motion: nothing crosses the screen. */
 uniform float uCalm;
 uniform vec4 uHand;   // where the reader's hand is, how strongly it stirs, and which way it moves
 uniform float uInk[${PARTS}];
@@ -112,12 +122,22 @@ void main(){
   // How far this letter has formed, and how far the wind has taken it.
   // A few letters stay, mostly those of the dark contours, as the outline of what was here.
   float f = clamp(st.x * 1.7 - h1 * .5 - h2 * .2, 0., 1.);
-  // A part that is painted while someone reads grows from one side, like a line being written.
-  if (uBrush > 0. && part < ${MEMORIES}) f = clamp(st.x * 6. - 5. * mix(clamp(.5 + .5 * (aHome.x - uWash[part].x) / max(uWash[part].w, .1), 0., 1.), h1, .45), 0., 1.);
+  // While someone reads, a thing opens at its word, and the rest of the part follows the brush.
+  int thing = int(aCue.x + .5);
+  vec4 move = uThing[thing];
+  vec3 gone = uGone[thing];
+  if (gone.x > .999) return;
+  bool brushed = uBrush > 0. && part < ${MEMORIES};
+  if (brushed) {
+    float wet = thing < ${PARTS} ? .07 : .6;
+    f = min(f, clamp((move.w * (1. + wet) - aCue.y) / wet, 0., 1.));
+  }
   float stays = step(h4, mix(.38, .09, smoothstep(.07, .16, dot(aLook.rgb, vec3(.3, .59, .11)))));
   float g = clamp(st.y * 1.9 - (.45 - aHome.x * .045) - h1 * .45, 0., 1.) * (1. - stays);
   float loose = smoothstep(.35, 1., g);
   alpha *= smoothstep(0., .1, f) * mix(1., h3 < .07 ? .5 : 0., loose) * mix(1., .42, stays * smoothstep(.2, 1., st.y));
+  // The scenery thins out towards the page, so that it has no edge once the page is gone.
+  if (part == ${SCENERY} && uMargin.z > 0.) alpha *= smoothstep(uMargin.x, uMargin.x + uMargin.z, aHome.x + .3 + (h2 - .5) * 1.8);
   if (alpha < .01) return;
 
   // Fewer lamps that evening: a negative speed marks a lamp that goes out as the last part comes.
@@ -131,17 +151,32 @@ void main(){
   }
   home.xy += aMisc.w * .045 * vec2(sin(uTime * .8 + home.x * .7 + h1 * 6.), cos(uTime * .65 + home.y * .8 + h2 * 6.));
 
-  // Forming: letters lift off the lines of the page and fly to what they describe.
+  // Every thing has a life of its own: it walks in, breathes, swims or flies.
+  vec4 pivot = uPivot[thing];
+  vec2 arm = (home.xy - pivot.xy) * pivot.z;
+  float leaves = 0.;
+  if (gone.x > 0.) {
+    float side = dot(gone.yz, gone.yz) > 0. ? dot((aHome.xy - pivot.xy), gone.yz) + (h1 - .5) * .3 : h1 * 2. - 1.;
+    leaves = smoothstep(-.22, .05, side - 1.25 + 2.55 * gone.x);
+    alpha *= 1. - leaves;
+  }
+  home.xy = pivot.xy + move.xy + vec2(cos(move.z) * arm.x - sin(move.z) * arm.y, sin(move.z) * arm.x + cos(move.z) * arm.y);
+  size *= pivot.z;
+
+  // Forming: letters burst out of the word that was spoken, or lift off the lines of a page, and fly to what they describe.
   vec3 pos = home;
-  float turn = aMisc.x;
+  float turn = aMisc.x + move.z;
   if (uCalm > 0.) alpha *= f;
-  if (f < 1. && uCalm < 1.) {
+  if (f < 1. && (brushed || uCalm < 1.)) {
     float fe = 1. - pow(1. - f, 3.);
-    vec3 page = vec3(uPage.x + (h2 - .5) * uPage.z, uPage.y + (floor(h3 * 7.) / 6. - .5) * uPage.w, 1.5);
-    pos = mix(page, home, fe) + drift(home * .8 + h4 * 5., uTime + h1 * 9.) * f * (1. - f) * 3.4;
+    vec3 page = brushed ? vec3(aCue.zw + move.xy + vec2((h2 - .5) * 2.4, (h3 - .5) * .5), .6) : vec3(uPage.x + (h2 - .5) * uPage.z, uPage.y + (floor(h3 * 7.) / 6. - .5) * uPage.w, 1.5);
+    pos = mix(page, home, fe) + drift(home * .8 + h4 * 5., uTime + h1 * 9.) * f * (1. - f) * mix(3.4, 1., uCalm);
     turn += (1. - fe) * (h4 - .5) * 9.;
     size *= mix(.6, 1., fe);
   }
+
+  // What vanishes goes like smoke.
+  if (leaves > 0.) pos += drift(home * 1.3, uTime * .8 + h2 * 6.) * leaves * .55 + vec3(0., .5 * leaves * leaves, 0.);
 
   // Forgetting: the edge facing the wind goes first.
   if (g > 0. && uCalm < 1.) {
@@ -168,9 +203,16 @@ void main(){
   float light = dot(c, vec3(.3, .59, .11));
   float dry = 0.;
   if (uPaint < .999 || uClear > .001) {
-    if (uInk[part] > 0.) dry = min(uInk[part], 1. - painted(home.xy, ragged(home.xy)));
-    float gap = blank(aHome.xy, 0.);
-    alpha *= 1. - gap * .93;
+    if (uInk[part] > 0. && pivot.w < 1.) dry = min(uInk[part], 1. - painted(home.xy, roughly(home.xy))) * (1. - pivot.w);
+    vec2 seen = aHome.xy;
+    if (brushed) {
+      // In a close-up, what is nearer than the sheet is seen elsewhere. The page covers it where it is seen.
+      vec3 eye = -transpose(mat3(viewMatrix)) * viewMatrix[3].xyz;
+      vec3 lies = pos * uPlace[part].w + uPlace[part].xyz;
+      seen = eye.xy + (lies.xy - eye.xy) * eye.z / (eye.z - lies.z);
+    }
+    float gap = blank(seen, 0.);
+    alpha *= 1. - gap * (brushed ? 1. : .93);
     dry = max(dry, gap);
     vec3 ink = mix(vec3(.075, .09, .105), vec3(.56, .575, .55), smoothstep(.05, 1., light));
     // Pale scenery, such as the sheet a drawing was made on, stays pale: ink never darkens blank paper.
@@ -190,6 +232,8 @@ void main(){
   // The rest of the world dims around a broken part, so nobody needs to see red to find it.
   c *= 1. - uHurt * (1. - st.z) * (1. - dry) * .55;
   c = mix(c, vec3(1., .86, .5), st.w * (.45 + .4 * h2));
+  // What has just been spoken is still gold.
+  if (brushed) c = mix(vec3(.80, .50, .12), c, smoothstep(.3, 1., f));
   c = mix(c, vec3(.55, .65, .9) * (light + .15), dim * .75);
 
   pos = pos * uPlace[part].w + uPlace[part].xyz;
@@ -347,7 +391,7 @@ precision highp float;
 in vec2 vUv;
 out vec4 color;
 uniform sampler2D uMap, uBlur;
-uniform float uTime, uBloom, uAspect, uRead;
+uniform float uTime, uBloom, uAspect;
 uniform vec2 uSize;
 ${NOISE}
 void main(){
@@ -355,7 +399,6 @@ void main(){
   c += texture(uBlur, vUv).rgb * uBloom;
   vec2 d = (vUv - .5) * vec2(uAspect / 1.78, 1.);
   c *= 1. - smoothstep(.42, .98, length(d)) * .5;
-  c *= 1. - uRead * smoothstep(.42, .0, vUv.x) * .5;
   // Grain of hand-made paper, fixed to the sheet, plus the slightest shimmer.
   vec2 g = vUv * uSize;
   float grain = noise(g * .72) * .6 + hash(floor(g) + floor(uTime * 8.)) * .4;

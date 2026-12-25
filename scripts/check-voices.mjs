@@ -4,15 +4,16 @@
 //   node --env-file=.env scripts/check-voices.mjs demo-1 ...  only these recordings
 //   node --env-file=.env scripts/check-voices.mjs --scores    only the demo scores
 import { existsSync, readFileSync } from "node:fs";
-import { CLIPS, load, pool } from "./voices.mjs";
+import { load } from "./app.mjs";
+import { CLIPS, pool } from "./voices.mjs";
 
 const SAME = 0.9; // share of letters that must match
 const DRIFT = 0.4; // how far a clip's speed may be from the usual
 
-const { transcribe } = await load("sarvam.ts");
-const { scoreAnswer, scoreRetelling } = await load("recall.ts");
-const { WORLDS } = await load("worlds.ts");
-const { DEMO } = await load("demo.ts");
+const { transcribe } = await load("lib/sarvam.ts");
+const { scoreAnswer, scoreRetelling } = await load("lib/recall.ts");
+const { WORLDS } = await load("lib/worlds.ts");
+const { DEMO } = await load("lib/demo.ts");
 
 const letters = (s) => s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 

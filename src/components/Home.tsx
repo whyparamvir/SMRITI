@@ -25,14 +25,20 @@ export function Title({ v, d }: { v: View; d: Director }) {
       <p className="line">In 2126, books don’t burn. They’re forgotten.</p>
       <p>{fading ? `“${world.title}” is fading. Tell it once more.` : "Read a book aloud, and it paints itself."}</p>
       {v.ready ? (
-        <div className="row">
-          <button className="main" onClick={d.goHome} autoFocus>
-            {fading ? "Bring it back" : "Enter"}
-          </button>
-          <button onClick={() => void d.watch()}>Watch it happen</button>
+        <div className="acts">
+          <Act main label={fading ? "Bring it back" : "Enter"} onClick={d.goHome} />
+          <Act name="play" label="Watch it happen" onClick={() => void d.watch()} />
         </div>
       ) : (
         <p className="busy">Gathering the letters</p>
+      )}
+      {v.calm && (
+        <p className="quiet">
+          Your computer asks for less motion, so the pictures stay calm.{" "}
+          <button className="link" onClick={d.toggleMotion}>
+            Show all of it
+          </button>
+        </p>
       )}
     </section>
   );
@@ -53,7 +59,7 @@ export function Hero({ v, d, children }: { v: View; d: Director; children?: Reac
       <p className="line">{memory ? dueText(memory, v.now, v.ahead) : world.subtitle}</p>
       <div className="acts">
         {due && <Act main name="memory" label="Remember" disabled={v.moving} onClick={() => void d.recallIt()} />}
-        <Act main={!due} name="read" label={begun ? "Go on" : "Read"} disabled={v.moving} onClick={() => void d.open("read")} />
+        <Act main={!due} name="read" label={begun ? "Continue" : "Read"} disabled={v.moving} onClick={() => void d.open("read")} />
         {children}
       </div>
     </header>

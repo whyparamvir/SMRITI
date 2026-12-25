@@ -1,6 +1,5 @@
-import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type Ramp } from "../paint";
-import { canopy, curve, disc, down, dust, fill, gold, limb, oval, put, strand, water, type G, type P, type Scene } from "./tools";
-
+import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type Live, type Ramp } from "../paint";
+import { breathe, canopy, curve, disc, down, dust, fill, gold, hop, limb, oval, put, rock, strand, tremble, water, type G, type P, type Scene } from "./tools";
 
 const SKIN = "#f2b48a";
 const NIGHT = "#0b1030";
@@ -89,6 +88,19 @@ export const peter: Draw = (g) => {
   oval(g, 70, 47, 10, 11, SKIN, -0.4);
   for (const [x, y] of [[60, 36], [68, 32], [77, 34]]) limb(g, [[70, 46], [x, y]], 5, SKIN);
   put(g, 164, 64, 1, 0.16, head("wild", "grin", [-1, 0]));
+};
+
+/** A blade in a hand at x, y, its point at u, v. */
+const blade = (g: G, x: number, y: number, u: number, v: number) => {
+  limb(g, [[x, y], [(x + u) / 2 + 6, (y + v) / 2 + 8], [u, v]], 10, "#8f9cb8");
+  limb(g, [[x, y], [(x + u) / 2 + 5, (y + v) / 2 + 6], [u, v]], 4, "#ffffff");
+  limb(g, [[x + 1, y - 16], [x + 17, y + 4]], 7, "#ffd45a");
+};
+/** 340 x 210. Peter, with a sword in his hand. */
+const FENCER: P = [340, 210];
+const fencer: Draw = (g) => {
+  blade(g, 232, 88, 330, 52);
+  peter(g);
 };
 
 /** A nightgown that the wind has filled. */
@@ -274,6 +286,23 @@ export const hook: Draw = (g) => {
   limb(g, [[104, 34], [126, 24], [150, 32]], 4, "#4f5fa8");
 };
 
+/** 350 x 350. The Captain, with his cutlass drawn. */
+const CORSAIR: P = [350, 350];
+const corsair: Draw = (g) => {
+  blade(g, 230, 112, 338, 66);
+  hook(g);
+};
+
+/** A small open hand around 0, 0, its thumb to the right. */
+const palm =
+  (skin: string, cuff: string): Draw =>
+  (g) => {
+    limb(g, [[0, 16], [0, 28]], 21, cuff);
+    for (let i = 0; i < 4; i++) limb(g, [[-9 + i * 6, 0], [-14 + i * 9, -22 + Math.abs(i - 1.4) * 4]], 7, skin);
+    limb(g, [[8, 10], [21, -1]], 7, skin);
+    oval(g, 0, 6, 13, 14, skin);
+  };
+
 /** 320 x 130. A rowing boat, its bow to the left. */
 export const BOAT: P = [320, 130];
 export const boat: Draw = (g) => {
@@ -282,9 +311,9 @@ export const boat: Draw = (g) => {
   limb(g, [[8, 10], [150, 62], [312, 26]], 9, "#dca05c");
 };
 
-/** 640 x 260, facing left. A crocodile with a clock inside it. */
-const TICKER: P = [640, 260];
-const ticker: Draw = (g) => {
+/** 640 x 260, facing left. A crocodile that has tasted a hand. */
+const BEAST: P = [640, 260];
+const beast: Draw = (g) => {
   const [rim, top, mid, low] = ["#dcefc4", "#8db573", "#2f7a6c", "#0f3448"];
   limb(g, [[258, 196], [230, 224], [196, 232]], 28, low);
   limb(g, [[468, 188], [498, 222], [530, 226]], 28, low);
@@ -307,18 +336,11 @@ const ticker: Draw = (g) => {
   g.strokeStyle = rim;
   g.stroke(body);
   g.restore();
-  // The clock ticks so hard that it shines through
+  // The clock will shine through here
   const light = g.createRadialGradient(330, 146, 30, 330, 146, 78);
   light.addColorStop(0, "#ffb52e");
   light.addColorStop(1, "#ffb52e00");
   oval(g, 330, 146, 78, 74, light);
-  oval(g, 330, 146, 51, 51, "#7a4312");
-  oval(g, 330, 146, 47, 47, "#ffc94a");
-  oval(g, 330, 146, 38, 38, "#fff6d8");
-  for (let i = 0; i < 12; i++) limb(g, [[330 + Math.sin(i * 0.5236) * 33, 146 - Math.cos(i * 0.5236) * 33], [330 + Math.sin(i * 0.5236) * 28, 146 - Math.cos(i * 0.5236) * 28]], i % 3 ? 3 : 6, "#5a2c14");
-  limb(g, [[330, 146], [330, 120]], 6, "#2a1220");
-  limb(g, [[330, 146], [313, 137]], 7, "#2a1220");
-  oval(g, 330, 146, 5, 5, "#d9503f");
   // Jaws
   fill(g, down(g, 130, 206, mid, low), "M206 128 C150 158 84 172 36 164 C16 162 12 184 32 190 C92 206 168 208 222 188Z");
   for (let i = 0; i < 9; i++) fill(g, "#fffbe8", `M${40 + i * 16} ${170 - i * 2.6} L${50 + i * 16} ${144 - i * 2.4} L${58 + i * 16} ${168 - i * 2.8}Z`);
@@ -332,6 +354,17 @@ const ticker: Draw = (g) => {
   oval(g, 167, 64, 6.5, 15, "#12080c");
   oval(g, 163, 57, 4, 4, "#ffffff");
   limb(g, [[150, 54], [170, 40], [198, 52]], 8, mid);
+};
+
+/** The clock inside it, on the same 640 x 260. */
+const clock: Draw = (g) => {
+  oval(g, 330, 146, 51, 51, "#7a4312");
+  oval(g, 330, 146, 47, 47, "#ffc94a");
+  oval(g, 330, 146, 38, 38, "#fff6d8");
+  for (let i = 0; i < 12; i++) limb(g, [[330 + Math.sin(i * 0.5236) * 33, 146 - Math.cos(i * 0.5236) * 33], [330 + Math.sin(i * 0.5236) * 28, 146 - Math.cos(i * 0.5236) * 28]], i % 3 ? 3 : 6, "#5a2c14");
+  limb(g, [[330, 146], [330, 120]], 6, "#2a1220");
+  limb(g, [[330, 146], [313, 137]], 7, "#2a1220");
+  oval(g, 330, 146, 5, 5, "#d9503f");
 };
 
 /** 150 x 210, facing right. Wendy in the middle of a story, with a sock still to be darned. */
@@ -698,6 +731,36 @@ const flyer: Draw = (g) => {
   put(g, 352, 104, 1.16, 0.3, (h) => fill(h, ink, MOP));
 };
 
+/** The same boy made of light, as he is in a story told by the fire. */
+const tale: Draw = (g) => {
+  flyer(g);
+  g.globalCompositeOperation = "source-in";
+  fill(g, "#fff8d8", "M0 0H500V400H0Z");
+  g.globalCompositeOperation = "source-over";
+};
+
+/** Every thing keeps its own time, 1.7 seconds ahead of the one named before it. This sets it back by `n` of them, so that what belongs together moves together. */
+const inStep = (live: Live, n = 1): Live => (t) => live(t - 1.7 * n);
+/** A fight. The one on the left has side 1, the other -1. They drive each other to and fro, and in between their swords meet. */
+const fights =
+  (side: 1 | -1): Live =>
+  (t) => {
+    const a = (t * Math.PI * 2) / 1.7;
+    return [Math.sin(a) * 52 + Math.sin(a * 4) * 20 * side, Math.sin(a * 2) * 9, Math.cos(a * 4) * 0.11 * side];
+  };
+/** Hands that clap: one comes from the left, the other from the right. */
+const claps =
+  (side: 1 | -1): Live =>
+  (t) => [(1 - Math.abs(Math.sin((t * Math.PI) / 0.425))) * 16 * side, 0];
+/** Darts about, as a light does that cannot keep still. */
+const darts: Live = (t) => [Math.sin(t * 3.1) * 70 + Math.sin(t * 1.3) * 46, Math.sin(t * 4.3) * 66];
+/** Bumps against a ceiling, again and again. */
+const bumps: Live = (t) => [Math.sin(t * 2) * 12, Math.abs(Math.sin(t * 5)) * 38, Math.sin(t * 5) * 0.14];
+/** A clock that ticks, and everything that has swallowed it. */
+const ticks: Live = (t) => [0, 0, Math.sin((t * Math.PI) / 0.85) > 0 ? 0.05 : -0.05, 1 + 0.05 * Math.max(0, 1 - (t % 0.85) * 5)];
+const swims = rock(3.4, 9, 6, 0.02);
+const floats = rock(6, 12, 9, 0.05);
+
 /** The nursery, the open night, and an island that is not on any map. */
 export const panScene: Scene = {
   paint() {
@@ -710,63 +773,295 @@ export const panScene: Scene = {
 
     // 0: the nursery window, a boy, a small light, and a shadow on a thread
     const [hx, hy] = [696, 18];
-    aura(s, 0, hx + 200, hy + 340, 300, 420, ramp("#ffdf9a", "#f0a04a", "#8a4a5c"), -1.2);
+    s.name(0, "nursery");
     cast(house, [340, 800], hx, hy, 1, 0, -1, { step: 6.8, size: 16, fine: false });
+    s.name(0, "window", { live: rock(0.36, 3, 2, 0.012), then: [{ cue: "night", live: rock(7, 1, 1, 0.003) }] });
+    aura(s, 0, hx + 200, hy + 340, 300, 420, ramp("#ffdf9a", "#f0a04a", "#8a4a5c"), -1.2);
     cast((g) => (g.translate(12, -170), nursery(g)), [366, 390], hx - 12, hy + 170, 1, 0, -0.95, { step: 6.3, size: 14.2, fine: false });
-    cast((g) => {
-      g.clip(new Path2D(ROOM));
-      put(g, 44, 330, 0.82, 0, seated);
-      put(g, 336, 356, 0.82, 0, sewing, true);
-    }, [310, 542], hx, hy, 1, 0, -0.9);
-    cast(shadow, SHADOW, hx + 99, hy + 494, 0.94, 0, -0.8, { step: 4.8, size: 11, fine: false, outline: undefined });
-    cast(roofs, [420, 150], 676, 742, 1, 0, 0.1, { step: 6.8, size: 16, fine: false });
-    strand(s, curve([hx + 268, hy + 4], [hx + 262, -60], [hx + 210, -70], [hx + 176, -128]), { part: 0, c: ramp("#4a5c94", "#9fb0dc"), n: 60, size: [11, 19], z: -1.1, width: (t) => 5 + t * 18, flow: 46, speed: 0.2, alpha: 0.5 });
+    s.name(0, "boy", {
+      passing: true,
+      from: [760, -520],
+      live: rock(2.4, 9, 12, 0.07),
+      then: [
+        { cue: "Peter Pan", over: 1.2, to: [30, -30], size: 1.2 },
+        { cue: "leaves", live: hop(16, 0.4, 0.09) },
+        { cue: "lost", over: 0.9, to: [-20, 40], size: 1, live: rock(1.2, 16, 5, 0.1) },
+        { cue: "stick", over: 0.7, to: [70, 50], turn: 0.3 },
+        { cue: "sat", over: 0.8, to: [-30, 90], gone: 1 },
+      ],
+    });
+    cast(peter, PETER, 772, 312, 0.92, 0, -0.6, { flip: true });
+    s.name(0, "light", { from: [720, -640], live: darts, then: [{ cue: "Tinker", over: 0.9, to: [250, -400], live: rock(1.1, 7, 9) }, { cue: "dressed", over: 2, to: [0, 0], live: rock(3, 3, 3, 0, 0.08) }] });
     strand(s, curve([hx + 30, hy + 480], [hx - 6, hy + 560], [hx + 20, hy + 610], [hx + 66, hy + 616]), { part: 0, c: gold, n: 50, size: [5, 10], z: -0.7, width: (t) => 14 - t * 10, flow: 40, speed: 0.6, glow: 0.6 });
     aura(s, 0, hx + 70, hy + 618, 62, 130, ramp("#fffbe0", "#ffdf7a", "#f0a030"), -0.7, 8);
+    s.name(0, "Tinker", { passing: true, live: rock(1.1, 7, 9, 0.04), then: [{ cue: "dressed", over: 0.9, gone: 1 }] });
+    cast(tink, TINK, 928, 142, 0.76, 0, -0.55, { step: 4, size: 9, outline: undefined });
+    s.name(0, "leaves", { passing: true, from: [0, -160], live: rock(2.6, 26, 12, 0.2), then: [{ cue: "teeth", over: 3, to: [0, 210], gone: 1 }] });
+    for (const [x, y, a] of [[752, 330, 0.4], [806, 250, 2.2], [874, 206, 1.1], [952, 262, 2.8], [1000, 356, 0.7], [934, 418, 1.9]]) cast((g) => put(g, 40, 40, 0.72, a, leaf(LEAVES[x % 4], "#ffe3a0")), [80, 80], x - 40, y - 40, 1, 0, -0.5);
+    // It hangs by its heel in the end. Until it is caught, it stands up and will not keep still.
+    s.name(0, "shadow", {
+      live: rock(1.3, 34, 12, 0.24),
+      then: [
+        { cue: "shadow", over: 0.01, to: [60, -196], turn: 3.1 },
+        { cue: "stick", over: 1, to: [262, -120], turn: 2.3 },
+        { cue: "sewed", over: 1.8, to: [0, 0], turn: 0, live: rock(5, 3, 1, 0.04) },
+      ],
+    });
+    cast(shadow, SHADOW, hx + 99, hy + 494, 0.94, 0, -0.8, { step: 4.8, size: 11, fine: false, outline: undefined });
+    const inside = (draw: Draw): Draw => (g) => (g.clip(new Path2D(ROOM)), draw(g));
+    s.name(0, "sat", { from: [0, -90], live: breathe, then: [{ cue: "cried", live: tremble(2.6) }, { cue: "Wendy", live: breathe }] });
+    cast(inside((g) => put(g, 44, 330, 0.82, 0, seated)), [310, 542], hx, hy, 1, 0, -0.9);
+    s.name(0, "Wendy", { from: [90, 60], live: breathe, then: [{ cue: "sewed", live: rock(0.9, 3, 3, 0.035) }] });
+    cast(inside((g) => put(g, 336, 356, 0.82, 0, sewing, true)), [310, 542], hx, hy, 1, 0, -0.89);
+    s.rest(0);
+    cast(roofs, [420, 150], 676, 742, 1, 0, 0.1, { step: 6.8, size: 16, fine: false });
+    strand(s, curve([hx + 268, hy + 4], [hx + 262, -60], [hx + 210, -70], [hx + 176, -128]), { part: 0, c: ramp("#4a5c94", "#9fb0dc"), n: 60, size: [11, 19], z: -1.1, width: (t) => 5 + t * 18, flow: 46, speed: 0.2, alpha: 0.5 });
 
-    // 1: four children in the wind, on their way to the second star
-    strand(s, curve([1010, 330], [1120, -190], [1560, -190], [1800, 330]), { part: 1, c: gold, n: 440, size: [5, 12], z: 0.6, width: (t) => 26 + t * 26, flow: 70, speed: 0.3, glow: 0.35 });
+    // 1: four children in the wind, on their way to the second star. They leave by the window, and pass before the moon
     const sky = { step: 4.7, size: 10.4 };
-    cast(michael, MICHAEL, 1010, 112, 0.84, 1, 1, sky);
-    cast(john, JOHN, 1096, -36, 0.84, 1, 0.9, sky);
-    cast(wendy, WENDY, 1262, -100, 0.86, 1, 1, sky);
+    s.name(1, "flew", {
+      from: [-740, 440],
+      live: floats,
+      then: [
+        { cue: "blown", over: 1.4, to: [-130, 150], turn: -0.2 },
+        { cue: "lovely", over: 1, to: [-60, 90], turn: 0, live: hop(20, 0.42, 0.08) },
+        { cue: "up they", over: 1.2, to: [0, 0] },
+        { cue: "stars", over: 2.2, to: [-10, 330], live: floats },
+        { cue: "Second", over: 1.8, to: [130, 90], turn: -0.12 },
+        { cue: "made", over: 1.6, to: [0, 0], turn: 0, live: hop(12, 0.3, 0.07) },
+      ],
+    });
     cast(peter, PETER, 1500, -66, 1, 1, 1.1, sky);
+    /** One of the three: how far behind the others, and where the moon is crossed. */
+    const follow = (cue: string, own: string, from: P, moon: P) =>
+      s.name(1, cue, {
+        from,
+        live: floats,
+        then: [
+          { cue: "blown", over: 1.4, to: [0, 100] },
+          { cue: own, over: 0.6, to: [0, 60], live: hop(22, 0.45, 0.1) },
+          { cue: "up they", over: 1.2, to: [0, -12] },
+          { cue: "bumping", live: bumps },
+          { cue: "stars", over: 2.4, to: moon, live: floats },
+          { cue: "straight", over: 2.6, to: [50, 40], turn: -0.1 },
+          { cue: "only", over: 1.6, to: [0, 0], turn: 0 },
+        ],
+      });
+    follow("three", "Wendy", [-520, 480], [-30, 390]);
+    cast(wendy, WENDY, 1262, -100, 0.86, 1, 1, sky);
+    follow("children", "John", [-340, 400], [20, 480]);
+    cast(john, JOHN, 1096, -36, 0.84, 1, 0.9, sky);
+    follow("behind", "Michael", [-210, 230], [50, 220]);
+    cast(michael, MICHAEL, 1010, 112, 0.84, 1, 1, sky);
+    s.name(1, "dust", { from: [0, -200], live: rock(7, 10, 8, 0.01) });
+    strand(s, curve([1010, 330], [1120, -190], [1560, -190], [1800, 330]), { part: 1, c: gold, n: 440, size: [5, 12], z: 0.6, width: (t) => 26 + t * 26, flow: 70, speed: 0.3, glow: 0.35 });
 
     // 2: the island and the home under it
+    s.name(2, "island", { then: [{ cue: "island", over: 0.01, to: [0, 560] }, { cue: "rose", over: 3, to: [0, 0] }] });
     cast(island, [500, 580], 1490, 326, 1, 2, 0.4, { step: 6.6, size: 15, fine: false });
+    s.name(2, "dark trees", { from: [0, 260], live: rock(6, 4, 2, 0.012) });
     for (const [x, y, n] of [[1618, 560, 5], [1668, 510, 7], [1726, 470, 9], [1820, 424, 10], [1910, 500, 7]]) {
       const tips = Array.from({ length: n }, () => ({ x: x + s.soft() * 74, y: y + s.soft() * 66 }));
       canopy(s, tips, ramp("#0a2a38", "#12503f", "#2f7a5c", "#7fb884", "#d5ecc4"), 29, 46, [13, 24], 2, 0.5);
     }
+    s.name(2, "light", { live: rock(0.9, 2, 3, 0.03, 0.05), then: [{ cue: "fire", over: 1, size: 1.6 }, { cue: "tucked", over: 2, size: 1 }] });
     strand(s, curve([1762, 836], [1754, 790], [1776, 760], [1764, 716]), { part: 2, c: ramp("#f47a2c", "#ffe9a6"), n: 46, size: [5, 10], z: 0.72, width: (t) => 8 + t * 22, flow: 40, speed: 0.45, glow: 0.8 });
     const boy = { step: 4.2, size: 9 };
-    cast(telling, TELLING, 1622, 722, 0.76, 2, 0.75, boy);
+    /** A lost boy, and the top of the hollow tree through which he slides down, again and again. */
+    const comes = (cue: string, tree: P, beat: number) =>
+      s.name(2, cue, {
+        from: tree,
+        live: hop(16, beat, 0.09),
+        then: [
+          { cue: "mushrooms", over: 0.8, to: tree },
+          { cue: "through", over: 1.1, to: [0, 0], live: rock(4, 2, 1, 0.03) },
+          { cue: "tucked", over: 1.4, to: [0, 10], turn: tree[0] > 0 ? 0.42 : -0.42, live: rock(4, 0, 2, 0, 0.02) },
+          { cue: "story", over: 1, to: [0, 0], turn: 0, live: rock(3, 3, 2, 0.05) },
+        ],
+      });
+    comes("lost", [-14, -400], 0.4);
     cast(cub(), CUB, 1552, 780, 0.7, 2, 0.8, boy);
+    comes("boys", [62, -440], 0.46);
     cast(cub("#33384f", "#66708f", "#aab6cf", true), CUB, 1784, 752, 0.66, 2, 0.75, { ...boy, flip: true });
+    comes("bear", [24, -400], 0.36);
     cast(cub("#6a4020", "#c08a48", "#f0cf8a"), CUB, 1830, 794, 0.72, 2, 0.85, { ...boy, flip: true });
+    s.name(2, "Wendy", { from: [-80, -420], live: rock(0.8, 2, 2, 0.035), then: [{ cue: "tucked", over: 0.8, to: [22, 6], turn: 0.08, live: breathe }, { cue: "told", over: 0.6, to: [0, 0], turn: 0, live: rock(2.2, 5, 3, 0.07) }] });
+    cast(telling, TELLING, 1622, 722, 0.76, 2, 0.75, boy);
+    // Her story rises from the fire, and flies
+    s.name(2, "told", { passing: true, from: [0, 110], live: rock(3.4, 16, 8, 0.12), then: [{ cue: "every", over: 4, to: [30, -40], gone: 1 }] });
+    cast(tale, [500, 400], 1700, 640, 0.32, 2, 1, { step: 3.6, size: 8, fine: false, outline: "#7a2a30" });
 
     // 3: Hook in his boat, and what is behind him
+    s.name(3, "Captain", { from: [860, 60], live: rock(5, 9, 5, 0.025), then: [{ cue: "followed", over: 1.8, to: [-70, 0] }, { cue: "rest", over: 1.6, to: [0, 0] }, { cue: "Here", over: 1.2, to: [-36, 0], live: rock(1.7, 9, 6, 0.05) }, { cue: "came", over: 3.4, to: [-380, 0], gone: 1 }] });
+    cast(boat, BOAT, 948, 934, 0.92, 3, 1.65, { fine: false, step: 5 });
+    s.name(3, "Hook", {
+      from: [860, 60],
+      live: inStep(rock(5, 9, 5, 0.025)),
+      then: [
+        { cue: "Hook", over: 0.01, to: [0, 96] },
+        { cue: "stood", over: 1, to: [0, 0] },
+        { cue: "pale", live: tremble(2.6) },
+        { cue: "curls", live: inStep(rock(5, 9, 5, 0.025)) },
+        { cue: "iron", over: 1, to: [0, -34], size: 1.14, turn: -0.07 },
+        { cue: "Long ago", over: 1, to: [0, 0], size: 1, turn: 0 },
+        { cue: "fight", live: fights(1) },
+        { cue: "that hand", over: 0.6, turn: -0.16, live: tremble(3) },
+        { cue: "followed", over: 1.8, to: [-70, 0], turn: 0, live: inStep(rock(5, 9, 5, 0.025)) },
+        { cue: "rest", over: 1.6, to: [0, 0] },
+        { cue: "Here", over: 1.2, to: [-44, 0], turn: -0.12, live: tremble(4) },
+        { cue: "came", over: 3.4, to: [-388, 0], gone: 1 },
+      ],
+    });
+    cast(hook, HOOK, 988, 700, 0.86, 3, 1.6, { step: 4.6 });
+    s.name(3, "Long ago", { passing: true, from: [340, -340], live: fights(-1), then: [{ cue: "that hand", over: 0.7, to: [40, -60], turn: 0.2, live: floats }, { cue: "tasted", over: 1.6, to: [160, -200], gone: 1 }] });
+    cast(fencer, FENCER, 1160, 690, 0.94, 3, 1.75, { flip: true });
+    s.name(3, "that hand", { passing: true, then: [{ cue: "that hand", over: 1.2, to: [90, -150], turn: 2.4 }, { cue: "tasted", over: 0.8, to: [150, 146], turn: 5 }, { cue: "good", over: 0.4, gone: 1 }] });
+    cast((g) => put(g, 40, 40, 1.35, 0.1, palm("#e6c8b4", "#efe6da")), [80, 90], 1142, 768, 1, 3, 1.8, { step: 4 });
+    // It falls out of the air into the jaws, and goes on ticking in the belly
+    s.name(3, "luck", {
+      live: ticks,
+      then: [
+        { cue: "luck", over: 0.01, to: [-130, -420] },
+        { cue: "also", over: 0.8, to: [-130, -40] },
+        { cue: "clock", over: 0.8, to: [70, 6] },
+        { cue: "Here", over: 1.4, to: [-44, -8], size: 1.12 },
+        { cue: "came", over: 4.4, to: [-520, 0], gone: 1 },
+      ],
+    });
+    cast(clock, BEAST, 1200, 872, 0.82, 3, 1.55, { step: 4.6, size: 10.4, outline: undefined });
+    s.name(3, "crocodile", {
+      from: [420, 90],
+      live: swims,
+      then: [
+        { cue: "good", live: rock(0.5, 5, 4, 0.05) },
+        { cue: "followed", over: 1.8, to: [70, 6], live: swims },
+        { cue: "licking", live: rock(1, 8, 4, 0.045) },
+        { cue: "swallowed", live: inStep(ticks) },
+        { cue: "Here", over: 1.4, to: [-44, -8], size: 1.12 },
+        { cue: "came", over: 4.4, to: [-520, 0], gone: 1 },
+      ],
+    });
+    cast(beast, BEAST, 1200, 872, 0.82, 3, 1.5, { step: 5.6, size: 12.6 });
+    s.rest(3);
     for (let i = 0; i < 260; i++) {
       const [a, k] = [s.r() * 7, i % 3];
       const [u, v] = [Math.cos(a), Math.sin(a)];
       if (u > -0.7) s.add({ x: 1490 + u * (240 + k * 62), y: 1008 + v * (46 + k * 16), z: v > 0 ? 2 : 1.45, size: s.range(13, 18), rot: Math.atan2(u * 0.22, -v), color: gold(1 - k * 0.3), alpha: 0.95 - k * 0.22, part: 3, flow: [u * 34, v * 9], speed: 0.5, sway: 0.1 });
     }
-    cast(ticker, TICKER, 1200, 872, 0.82, 3, 1.5, { step: 5.6, size: 12.6 });
-    cast(hook, HOOK, 988, 700, 0.86, 3, 1.6, { step: 4.6 });
-    cast(boat, BOAT, 948, 934, 0.92, 3, 1.65, { fine: false, step: 5 });
 
     // 4: the cup, and the light over it
+    s.name(4, "cup", {
+      from: [0, -260],
+      then: [
+        { cue: "poured", live: tremble(1.6) },
+        { cue: "woke", live: rock(4, 1, 1, 0.02) },
+        { cue: "lifted", over: 1.4, to: [146, -128], turn: 0.42 },
+        { cue: "Quick", over: 0.8, to: [66, -60], turn: 0 },
+        { cue: "drank", over: 0.7, to: [40, -66], turn: 0.75 },
+        { cue: "wings", over: 1, to: [0, 0], turn: 0 },
+      ],
+    });
+    cast(cup, CUP, 730, 856, 0.96, 4, 2.4);
+    s.name(4, "stood", { from: [0, 200], then: [{ cue: "mushroom", live: rock(1.4, 0, 2, 0.02, 0.03) }, { cue: "Hook", live: breathe }] });
     cast(table, [260, 190], 692, 938, 0.92, 4, 2.2, { step: 5, size: 11 });
+    s.name(4, "Hook", {
+      passing: true,
+      from: [420, 40],
+      live: rock(1.4, 9, 6, 0.04),
+      then: [
+        { cue: "poured", over: 0.7, to: [-26, -10], turn: -0.14, live: breathe },
+        { cue: "Peter woke", over: 1.4, to: [420, 60], turn: 0, gone: 1 },
+      ],
+    });
+    cast(hook, HOOK, 806, 664, 0.86, 4, 2.1, { step: 4.8, flip: true });
+    s.name(4, "poison", { passing: true, then: [{ cue: "woke", over: 0.8, gone: 1 }] });
+    strand(s, curve([812, 762], [786, 752], [776, 800], [774, 872]), { part: 4, c: ramp("#1f7a4a", "#6af08a", "#d8ffd0"), n: 90, size: [7, 14], z: 2.45, width: (t) => 9 - t * 3, flow: 40, speed: 0.9, glow: 0.6 });
+    s.name(4, "Peter woke", {
+      passing: true,
+      from: [160, -200],
+      live: breathe,
+      then: [
+        { cue: "flew", over: 0.6, to: [60, 0], turn: 0.1 },
+        { cue: "faint", over: 1.6, to: [20, 10], turn: -0.08 },
+        { cue: "Peter cried", over: 0.6, to: [40, -30], turn: 0, live: hop(20, 0.42, 0.06) },
+        { cue: "blazed", over: 2.4, gone: 1 },
+      ],
+    });
+    cast(seated, [210, 260], 880, 690, 0.94, 4, 2.15, { flip: true });
+    // Children everywhere: a left hand and a right hand for each of them
+    const all: P[] = [[678, 716], [772, 612], [902, 580], [1030, 634], [1100, 748], [1086, 884]];
+    for (const [cue, side] of [["children", 1], ["everywhere", -1]] as const) {
+      s.name(4, cue, { passing: true, from: [side * -120, 90], live: rock(3, 6, 4), then: [{ cue: "clap", live: inStep(claps(side), side === 1 ? 0 : 1) }, { cue: "blazed", over: 3, gone: 1 }] });
+      all.forEach(([x, y], i) => cast((g) => put(g, 44, 44, 1.6, 0.12 * side, palm(["#f2b48a", "#8a5236", "#ffd9b4", "#5e3524"][i % 4], ["#d9503f", "#4a68b0", "#f2a93c", "#fff6e0"][(i * 3) % 4]), side === -1), [88, 100], x - 44 - side * 36, y - 50, 1, 4, 2.6, { step: 4.4 }));
+    }
+    s.name(4, "spark", {
+      from: [560, -640],
+      live: rock(1.7, 5, 6, 0.03, 0.05),
+      // Her light grows faint, and comes back
+      after: (t) => [0, 0, 0, 1, 0.05 * Math.max(0, Math.sin(t * 0.55)) ** 6],
+      then: [{ cue: "light grew", over: 2.4, to: [0, 60], size: 0.3, live: (t) => [0, 0, 0, 1, 0.5 + 0.2 * Math.sin(t * 9)] }, { cue: "blazed", over: 1, to: [0, 0], size: 1.35, live: rock(1.7, 4, 4, 0.1, 0.07) }],
+    });
     aura(s, 4, 858, 838, 210, 780, ramp("#fffbe0", "#ffdf7a", "#f0a030", "#b8642c"), 2.3, 14);
     strand(s, curve([1066, 640], [1060, 740], [990, 800], [890, 830]), { part: 4, c: gold, n: 130, size: [5, 11], z: 2.3, width: (t) => 34 - t * 24, flow: 60, speed: 0.5, glow: 0.5 });
-    cast(cup, CUP, 730, 856, 0.96, 4, 2.4);
     disc(s, 852, 838, 92, ramp("#ffd873", "#f5a93a", "#c9742c"), 4, 2.35, { size: 17, gap: 12, alpha: 0.5, glow: 0.7 });
+    s.name(4, "Tinker", {
+      from: [560, -640],
+      live: rock(1.1, 5, 7, 0.05),
+      then: [
+        { cue: "wings", over: 1.6, to: [0, 50], turn: 0.5, size: 0.84, live: rock(5, 1, 2, 0.02) },
+        { cue: "blazed", over: 0.9, to: [0, -30], turn: 0, size: 1.3, live: hop(18, 0.4, 0.08) },
+      ],
+    });
     cast(tink, TINK, 774, 756, 1, 4, 2.5, { step: 4, size: 9, outline: undefined });
 
     // 5: the black ship, and Peter outside the window
+    const rolls = rock(15.7, 11, 5, 0.008);
+    s.name(5, "ship", { live: rolls, then: [{ cue: "ship", over: 0.01, to: [420, 20] }, { cue: "lay", over: 2.2, to: [0, 0] }] });
     cast(ship, SHIP, 1066, 214, 0.93, 5, -0.5, { outline: undefined, step: 5.6, size: 14.6, fine: false });
     cast(ship, [320, 92], 1066, 214, 0.93, 5, -0.45, { outline: undefined, step: 4 });
+    // In the finished picture they are still at it, far off and small
+    s.name(5, 1, { live: inStep(rolls) });
     cast(duel, DUEL, 1356, 525, 0.93, 5, -0.4, { step: 3.6, size: 8, outline: undefined });
+    s.name(5, "moon", {
+      passing: true,
+      from: [260, -40],
+      live: breathe,
+      then: [
+        { cue: "Peter fought", over: 0.3, live: fights(-1) },
+        { cue: "last", over: 0.5, to: [50, -30], turn: 0.35, live: tremble(3) },
+        { cue: "over", over: 0.5, to: [10, -110], turn: -0.5 },
+        { cue: "the side", over: 1.1, to: [-130, 350], turn: -2.6, size: 0.6 },
+        { cue: "crocodile", over: 0.8, gone: 1 },
+      ],
+    });
+    cast(corsair, CORSAIR, 1284, 384, 0.86, 5, -0.2, { step: 4.6, flip: true });
+    s.name(5, "on its", {
+      passing: true,
+      from: [-320, -300],
+      live: floats,
+      then: [
+        { cue: "Peter fought", over: 0.3, live: fights(1) },
+        { cue: "last", over: 0.4, to: [90, -10], turn: 0.12 },
+        { cue: "the side", over: 1.2, to: [70, -70], turn: 0, live: hop(16, 0.36, 0.08) },
+        { cue: "children", over: 2.4, to: [-160, -330], gone: 1 },
+      ],
+    });
+    cast(fencer, FENCER, 1030, 396, 0.96, 5, -0.1);
+    s.name(5, "fought", { passing: true, live: (t) => [Math.sin((t * Math.PI * 2) / 1.7) * 52, 0, 0, 0.35 + Math.max(0, Math.sin((t * Math.PI * 8) / 1.7 + 1.6)) * 0.9], then: [{ cue: "last", over: 0.6, gone: 1 }] });
+    aura(s, 5, 1318, 440, 96, 170, ramp("#fffbe0", "#ffdf7a", "#f0a030"), 0, 9);
+    s.name(5, "crocodile", { passing: true, from: [0, 220], live: rock(0.85, 4, 5, 0.05), then: [{ cue: "clock", live: ticks }, { cue: "stopped", over: 0.4, live: () => [0, 0] }, { cue: "flew", over: 2.4, to: [0, 190], gone: 1 }] });
+    for (const [draw, z] of [[beast, 1.5], [clock, 1.55]] as const) cast(draw, BEAST, 1200, 850, 0.82, 5, z, { step: 5.4 });
+    // Home again, one after the other, in at the window
+    for (const [i, [draw, box, x, y]] of ([[wendy, WENDY, 760, 330], [john, JOHN, 800, 290], [michael, MICHAEL, 806, 380]] as const).entries()) {
+      s.name(5, i ? 0.49 + i * 0.012 : "children", { passing: true, live: floats, then: [{ cue: "children", over: 0.01, to: [430 + i * 70, -90 + i * 90] }, { cue: "flew", over: 1.7 + i * 0.25, to: [0, 0], size: 0.62 }, { cue: "shut", over: 1, size: 0.4, gone: 1 }] });
+      cast(draw, box, x, y, 0.8, 5, 0.7 + i * 0.05, { ...sky, flip: true });
+    }
+    s.name(5, "Peter could", {
+      from: [420, -340],
+      live: rock(3.4, 6, 9, 0.04),
+      after: floats,
+      then: [{ cue: "grow", live: rock(0.7, 3, 1, 0.07) }, { cue: "looked", over: 1.2, to: [-30, 14], live: rock(3.4, 3, 5, 0.03) }, { cue: "then he", over: 2.4, to: [460, -430], size: 0.35, turn: 0.4 }, { cue: "gone", over: 1.8, gone: 1 }],
+    });
     cast(outside, OUTSIDE, 1026, 290, 0.76, 5, 0.8, { flip: true });
     return s;
   },
@@ -777,13 +1072,5 @@ export const panScene: Scene = {
     strand(s, curve([636, 640], [760, 930], [1250, 960], [1226, 330]), { part, c: gold, n: 560, size: [8, 20], z: 0.4, width: (t) => 40 * (1 - t) + 5, flow: 50, speed: 0.25, glow: 0.5 });
     aura(s, part, 1226, 296, 140, 460, gold, 0.5, 8);
     dust(s, part, 120, 390);
-  },
-  drift(part, t) {
-    if (part === 1) return [Math.sin(t * 0.5) * 15, Math.sin(t * 0.9) * 7];
-    if (part === 3) return [Math.sin(t * 0.32) * 9, Math.sin(t * 0.8) * 4];
-    // Her light grows faint, and comes back
-    if (part === 4) return [0, 0, 1 - 0.05 * Math.max(0, Math.sin(t * 0.55)) ** 6];
-    if (part === 5) return [Math.sin(t * 0.4) * 11, Math.sin(t * 0.8 + 1) * 5];
-    return [0, 0];
   },
 };

@@ -1,4 +1,5 @@
 import { translate, voice, type Lent } from "@/lib/client";
+import type { Places } from "@/lib/cues";
 import { langOf } from "@/lib/language";
 import { TOLD } from "@/lib/translations";
 import type { Beat, Lang, Voice, World } from "@/lib/types";
@@ -34,7 +35,10 @@ export abstract class Speaker extends Maker {
     if (known) return known;
     try {
       const told = (await TOLD[lang]?.())?.told[world.id];
-      if (told) return Object.fromEntries(world.beats.map((b) => [b.id, { passage: told[b.id][0], question: told[b.id][1] }]));
+      if (told) {
+        const places: Places = (((await import("@/lib/told/places.json")).default as Partial<Record<Lang, Places>>)[lang]) ?? {};
+        return Object.fromEntries(world.beats.map((b) => [b.id, { passage: told[b.id][0], question: told[b.id][1], places: places[world.id]?.[b.id] }]));
+      }
       const t = await translate(world.beats.flatMap((b) => [b.passage, b.question]), lang);
       const lines: Lines = Object.fromEntries(world.beats.map((b, i) => [b.id, { passage: t[i * 2], question: t[i * 2 + 1] }]));
       this.local.set(key, lines);

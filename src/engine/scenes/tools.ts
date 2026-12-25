@@ -1,5 +1,5 @@
 import type { Mood } from "@/lib/types";
-import { hex, ramp, SCENERY, Sheet, type Draw, type Ramp, type RGB } from "../paint";
+import { hex, ramp, SCENERY, Sheet, type Draw, type Live, type Ramp, type RGB } from "../paint";
 
 /** What every built-in world brings with it. */
 export type Scene = {
@@ -24,6 +24,29 @@ export const MOODS: Record<Mood, { sky: [string, string, string, string]; ground
   jungle: { sky: ["#081a24", "#0f3a3c", "#2f6a48", "#c9964a"], ground: ["#5a6a30", "#12221a"], accent: "#ffc86a", sun: "#ffd070", horizon: 706 },
   crimson: { sky: ["#341028", "#86203a", "#d63c3a", "#ee5a4e"], ground: ["#a79bd8", "#3a2e68"], accent: "#ffb86a", sun: "#ffe6c0", horizon: 846 },
 };
+
+// ---- how things move, once their word has brought them in ----
+
+/** Rocks to and fro, as water, wind and breath do: how far across, up and down and round, how much it swells, and how many seconds that takes. */
+export const rock =
+  (seconds: number, across = 0, down = 0, turn = 0, swell = 0): Live =>
+  (t) => {
+    const a = (t * Math.PI * 2) / seconds;
+    return [Math.sin(a) * across, Math.sin(a * 2 + 1) * down, Math.sin(a + 0.6) * turn, 1 + Math.sin(a * 2) * swell];
+  };
+/** Someone who stands and breathes, and shifts from foot to foot. */
+export const breathe: Live = rock(5, 2, 1.5, 0.014, 0.008);
+/** Hops, trots or stamps: how high, how many seconds from one to the next, and how far the body tips. */
+export const hop =
+  (high: number, seconds: number, tip = 0.04): Live =>
+  (t) => {
+    const a = (t * Math.PI) / seconds;
+    return [0, -Math.abs(Math.sin(a)) * high, Math.sin(a * 2) * tip, 1];
+  };
+/** Trembles with cold, rage or fright. */
+export const tremble =
+  (by: number): Live =>
+  (t) => [Math.sin(t * 31) * by, Math.sin(t * 37) * by * 0.6, Math.sin(t * 23) * by * 0.004, 1];
 
 type Tip = { x: number; y: number };
 type Bark = { x: number; y: number; a: number; w: number };

@@ -1,5 +1,5 @@
-import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type RGB } from "../paint";
-import { canopy, curve, disc, down, dust, limb, oval, skyLetters, strand, type G, type P, type Paint, type Scene } from "./tools";
+import { hex, letterize, ramp, SCENERY, Sheet, type Deed, type Draw, type Live, type RGB } from "../paint";
+import { breathe, canopy, curve, disc, down, dust, hop, limb, oval, rock, skyLetters, strand, tremble, within, type G, type P, type Paint, type Scene } from "./tools";
 
 /** A stroke that swells and thins along a curve: limbs, tails, locks of hair, stripes. */
 const sweep = (g: G, fill: Paint, wide: (t: number) => number, ...p: P[]) => {
@@ -523,6 +523,46 @@ const langur: Draw = (g) => {
   g.fill(new Path2D("M112 96 C119 94 128 94 135 96 C132 106 115 106 112 96Z"));
 };
 
+/** 230 x 150, facing right. The boy goes on all fours, as his brothers do. */
+const CREEPING: P = [230, 150];
+const creeping: Draw = (g) => {
+  const [lit, skin, deep] = SKIN;
+  sweep(g, deep, taper(19, 12), [150, 82], [184, 104], [180, 140]);
+  sweep(g, deep, taper(30, 14), [66, 88], [104, 126], [62, 142], [30, 134]);
+  g.fillStyle = down(g, 56, 116, skin, deep);
+  g.fill(new Path2D("M42 76 C64 54 120 66 156 60 C172 68 172 92 156 100 C124 108 92 104 66 114 C46 112 36 94 42 76Z"));
+  hide(g, "M38 72 C52 60 74 62 86 66 L82 110 L58 118 L38 104Z");
+  sweep(g, skin, taper(33, 15), [58, 90], [86, 142], [40, 150], [10, 140]);
+  sweep(g, lit, taper(21, 13), [148, 80], [128, 112], [152, 142]);
+  mowgli(g, 178, 54, 0.9, "bold", 0.08);
+};
+
+/** 220 x 165, facing left. A white bull with a hump, and very fat. */
+const BULL: P = [220, 165];
+const bull: Draw = (g) => {
+  const [coat, dim] = ["#e6dac4", "#97897c"];
+  for (const x of [92, 176]) limb(g, [[x, 112], [x + 4, 154]], 15, dim);
+  sweep(g, dim, taper(8, 4), [200, 62], [224, 92], [210, 128]);
+  oval(g, 209, 134, 6, 11, "#3a2c2c");
+  const body = new Path2D("M48 62 C56 44 70 46 82 36 C90 14 112 14 120 42 C146 38 178 40 200 56 C216 76 214 106 198 122 C164 140 112 138 84 126 C60 116 48 90 48 62Z");
+  g.fillStyle = down(g, 20, 136, "#fff8e8", coat, dim);
+  g.fill(body);
+  comb(g, body, "#fff8e8", 96, 60, 204, 104, () => 0.3, 15, 9, 2.6);
+  for (const x of [74, 194]) {
+    limb(g, [[x, 112], [x - 3, 152]], 17, coat);
+    oval(g, x - 4, 158, 11, 5, "#3a2c2c");
+  }
+  // A long face, a soft ear, and horns like a new moon
+  sweep(g, "#5b4640", taper(10, 3), [32, 50], [8, 34], [20, 8]);
+  sweep(g, "#5b4640", taper(10, 3), [52, 46], [68, 28], [54, 6]);
+  oval(g, 66, 62, 15, 7, dim, 0.4);
+  sweep(g, down(g, 40, 110, coat, coat, dim), taper(42, 25), [46, 60], [32, 76], [20, 98]);
+  oval(g, 17, 101, 13, 10, "#b08d84");
+  oval(g, 11, 100, 2.6, 3, "#2c1a1a");
+  oval(g, 34, 68, 6, 6.4, "#1a0d0c");
+  oval(g, 32, 66, 2, 2, "#ffffff");
+};
+
 /** 332 x 292. A cave among broken rocks, lit from its right. */
 const CAVE: P = [332, 292];
 export const cave: Draw = (g) => {
@@ -638,6 +678,16 @@ const lamplight = (c: RGB, x: number, y: number, dark: number): RGB => {
   return [c[0] * (dark + moon * 0.34 + fire * 0.5), c[1] * (dark * 1.08 + moon * 0.3 + fire * 0.18), c[2] * (dark * 1.2 + moon * 0.18)].map((k) => Math.min(1, k)) as RGB;
 };
 
+/** Bagheera low on the ground, without the paw and the tail that hang down from his branch. */
+const crouched: Draw = (g) => within(g, "M0 0 H430 V172 H0Z", () => panther(g));
+const CROUCHED: P = [430, 172];
+
+/** Where somebody comes in, if that is not their place in the finished picture. */
+const enters = (cue: string, x: number, y: number, size = 1): Deed => ({ cue, over: 0.01, to: [x, y], size });
+const still: Live = () => [0, 0];
+/** Things run 1.7 seconds apart. What swings together takes that long, or half of it, so that it stays together. */
+const [SWING, SWAY] = [0.85, 1.7];
+
 /** The hills of Seeonee, one night and many years. */
 export const jungleScene: Scene = {
   paint() {
@@ -738,57 +788,313 @@ export const jungleScene: Scene = {
     canopy(s, tips, ramp("#050d0c", "#0b1f1a", "#17382a", "#3c5c34", "#c99a48"), 11, 58, [18, 31], SCENERY, -1.3);
 
     // 0: the cave of the wolves, a mother, her cubs, and a stranger
-    letterize(s, cave, { x: 712, y: 498, w: CAVE[0], h: CAVE[1], part: 0, z: -1.2, step: 6.6, size: 15, sway: 0.04, outline: night });
+    s.name(0, "Wolf", {
+      from: [-30, 90],
+      live: breathe,
+      then: [
+        { cue: "looked", over: 0.9, turn: -0.08 },
+        { cue: "afraid", over: 1.2, turn: 0 },
+        { cue: "roar", over: 0.6, turn: -0.06 },
+        { cue: "stood up", over: 1.1, to: [70, -14], turn: -0.05, size: 1.1 },
+        { cue: "hunt you", over: 0.6, to: [128, -22], turn: 0.05 },
+        { cue: "named", over: 1.6, to: [0, 0], turn: 0, size: 1 },
+      ],
+    });
     place(wolf("#7dff9a"), WOLF, 0.9, 720, 596, 0, -0.5, { flip: true, dark: 0.56, face: [0, 0, 106, 118] });
     eyes(922, 662, 0, -0.4, "#1fd948", 10);
-    place(sitter(false, "#7a6a5c", "#b8a68c", "#efe2c4"), SITTER, 0.42, 730, 688, 0, -0.4, { step: 4.4, small: 3.5, flip: true, dark: 0.6, face: [0, 16, 124, 104] });
+    s.name(0, "child", {
+      from: [170, 0],
+      live: hop(9, 0.32),
+      after: breathe,
+      then: [
+        enters("child", 200, 10),
+        { cue: "walked", over: 1.9, to: [0, 0] },
+        { cue: "not afraid", live: breathe },
+        { cue: "pushed", over: 1.5, to: [-146, 12], live: hop(8, 0.3) },
+        { cue: "laughed", live: hop(18, 0.26, 0.1) },
+        { cue: "roar", live: breathe },
+        { cue: "named", over: 1.6, to: [0, 0], live: hop(8, 0.32) },
+        { cue: "Mowgli", live: hop(12, 0.5) },
+      ],
+    });
     place(toddler, TODDLER, 0.84, 940, 682, 0, -0.3, { step: 4.6, dark: 0.8, face: [10, 0, 80, 66] });
+    s.name(0, "cave", { then: [{ cue: "shook", live: tremble(5) }, { cue: "Shere", live: still }] });
+    letterize(s, cave, { x: 712, y: 498, w: CAVE[0], h: CAVE[1], part: 0, z: -1.2, step: 6.6, size: 15, sway: 0.04, outline: night });
+    s.name(0, "cubs", { from: [70, -30], live: rock(2.4, 3, 2, 0.05), then: [{ cue: "laughed", live: hop(10, 0.3, 0.08) }, { cue: "roar", live: tremble(1.6) }, { cue: "ours", live: breathe }] });
+    place(sitter(false, "#7a6a5c", "#b8a68c", "#efe2c4"), SITTER, 0.42, 730, 688, 0, -0.4, { step: 4.4, small: 3.5, flip: true, dark: 0.6, face: [0, 16, 124, 104] });
+    // Shere Khan comes to the mouth of the cave, and has to go away again.
+    s.name(0, "Shere", {
+      passing: true,
+      from: [440, 0],
+      live: rock(2.6, 7, 3, 0.014),
+      then: [
+        { cue: "lame", over: 0.5, to: [-10, -20], turn: 0.05, size: 1.2 },
+        { cue: "hunted", over: 1.4, to: [-56, 0], turn: 0, size: 1 },
+        { cue: "mine", over: 0.5, to: [-116, -40], turn: 0.08, size: 1.1 },
+        { cue: "stood up", over: 1.4, to: [-10, 0], turn: 0, size: 1 },
+        { cue: "ours", over: 1.6, to: [60, 0] },
+        { cue: "One day", over: 2.6, to: [560, 0], live: hop(12, 0.3, 0.03) },
+        { cue: "hunt you", over: 1.6, gone: 1 },
+      ],
+    });
+    place(tiger, TIGER, 0.72, 1100, 552, 0, -0.2, { face: [0, 50, 250, 216], away: [4, 5], dark: 0.7, step: 5.2, small: 4.4 });
+    s.name(0, "burned", { passing: true, live: rock(0.7, 1, 1, 0.2, 0.2), then: [{ cue: "One day", over: 1, gone: 1 }] });
+    for (let i = 0; i < 46; i++) s.add({ x: 996 + s.soft() * 22, y: 641 + s.soft() * 17, z: -0.1, size: s.range(9, 17), rot: s.r() * 6, color: ramp("#e6ffd0", "#3cff62", "#0f9a3a")(s.r()), alpha: 0.8, part: 0, glow: 0.7 });
+    s.rest(0);
     tuft(0, 706, 1060, 794, 60, -0.2);
 
     // 1: the Council Rock, Akela, and the pack below him
-    letterize(s, crag, { x: 1030, y: 404, w: CRAG[0], h: CRAG[1], part: 1, z: -2.5, step: 7.4, size: 17, sway: 0.03, outline: night });
+    s.name(1, "Akela", { from: [-300, 250], live: breathe, then: [{ cue: "full moon", over: 1, turn: -0.08, size: 1.08 }, { cue: "Below", over: 1.2, turn: 0, size: 1 }, { cue: "Who", over: 0.8, turn: 0.1 }, { cue: "stay", over: 1.2, turn: -0.06, size: 1.06 }] });
     place(sitter(true, "#2f3b49", "#74838f", "#e8d9b4"), SITTER, 0.92, 1190, 188, 1, -2.2, { face: [20, 0, 130, 100], away: [5, 4], edge: "#ffe6ae", step: 4.6 });
-    const pack: [number, number, number, boolean][] = [[1056, 442, 0.52, true], [1412, 412, 0.54, false], [1508, 488, 0.5, false], [1376, 578, 0.42, false]];
-    for (const [x, y, k, flip] of pack) {
+    s.name(1, "great", { from: [0, 160] });
+    letterize(s, crag, { x: 1030, y: 404, w: CRAG[0], h: CRAG[1], part: 1, z: -2.5, step: 7.4, size: 17, sway: 0.03, outline: night });
+    const pack: [number, number, number, boolean, string][] = [[1056, 442, 0.52, true, "the pack"], [1412, 412, 0.54, false, "wolves"], [1508, 488, 0.5, false, "wolves"], [1376, 578, 0.42, false, "wolves"]];
+    const angry = (x: number) => [{ cue: "growled", over: 0.6, to: [x, 12] as P, live: tremble(2.4) }, { cue: "Then", over: 1.4, to: [0, 0] as P, live: breathe }];
+    s.name(1, "the pack", { from: [-220, 160], live: breathe, then: angry(26) });
+    s.name(1, "wolves", { from: [300, 90], live: breathe, then: angry(-30) });
+    for (const [x, y, k, flip, cue] of pack) {
+      s.name(1, cue);
       place(sitter(false, "#1d2832", "#33424c", "#6f7a74"), SITTER, k, x, y, 1, -2, { step: 3.8, flip, dark: 0.34 });
       eyes(x + (flip ? SITTER[0] - 61 : 61) * k, y + 78 * k, 1, -1.9, "#ffd24a", 11);
     }
+    // Those who step into the ring that night, and are gone in the morning
+    s.name(1, "new cub", { passing: true, from: [-200, 0], live: hop(8, 0.34), then: [{ cue: "seen", live: hop(16, 0.3, 0.09) }, { cue: "When", over: 1.8, to: [-260, 0], gone: 1 }] });
+    place(sitter(false, "#7a6a5c", "#b8a68c", "#efe2c4"), SITTER, 0.36, 1216, 712, 1, -1.6, { step: 4, flip: true, dark: 0.7 });
+    s.name(1, "Mowgli", { passing: true, from: [-260, 0], live: hop(8, 0.34), then: [{ cue: "pushed", over: 0.8, to: [54, 4] }, { cue: "growled", live: breathe }, { cue: "Mowgli could", live: hop(24, 0.32, 0.1) }, { cue: "stay", over: 5, gone: 1 }] });
+    place(toddler, TODDLER, 0.96, 1212, 682, 1, -1.5, { step: 4.4, dark: 0.86, face: [10, 0, 80, 66] });
+    s.name(1, "old Baloo", { passing: true, from: [320, 0], live: rock(3, 3, 2, 0.05), then: [{ cue: "Bagheera", over: 1.6, to: [70, 0] }, { cue: "stay", over: 5, gone: 1 }] });
+    place(bear, BEAR, 0.64, 1440, 584, 1, -1.7, { face: [0, 14, 224, 174], step: 4.8, small: 4 });
+    s.name(1, "Bagheera", { passing: true, from: [440, -520], live: rock(3.4, 3, 1, 0.012, 0.008), then: [{ cue: "offered", over: 0.9, to: [26, 0], turn: 0.05 }, { cue: "stay", over: 5, gone: 1 }] });
+    place(crouched, CROUCHED, 0.66, 936, 696, 1, -1.4, { face: [24, 24, 110, 106], flip: true, dark: 0.8, step: 4.6, small: 3.6 });
+    s.name(1, "fat bull", { passing: true, from: [360, 20], live: rock(2, 3, 2, 0.02), then: [{ cue: "stay", over: 5, gone: 1 }] });
+    place(bull, BULL, 0.92, 1368, 676, 1, -1.45, { dark: 0.62, face: [0, 0, 84, 116] });
+    s.rest(1);
     tuft(1, 1040, 1640, 736, 90, -1.8, 46);
 
     // 2: Bagheera on the branch, Baloo at the root, and the boy between them
+    s.name(2, "branch", {
+      from: [260, -20],
+      live: rock(6, 0, 1.5, 0.008, 0.008),
+      then: [
+        enters("branch", 190, -16),
+        { cue: "lay", over: 1.4, to: [0, 0] },
+        { cue: "marks", over: 1.4, size: 1.07 },
+        { cue: "taught", over: 1.4, size: 1, turn: 0.03 },
+        // He goes down to hunt, and comes back to his branch.
+        { cue: "hunt", over: 1.1, to: [-420, 600], turn: 0 },
+        { cue: "Below", over: 1.6, to: [0, 0] },
+        { cue: "one blood", over: 1, turn: 0.04 },
+      ],
+    });
     place(panther, PANTHER, 1, 1440, 22, 2, -0.9, { face: [24, 24, 110, 106], away: [5, 4], dark: 0.74, step: 4.8 });
     for (const x of [1496, 1538]) eyes(x, 100, 2, -0.8, "#ffd040", 9);
+    s.name(2, "marks", { passing: true, from: [-160, 0], live: rock(3, 24, 0, 0), then: [{ cue: "taught", over: 1.6, gone: 1 }] });
+    for (let i = 0; i < 130; i++) s.add({ x: s.range(1580, 1830), y: 104 + s.soft() * 48, z: -0.7, size: s.range(8, 14), rot: 0.3 + s.soft() * 0.6, color: ramp("#8b90b0", "#dfe6ff", "#ffffff")(s.r()), alpha: 0.8, part: 2, flow: [90, 8], speed: 0.5, glow: 0.5 });
+    s.name(2, "boy", {
+      passing: true,
+      from: [-160, 60],
+      live: rock(1.7, 7, 4, 0.08),
+      then: [enters("boy", 0, 190), { cue: "climb", over: 1.4, to: [0, -60] }, { cue: "to swim", over: 0.9, to: [-150, 330], turn: 1.3 }, { cue: "swim", over: 0.7, gone: 1 }],
+    });
+    place(caught, CAUGHT, 0.82, 1462, 330, 2, -0.6, { face: [40, 20, 96, 100], dark: 0.7 });
+    s.name(2, "swim", {
+      passing: true,
+      from: [120, -40],
+      live: rock(1.7, 4, 6, 0.05),
+      then: [{ cue: "and to hunt", over: 1.2, to: [-110, 0] }, { cue: "without", over: 1.6, to: [-60, -10], live: hop(5, 0.42, 0.03) }, { cue: "Below", over: 1.4, to: [40, -10], gone: 1 }],
+    });
+    place(creeping, CREEPING, 0.92, 1300, 694, 2, -0.2, { face: [130, 0, 96, 100], dark: 0.72 });
+    s.name(2, "to swim", { passing: true, live: rock(3.4, 6, 1.5), then: [{ cue: "hunt", over: 1.2, gone: 1 }] });
+    for (let r = 0; r < 9; r++)
+      for (let x = -1; x < 1; x += 0.055) {
+        const [t, half] = [r / 8, Math.sqrt(1 - ((r - 4) / 4.6) ** 2) * 230];
+        const crest = Math.sin(x * 9 + r * 1.9) > 0.7;
+        s.add({ x: 1390 + x * half + s.soft() * 8, y: 778 + r * 11 + Math.sin(x * 8 + r) * 3, z: 0.1 + t * 0.1, size: 18 + t * 5, rot: s.soft() * 0.16, color: crest ? hex("#d6f6ff") : ramp("#6fc3d8", "#2f7fa8", "#174a72")(t + s.soft() * 0.12), alpha: 0.92, part: 2, flow: [36, 0], speed: 0.2, sway: 0.4 });
+      }
+    s.name(2, "sat Baloo", { from: [320, 0], live: rock(6, 1, 4, 0.03, 0.012), then: [{ cue: "taught the Law", live: rock(2, 2, 2, 0.05) }, { cue: "one blood", live: hop(12, 0.5, 0.03) }], after: rock(6, 1, 3, 0.014, 0.008) });
     place(bear, BEAR, 0.92, 1592, 446, 2, -0.5, { face: [0, 14, 224, 174], away: [5, 4], step: 5.4, small: 4.6 });
+    s.name(2, "taught the Law", { from: [-240, 0], live: breathe, then: [{ cue: "Learn", live: rock(1.7, 2, 3, 0.07) }, { cue: "one blood", live: hop(16, 0.4, 0.06) }], after: breathe });
     place(pupil, PUPIL, 0.92, 1474, 606, 2, -0.3, { face: [30, 4, 100, 96], away: [4, 4], dark: 0.56 });
+    s.name(2, "every creature", { passing: true, from: [-280, 0], live: hop(9, 0.36), then: [{ cue: "meet", live: breathe }, { cue: "one blood", live: hop(12, 0.4, 0.04) }, { cue: "and I", over: 5, gone: 1 }] });
+    place(wolf("#ffcf5a", "#5d6b78", "#a9b4b8", "#e6e4d6"), WOLF, 0.68, 1236, 646, 2, -0.4, { flip: true, dark: 0.6, small: 3.6, face: [0, 0, 106, 118] });
+    s.name(2, "one blood", { passing: true, then: [{ cue: "and I", over: 5, gone: 1 }] });
+    strand(s, curve([1330, 700], [1430, 860], [1760, 780], [1880, 380], [1700, 180], [1540, 110]), { part: 2, c: ramp("#c81f2c", "#ff5a3c", "#ffc86a"), n: 230, size: [11, 18], z: 0.3, width: () => 9, flow: 80, speed: 0.6, glow: 0.4 });
+    s.rest(2);
     tuft(2, 1470, 1900, 776, 70, -0.2, 40);
 
-    // 3: the grey people of the treetops
+    // 3: the grey people of the treetops. They come down for the boy, and carry him off between them.
+    const swings = rock(SWAY, 9, 4, 0.06);
+    const gang: Deed[] = [
+      { cue: "caught", over: 1.1, to: [640, 470] },
+      { cue: "swung", over: 1.3, to: [470, 130] },
+      { cue: "away", over: 1.6, to: [250, -40] },
+      { cue: "took", over: 1.8, to: [150, -20] },
+    ];
+    s.name(3, "treetops");
     strand(s, curve([690, -70], [800, 10], [960, -10], [1100, -120]), { part: 3, c: ramp("#2a3a22", "#a08a4a"), n: 110, size: [12, 18], z: 0, width: () => 5 });
+    s.name(3, "monkeys", {
+      from: [480, -200],
+      live: rock(SWAY, 26, 14, 0.24),
+      then: [
+        enters("monkeys", 230, 10),
+        { cue: "leaping", over: 1.6, to: [360, 20] },
+        { ...gang[0], live: swings },
+        ...gang.slice(1),
+        { cue: "king", over: 0.9, to: [150, 70] },
+        { cue: "no Law", over: 0.9, to: [156, 110], live: hop(46, 0.44, 0.24) },
+        { cue: "forgot", over: 1.4, to: [320, -50], live: rock(SWAY, 26, 14, 0.24) },
+        { cue: "they fought", over: 1.3, to: [330, -70], turn: 6.28, size: 0.66 },
+      ],
+      after: still,
+    });
     place(langur, LANGUR, 0.8, 736, -28, 3, 0.4, { face: [74, 36, 90, 86], dark: 0.54, small: 4.3 });
+    s.name(3, "Mowgli", {
+      from: [0, 60],
+      live: swings,
+      then: [
+        enters("Mowgli", 640, 470),
+        ...gang.slice(1),
+        { cue: "no Law", over: 1, to: [150, 20], live: breathe },
+        { cue: "brought him", over: 1.7, to: [240, 500], live: hop(10, 0.4) },
+        { cue: "home", over: 6, gone: 1, live: hop(18, 0.36, 0.07) },
+      ],
+      after: still,
+    });
     place(caught, CAUGHT, 0.92, 852, 58, 3, 0.5, { face: [40, 20, 96, 100], dark: 0.62 });
+    s.name(3, "leaping", {
+      from: [360, -200],
+      live: rock(SWAY, 26, 14, 0.24),
+      then: [
+        enters("leaping", 250, 10),
+        { cue: "treetops", over: 1.4, to: [470, 40] },
+        { ...gang[0], live: swings },
+        ...gang.slice(1),
+        { cue: "king", over: 0.9, to: [220, 10] },
+        { cue: "no Law", over: 0.9, to: [260, -30], live: hop(38, 0.36, 0.24) },
+        { cue: "forgot", over: 1.4, to: [440, 20], live: rock(SWAY, 26, 14, 0.24) },
+        { cue: "they fought", over: 1.3, to: [430, -30], turn: -6.28, size: 0.66 },
+      ],
+      after: still,
+    });
     place(langur, LANGUR, 0.8, 948, -36, 3, 0.4, { flip: true, face: [74, 36, 90, 86], dark: 0.62 });
+    s.name(3, "Baloo", { passing: true, live: rock(4, 5, 6, 0.05, 0.1), then: [{ cue: "caught", over: 1.6, gone: 1 }] });
+    strand(s, curve([1690, 566], [1650, 520], [1690, 470], [1640, 420], [1660, 370]), { part: 3, c: ramp("#b9c6c0", "#f4efe0"), n: 60, size: [12, 26], z: 0.2, width: (t) => 5 + t * 24, flow: 60, speed: 0.35, alpha: 0.7 });
+    s.name(3, "dead city", { passing: true, from: [0, 160], then: [{ cue: "home", over: 6, gone: 1 }] });
+    place(ruins("#f0d08a", "#8fa886", "#2c4a46"), RUINS, 1.16, 860, 240, 3, -2.6, { step: 5.4, dark: 0.66 });
+    s.name(3, "friends", {
+      passing: true,
+      from: [360, 60],
+      live: rock(0.9, 6, 12, 0.07),
+      then: [enters("friends", 270, 500), { cue: "ran", over: 1.5, to: [90, 210] }, { cue: "they fought", over: 0.7, to: [0, -40], turn: 0.16 }, { cue: "brought him", over: 1.6, to: [70, 510], turn: 0 }, { cue: "home", over: 6, gone: 1 }],
+    });
+    place(panther, PANTHER, 0.62, 1200, 120, 3, 0.8, { face: [24, 24, 110, 106], dark: 0.84, step: 4.6, small: 3.6 });
+    s.name(3, "not forgotten", {
+      passing: true,
+      from: [360, 60],
+      live: hop(20, 0.4, 0.09),
+      then: [enters("not forgotten", 260, 400), { cue: "all night", over: 1.2, to: [110, 240] }, { cue: "they fought", over: 0.8, to: [70, 20], turn: -0.12 }, { cue: "brought him", over: 1.6, to: [130, 330], turn: 0 }, { cue: "home", over: 6, gone: 1 }],
+    });
+    place(bear, BEAR, 0.6, 1340, 230, 3, 0.7, { face: [0, 14, 224, 174], dark: 0.6, step: 4.8, small: 4 });
 
     // 4: the Red Flower, and the tiger that fears it
-    place(tiger, TIGER, 1.06, 1236, 700, 4, 0.8, { face: [0, 50, 250, 216], away: [4, 5], edge: "#ffe08a", dark: 0.68, step: 6.4, small: 5.4 });
-    place(pot, POT, 0.72, 1094, 876, 4, 0.95, { step: 3.6, dark: 0.5, edge: "#ffb050" });
-    place(torch(false), TORCH, 0.9, FIRE[0] - 236, FIRE[1] - 171, 4, 1, { face: [70, 164, 110, 116], away: [-5, 4], edge: "#ffb050", dark: 0.5 });
     const [fx, fy] = FIRE;
-    letterize(s, flame, { x: fx - 80, y: fy - 180, w: FLAME[0], h: FLAME[1], part: 4, z: 1.15, step: 5, size: 12, sway: 0.7, glow: 0.12 });
     const fire = ramp("#fff3b8", "#ffc23c", "#ff7a1e", "#d8301a");
+    s.name(4, "beast", { passing: true, live: rock(3, 5, 2), then: [{ cue: "fears", live: tremble(3) }, { cue: "Red", over: 1.4, gone: 1 }] });
+    for (const [x, y] of [[1090, 830], [1210, 770], [1420, 800], [1530, 880], [1660, 810], [1780, 890]]) for (const d of [-13, 13]) eyes(x + d, y, 4, 0.6, x % 40 ? "#ffd24a" : "#b8f060", 17);
+    // It opens like a flower, before there is anyone who dares to pick it.
+    s.name(4, "fire", { passing: true, live: rock(SWING, 3, 2, 0.03, 0.05), then: [{ cue: "Red", over: 1.5, size: 1.5 }, { cue: "Akela", over: 1.4, size: 0.3, gone: 1 }] });
+    letterize(s, flame, { x: 1290, y: 700, w: FLAME[0], h: FLAME[1], part: 4, z: 0.9, step: 5, size: 12, sway: 0.7, glow: 0.12 });
+    for (let i = 0; i < 90; i++) s.add({ x: 1370 + s.soft() * 70, y: 880 - s.r() * 230, z: 1, size: s.range(8, 17), rot: s.r() * 6, color: fire(s.r()), part: 4, flow: [s.soft() * 30, -110], speed: 0.6, glow: 0.3, sway: 0.6 });
+    halo(1370, 800, 200, 110, 4, 0.5);
+    s.name(4, "Akela", { passing: true, from: [-220, 0], live: rock(5, 1, 1, 0.02), then: [{ cue: "old", over: 1.4, to: [0, 12], turn: 0.1, size: 0.92 }, { cue: "claim", live: tremble(1.4) }, { cue: "But", over: 1.8, to: [-220, 10], gone: 1 }] });
+    place(sitter(false, "#8d979b", "#c6cbc8", "#f2ecdc"), SITTER, 0.66, 1050, 760, 4, 0.7, { flip: true, face: [0, 16, 124, 104], dark: 0.66, small: 3.8 });
+    s.name(4, "Shere", {
+      from: [760, 0],
+      live: rock(3, 7, 3, 0.012, 0.004),
+      then: [
+        { cue: "claim", over: 0.9, to: [-70, -6], size: 1.03 },
+        { cue: "lit", over: 0.6, to: [16, 0], size: 1 },
+        { cue: "sparks", over: 0.5, to: [70, 0], live: tremble(3) },
+        { cue: "laid", over: 1.5, to: [120, 0], gone: 1 },
+      ],
+      after: rock(5, 3, 1.5, 0.004, 0.004),
+    });
+    place(tiger, TIGER, 1.06, 1236, 700, 4, 0.8, { face: [0, 50, 250, 216], away: [4, 5], edge: "#ffe08a", dark: 0.68, step: 6.4, small: 5.4 });
+    s.name(4, "many wolves", { passing: true, from: [420, 0], live: rock(2.4, 4, 3, 0.02), then: [{ cue: "lit", over: 0.8, to: [40, 0] }, { cue: "flew", over: 1.6, to: [460, -10], live: hop(14, 0.3) }, { cue: "ears", over: 1, gone: 1 }] });
+    for (const [x, y] of [[1440, 610], [1600, 640], [1740, 612]]) {
+      place(wolf("#ffd24a", "#2b3742", "#4d5c66", "#8d968f"), WOLF, 0.72, x, y, 4, 0.6, { dark: 0.6, small: 3.8, face: [0, 0, 106, 118] });
+      eyes(x + 43, y + 53, 4, 0.7, "#ffd24a", 9);
+    }
+    s.name(4, "Mowgli", {
+      from: [40, -60],
+      live: hop(12, 0.24, 0.08),
+      then: [
+        enters("Mowgli", -150, 130, 0.62),
+        { cue: "run", over: 1.6, to: [-250, 230], size: 0.44 },
+        { cue: "stolen", over: 1.9, to: [0, 0], size: 1, live: hop(18, 0.3, 0.05) },
+        { cue: "He", live: breathe },
+        { cue: "swung", live: rock(SWAY, 9, 3, 0.07) },
+        { cue: "stick", live: breathe },
+      ],
+      after: breathe,
+    });
+    place(torch(false), TORCH, 0.9, FIRE[0] - 236, FIRE[1] - 171, 4, 1, { face: [70, 164, 110, 116], away: [-5, 4], edge: "#ffb050", dark: 0.5 });
+    s.name(4, "village", { passing: true, then: [{ cue: "lit", over: 2, gone: 1 }] });
+    place(village, VILLAGE, 0.94, 716, 872, 4, 0.4, { step: 5.4, small: 4.4, dark: 0.86, away: [-3, 4], face: [0, 0, 220, 170] });
+    s.name(4, "pot", { from: [-190, 20], live: rock(SWING, 0, 1, 0.02) });
+    place(pot, POT, 0.72, 1094, 876, 4, 0.95, { step: 3.6, dark: 0.5, edge: "#ffb050" });
+    // The flame leans the other way, so that its foot stays on the branch.
+    const burns = rock(SWING, 2, 1, 0.02, 0.04);
+    s.name(4, "lit", { from: [-120, 280], live: burns, then: [{ cue: "swung", live: rock(SWAY, 44, 8, 0.34, 0.06) }, { cue: "stick", live: burns }] });
+    letterize(s, flame, { x: fx - 80, y: fy - 180, w: FLAME[0], h: FLAME[1], part: 4, z: 1.15, step: 5, size: 12, sway: 0.7, glow: 0.12 });
     for (let i = 0; i < 150; i++) {
       const up = s.r();
       s.add({ x: fx + s.soft() * 46 * (1 - up * 0.6), y: fy - 10 - up * 170, z: 1.2, size: s.range(11, 21) * (1.1 - up * 0.4), rot: s.soft() * 0.5, color: fire(up * 0.8 + s.soft() * 0.2), part: 4, flow: [s.soft() * 16, -60], speed: 0.8, glow: 0.25, sway: 0.4 });
     }
     halo(fx, fy - 60, 250, 190, 4, -1);
+    s.name(4, "sparks", { from: [0, 120], then: [{ cue: "flew", over: 1.6, to: [120, 60], size: 1.6 }, { cue: "burning", over: 2, to: [0, 0], size: 1 }] });
     for (let i = 0; i < 100; i++) s.add({ x: fx + s.soft() * 150, y: fy - (i % 2 ? s.range(90, 220) : s.range(200, 480)), z: i % 2 ? 1.4 : -2.3, size: s.range(5, 10), rot: s.r() * 6, color: fire(i % 2 ? s.range(0.3, 0.7) : s.range(0.6, 1)), part: 4, flow: [s.range(-60, 40), -190], speed: 0.2, glow: 0.3, sway: 1 });
+    // The same tiger, turned round
+    s.name(4, "laid", { passing: true, live: tremble(2), then: [{ cue: "ran", over: 2.4, to: [820, -40], live: hop(38, 0.4, 0.07) }, { cue: "burning", over: 1.6, gone: 1 }] });
+    place(tiger, TIGER, 0.86, 1330, 756, 4, 0.8, { flip: true, face: [0, 50, 250, 216], away: [4, 5], edge: "#ffe08a", dark: 0.68, step: 6, small: 5 });
+    s.rest(4);
     tuft(4, 1010, 1270, 924, 34, 1.08, 22);
 
     // 5: the lamps of the village, the boy, and a grey brother behind him
+    s.rest(5);
     strand(s, curve([800, 1046], [930, 1064], [1040, 1040], [1180, 1080]), { part: 5, c: ramp("#6a5c3a", "#c8ac6c"), n: 130, size: [13, 20], z: 0.3, width: () => 12 });
+    s.name(5, "lamps", {});
     place(village, VILLAGE, 0.94, 716, 872, 5, 0.4, { step: 5.4, small: 4.4, dark: 0.86, away: [-3, 4], face: [0, 0, 220, 170] });
     for (const [x, y, r] of [[846, 1022, 84], [766, 966, 60], [884, 944, 56]]) halo(x, y, r, 44, 5, 0.3);
+    s.name(5, "Mowgli", {
+      from: [200, -60],
+      live: hop(6, 0.42, 0.04),
+      then: [
+        enters("Mowgli", 420, -120, 0.86),
+        { cue: "down", over: 2.2, to: [210, -30], size: 1 },
+        { cue: "alone", live: breathe },
+        { cue: "cast", over: 2.4, to: [0, 0], live: hop(6, 0.42, 0.04) },
+        { cue: "wet", live: breathe },
+        { cue: "frightened", live: tremble(2.2) },
+        { cue: "crying", live: hop(6, 0.5, 0.05) },
+        { cue: "heard", live: breathe },
+        { cue: "Brother", live: hop(9, 0.42, 0.04) },
+      ],
+      after: breathe,
+    });
     place(leaving, LEAVING, 0.92, 896, 822, 5, 0.9, { flip: true, face: [30, 6, 90, 88], dark: 0.62, small: 3.7 });
+    s.name(5, "the pack", { passing: true, from: [300, -20], live: rock(3, 3, 2, 0.03), then: [{ cue: "cast", over: 0.7, to: [-60, 0], live: tremble(2) }, { cue: "Something", over: 2.4, to: [260, -20], gone: 1 }] });
+    for (const [x, y] of [[1400, 742], [1540, 700], [1680, 750]]) {
+      place(sitter(false, "#2b3742", "#4d5c66", "#8d968f"), SITTER, 0.72, x, y, 5, 0.7, { dark: 0.62, small: 3.8, face: [0, 16, 124, 104] });
+      eyes(x + 44, y + 56, 5, 0.8, "#ffd24a", 11);
+    }
+    s.name(5, "wet", { passing: true, from: [0, -30], then: [{ cue: "crying", over: 1.4, to: [0, 16], size: 1.3 }, { cue: "Then", over: 2, gone: 1 }] });
+    for (let i = 0; i < 22; i++) s.add({ x: 944 + (i % 2 ? 13 : -11) + s.soft() * 7, y: s.range(894, 960), z: 1.3, size: s.range(9, 15), rot: Math.PI / 2 + s.soft() * 0.3, color: ramp("#5ec4f0", "#c8f0ff", "#ffffff")(s.r()), part: 5, flow: [0, 90], speed: 0.6, glow: 0.3 });
+    s.name(5, "soft feet", { from: [200, 0], live: hop(5, 0.4, 0.02), then: [enters("soft feet", 330, -8), { cue: "behind", over: 2.2, to: [120, 0] }, { cue: "Grey", over: 1.3, to: [0, 0] }, { cue: "cub", live: breathe }], after: breathe });
     place(wolf("#ffcf5a", "#66747f", "#97a2a8", "#bfc3bc"), WOLF, 0.62, 1012, 904, 5, 1.12, { small: 3.6, dark: 0.54, face: [0, 0, 106, 118] });
+    s.name(5, "The jungle", { passing: true, from: [320, -20], live: rock(3.4, 2, 1, 0.012, 0.008), then: [{ cue: "own", over: 6, gone: 1 }] });
+    place(crouched, CROUCHED, 0.76, 1210, 860, 5, 0.9, { face: [24, 24, 110, 106], dark: 1.2, step: 4.6, small: 3.8 });
+    s.rest(5);
     tuft(5, 700, 1180, 1040, 70, 1.16, 20);
     strand(s, curve([766, 888], [752, 868], [778, 846], [760, 822]), { part: 5, c: ramp("#8fa09a", "#d8d2b4"), n: 26, size: [11, 18], z: 0.2, width: (t) => 3 + t * 12, flow: 30, speed: 0.1, alpha: 0.35 });
 

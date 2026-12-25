@@ -109,6 +109,17 @@ export abstract class Keeper {
     this.set({ muted: !this.view.muted });
   };
 
+  /** Less motion is what the computer asked for. Whoever sits at it can ask for all of it. */
+  protected readMotion() {
+    const asksCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.set({ asksCalm, calm: asksCalm && store.get("motion.v1") !== "full" });
+    this.stage?.still(this.view.calm);
+  }
+  toggleMotion = () => {
+    store.set("motion.v1", this.view.calm ? "full" : "calm");
+    this.readMotion();
+  };
+
   // ---- the shelf of own worlds ----
 
   /** A family's stories are never pushed out to make room. The reader decides which one goes. */

@@ -1,6 +1,6 @@
 import type { World } from "@/lib/types";
 import { letterize, ramp, SCENERY, Sheet, type Draw } from "../paint";
-import { dust, skyLetters } from "./tools";
+import { dust, rock, skyLetters } from "./tools";
 
 export const pictures = new Map<string, HTMLCanvasElement>();
 /** Scenes are painted in one go, so a drawing has to be opened before its world is. */
@@ -181,7 +181,8 @@ export function drawingScene(world: World, image: HTMLCanvasElement): Sheet {
   const rim = 0.03 * Math.min(w, h);
   const within = (x: number, y: number) => x > rim && y > rim && x < w - rim && y < h - rim;
   const owners = strokes(ink, owner);
-  for (const part of [SCENERY, ...world.beats.keys()])
+  for (const part of [SCENERY, ...world.beats.keys()]) {
+    if (part !== SCENERY) s.name(part, 0.1, { from: [0, 90], live: rock(3.6 + part * 0.3, 7, 6, 0.05, 0.02) });
     letterize(s, ink.paint((x, y) => owners[x + y * w] === part && (part !== SCENERY || within(x, y))), {
       x: left,
       y: top,
@@ -194,6 +195,7 @@ export function drawingScene(world: World, image: HTMLCanvasElement): Sheet {
       sway: part === SCENERY ? 0.05 : 0.2,
       fine: true,
     });
+  }
   return s;
 }
 

@@ -105,11 +105,9 @@ function Voice({ v, d }: { v: View; d: Director }) {
       >
         <input value={text} onChange={(e) => setText(e.target.value)} disabled={busy || v.listening} maxLength={1500} placeholder="or type it" aria-label="Type what you remember" />
         {text.trim() ? (
-          <button disabled={busy}>Tell it</button>
+          <Act submit label="Tell it" disabled={busy} />
         ) : (
-          <button type="button" disabled={busy || v.listening} onClick={() => void d.showMe()}>
-            {v.game.phase === "ask" ? "I don’t remember" : "Ask me"}
-          </button>
+          <Act label={v.game.phase === "ask" ? "I don’t remember" : "Ask me"} disabled={busy || v.listening} onClick={() => void d.showMe()} />
         )}
       </form>
     </div>

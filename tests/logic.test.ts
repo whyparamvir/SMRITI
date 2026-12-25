@@ -9,7 +9,7 @@ import { WORLDS } from "@/lib/worlds";
 
 const { decide, chat, translate } = vi.hoisted(() => ({ decide: vi.fn(), chat: vi.fn(), translate: vi.fn() }));
 vi.mock("@/lib/sarvam", () => ({ decide, chat, translate }));
-const { buildWorld, partsOf, readPlan, sentences, worldFromPage } = await import("@/lib/anypage");
+const { buildWorld, partsOf, readCast, readPlan, sentences, worldFromPage } = await import("@/lib/anypage");
 const { scoreAnswer, scoreRetelling, verdict } = await import("@/lib/recall");
 
 const yes: Score = { known: 0.9, wrong: 0, verdict: "remembered" };
@@ -123,7 +123,7 @@ describe("any page", () => {
     expect(sentences("बंदर पेड़ पर था। मगर नदी में था।")).toHaveLength(2);
   });
   const lines = ["One.", "Two.", "Three.", "Four."];
-  const beat = (part: number, emoji = ["🌳"]) => ({ part, fact: "F", question: "Q?", emoji });
+  const beat = (part: number) => ({ part, fact: "F", question: "Q?" });
   const plan = (beats: Plan["beats"]): Plan => ({ title: "T", mood: "dusk", kind: "story", beats });
   it("divides a page fairly, between sentences, and loses none of it", () => {
     const page = Array.from({ length: 23 }, (_, i) => `Sentence ${i} ${"goes on and on ".repeat((i * 7) % 9)}here.`);
@@ -135,34 +135,45 @@ describe("any page", () => {
     expect(partsOf(["One.", "Two."])).toEqual(["One.", "Two."]);
   });
   it("uses the reader's own sentences, all of them, once each", () => {
-    const w = buildWorld("p", lines, plan([beat(1), beat(3)]))!;
+    const w = buildWorld("p", lines, plan([beat(1), beat(3)]), [])!;
     expect(w.beats.map((b) => b.passage)).toEqual(["One. Two.", "Three. Four."]);
     expect(w.madeByAI).toBe(true);
   });
   it("survives a careless plan", () => {
-    const w = buildWorld("p", lines, plan([beat(4, ["→", "🇮🇳"]), beat(2), beat(99)]))!;
+    const w = buildWorld("p", lines, plan([beat(4), beat(2), beat(99)]), readCast("2 | Two | 🐂 | - | -\n4 | Four | → | - | -\n4 | Four | 🇮🇳 | - | -"))!;
     expect(w.beats.map((b) => b.passage)).toEqual(["One. Two. Three.", "Four."]);
-    expect(w.beats[1].emoji).toEqual(["📖"]);
-  });
-  it("paints nothing twice, unless there is nothing else", () => {
-    const w = buildWorld("p", lines, plan([beat(1, ["👧", "🏝️"]), beat(2, ["👧", "⛵"]), beat(3, ["👧"])]))!;
-    expect(w.beats.map((b) => b.emoji)).toEqual([["👧", "🏝️"], ["⛵"], ["👧"]]);
+    expect(w.beats.map((b) => b.emoji)).toEqual([["🐂"], ["📖"]]);
   });
   it("refuses a page with only one thing to remember", () => {
-    expect(buildWorld("p", lines, plan([beat(4)]))).toBeNull();
+    expect(buildWorld("p", lines, plan([beat(4)]), [])).toBeNull();
   });
   it("reads the writer's lines even when the columns wander", () => {
-    const p = readPlan("TITLE: **The Old City**\nMOOD: Desert\nKIND: science\n\n1 | copied sentence | A city stood here | What stood here? | 🏙️ 🌊\n3 | It had wells | What did it have? | 💧 | 🏺 ❓ 📈 😀\nnonsense\n5 | only a fact | 🐂");
+    const p = readPlan("TITLE: **The Old City**\nMOOD: Desert\nKIND: science\n\n1 | copied sentence | A city stood here | What stood here?\n3 | It had wells | What did it have? | 💧\nnonsense\n5 | only a fact");
     expect(p).toMatchObject({ mood: "desert", kind: "science" });
     expect(p.title).toContain("The Old City");
     expect(p.beats).toEqual([
-      { part: 1, fact: "A city stood here", question: "What stood here?", emoji: ["🏙️", "🌊"] },
-      { part: 3, fact: "It had wells", question: "What did it have?", emoji: ["💧", "🏺"] },
+      { part: 1, fact: "A city stood here", question: "What stood here?" },
+      { part: 3, fact: "It had wells", question: "What did it have?" },
     ]);
     expect(readPlan("")).toMatchObject({ mood: "night", beats: [] });
   });
+  it("learns from the director which word brings somebody in, and what they do", () => {
+    const cast = readCast("1 | wolf | 🐺 | leapt | jump\n1 | forest | 🌲 | - | -\n1 | wolf | 🐺 | vanished | vanish (slowly)\n2 | moon | 🌕 | danced | waltz\n2 | arrow | → | flew | fly\n2 | frost | 🥶 | bit | fight\nHere you are");
+    expect(cast).toEqual([
+      { part: 1, sign: "🐺", word: "wolf", deeds: [{ at: "leapt", does: "jump" }, { at: "vanished", does: "vanish" }] },
+      { part: 1, sign: "🌲", word: "forest" },
+      { part: 2, sign: "🌕", word: "moon" },
+    ]);
+  });
+  it("brings in only what the page really says, in the order of its words", () => {
+    const cast = readCast("1 | wolf | 🐺 | leapt | jump\n1 | wolf | 🐺 | flew | fly\n1 | forest | 🌲 | - | -\n1 | witch | 🧙 | laughed | tremble\n2 | owl | 🦉 | - | -");
+    const w = buildWorld("p", ["Out of the forest a grey wolf leapt.", "Then the round moon rose."], plan([beat(1), beat(2)]), cast)!;
+    expect(w.beats.map((b) => b.emoji)).toEqual([["🌲", "🐺"], ["🦉"]]);
+    expect(w.beats[0].cues).toEqual([{ word: "forest" }, { word: "wolf", deeds: [{ at: "leapt", does: "jump" }] }]);
+    expect(w.beats[1].cues).toBeUndefined();
+  });
   it("untangles facts and questions written in the wrong language", async () => {
-    chat.mockResolvedValueOnce("TITLE: T\nMOOD: leaf\nKIND: story\n1 | बंदर पेड़ पर था | कौन था? | 🐒\n2 | It rained | What happened? | 🌧️");
+    chat.mockResolvedValueOnce("TITLE: T\nMOOD: leaf\nKIND: story\n1 | बंदर पेड़ पर था | कौन था?\n2 | It rained | What happened?").mockResolvedValueOnce("1 | बंदर | 🐒 | - | -\n2 | बारिश | 🌧️ | हुई | fall");
     decide.mockResolvedValueOnce({ sense: 0.9, harm: 0 });
     translate.mockImplementation(async (_, to) => (to === "en-IN" ? "The monkey was in the tree" : "क्या हुआ?"));
     const w = await worldFromPage("p", "बंदर पेड़ पर था। बारिश हुई।");
@@ -170,7 +181,7 @@ describe("any page", () => {
     expect(w?.beats.map((b) => b.question)).toEqual(["कौन था?", "क्या हुआ?"]);
   });
   it("lets Prism, not the writer, turn a page away", async () => {
-    chat.mockResolvedValue("TITLE: T\nMOOD: leaf\nKIND: story\n1 | Fact one | Question one? | 🌳\n4 | Fact two | Question two? | 🐒");
+    chat.mockImplementation(async (system) => (system.includes("You direct") ? "1 | One | 🌳 | - | -\n4 | Four | 🐒 | - | -" : "TITLE: T\nMOOD: leaf\nKIND: story\n1 | Fact one | Question one?\n4 | Fact two | Question two?"));
     decide.mockResolvedValueOnce({ sense: 0.9, harm: 0.02 });
     expect((await worldFromPage("p", lines.join(" ")))?.beats).toHaveLength(2);
     decide.mockResolvedValueOnce({ sense: 0.1, harm: 0.02 });

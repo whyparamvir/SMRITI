@@ -3,7 +3,7 @@ import { isBook } from "@/lib/follow";
 import type { Look } from "@/lib/covers";
 import type { World } from "@/lib/types";
 import { ATLAS_SIDE, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
-import { CAMERA, hex, PARTS, SCENERY, type Buffers } from "./paint";
+import { CAMERA, hex, PARTS, SCENERY, THINGS, type Buffers, type Deed, type Live } from "./paint";
 import { asideY, BLANK, driftOf, skyScene, worldScene, type Emblem } from "./scenes";
 import { MOODS } from "./scenes/tools";
 import { blurFragment, CELL, finalFragment, INK_LEVELS, LATTICE, lattice, letterFragment, letterVertex, paperFragment, skyFragment, skyVertex } from "./shaders";
@@ -18,7 +18,7 @@ const linear: Ease = (t) => t;
 /** Answers at once, then crosses the middle slowly, so a painting drains into paper instead of blinking to it. */
 const drain: Ease = (t) => (t < 0.18 ? t * 2 : t < 0.82 ? 0.36 + (t - 0.18) * 0.53 : 0.7 + (t - 0.82) * 1.67);
 
-type Tween = { t: number; time: number; delay: number; ease: Ease; from: number; to: number; get: () => number; set: (v: number) => void; done: () => void; began: boolean };
+type Tween = { t: number; time: number; delay: number; ease: Ease; from: number; to: number; get: () => number; set: (v: number) => unknown; done: () => void; began: boolean };
 export type Cue = "lift" | "hush" | "land" | "crumble" | "break" | "mend" | "alive";
 
 /**
@@ -78,6 +78,15 @@ const WAITING = 0.45;
 type Vitality = number | undefined;
 const fading = (v: Vitality = 1) => ({ light: 0.1 + 0.9 * v, gone: 0.42 * (1 - v) ** 1.5 });
 
+/** Seconds between a word leaving the page and its landing in the picture. */
+export const FLIGHT = 0.42;
+/** Seconds in which a thing opens once its word has landed. */
+const OPENING = 1.5;
+/** Seconds for which the last scene of a story stays as it ended. */
+const CURTAIN = 3;
+/** Colour runs this much further while someone reads than when a single part is remembered. */
+const SPREAD = 1.5;
+
 /** Where a globe hangs, beside words, and its size. */
 const GLOBE_AT = [3.1, 0.1, 0, 0.98];
 /** Behind the menu, the painting is this much smaller, in the upper right corner. */
@@ -89,6 +98,26 @@ const COVER = { w: 960, h: 720 };
 
 /** A uniform's value that can be changed without touching the one in use. */
 const spare = (v: unknown): unknown => (Array.isArray(v) ? v.map(spare) : v instanceof THREE.Texture ? v : ((v as { clone?: () => unknown } | null)?.clone?.() ?? v));
+
+/** Something with a life of its own: at which word of its passage it comes, how much of it is painted, and what it is doing. */
+type Actor = Omit<Buffers["things"][number], "then"> & {
+  at: number;
+  born: number;
+  /** How much colour it has of its own, wherever the wash has got to. */
+  ripe: number;
+  called: boolean;
+  then: (Deed & { at: number; done: boolean })[];
+  pose: typeof PLACE;
+  /** How often each of these has been sent somewhere. */
+  turns: Partial<Record<keyof typeof PLACE, number>>;
+  /** How it moved before, and how far it has gone over to the new way. */
+  was?: Live;
+  now?: Live;
+  over: number;
+};
+/** Where a thing is in the finished picture. */
+const PLACE = { x: 0, y: 0, turn: 0, size: 1, gone: 0 };
+const SOFT = 0.6;
 
 /** Draws one world at a time and moves it between its states. Knows nothing about React or Sarvam. */
 export class Stage {
@@ -106,9 +135,11 @@ export class Stage {
   private pointer = { x: 0, y: 0 };
   private look = { x: 0, y: 0 };
   private dolly = 0;
-  /** Which part the camera leans towards, and how far it has leant. */
+  /** Which thing the camera leans towards, and how far it has leant. */
   private near: number | undefined;
   private lean = { x: 0, y: 0, z: 0 };
+  /** Where it will be in a moment. */
+  private aim = { x: 0, y: 0, z: 0 };
   private glow = 1;
   /** Changes with every new scene. What was still moving in the old one must not touch the new one. */
   private scene = 0;
@@ -131,6 +162,8 @@ export class Stage {
   private raised = false;
   private direction = new Array<number>(PARTS).fill(1);
   private centers: Buffers["centers"] = [];
+  private brush: Buffers["brush"] = [];
+  private things: Actor[] = [];
   private mesh: THREE.Mesh | null = null;
   private targets: THREE.WebGLRenderTarget[] = [];
   private letters: THREE.RawShaderMaterial;
@@ -150,7 +183,11 @@ export class Stage {
   private featured = "";
   /** Globes hang where they were put. Worlds lie on the sheet. */
   private globes = false;
-  private calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  private calm = false;
+  /** Where the sheet lies before the camera moves: its middle, and its size. */
+  private lies = new THREE.Vector3(0, 0, 1);
+  /** The bare page on the left of the screen: its right edge, and how softly it ends. */
+  private margin = new THREE.Vector3();
   onCue: (cue: Cue) => void = () => {};
 
   private constructor(
@@ -186,7 +223,10 @@ export class Stage {
       uPhase: { value: new Array(PARTS).fill(0) },
       uBrush: { value: 0 },
       uHand: { value: new THREE.Vector4() },
-      uCalm: { value: this.calm ? 1 : 0 },
+      uCalm: { value: 0 },
+      uThing: { value: Array.from({ length: THINGS }, () => new THREE.Vector4(0, 0, 0, 1)) },
+      uPivot: { value: Array.from({ length: THINGS }, () => new THREE.Vector4(0, 0, 1, 0)) },
+      uGone: { value: Array.from({ length: THINGS }, () => new THREE.Vector3()) },
       uInk: { value: new Array(PARTS).fill(1) },
       uVital: { value: new Array(PARTS).fill(1) },
       uPage: { value: new THREE.Vector4(-6.4, 0.2, 5, 3) },
@@ -195,7 +235,7 @@ export class Stage {
     this.sky = raw(skyVertex, skyFragment, { ...shared, uPaper: { value: null }, uVoid: { value: 1 }, uShift: { value: new THREE.Vector2() }, uSky: { value: MOODS.dusk.sky.map((c) => new THREE.Vector3(...hex(c))) }, uGround: { value: MOODS.dusk.ground.map((c) => new THREE.Vector3(...hex(c))) }, uHorizon: { value: -2.7 } });
     this.paper = raw(skyVertex, paperFragment, shared);
     this.blur = raw(skyVertex, blurFragment, { uMap: { value: null }, uStep: { value: new THREE.Vector2() }, uBright: { value: 0 } });
-    this.final = raw(skyVertex, finalFragment, { ...shared, uMap: { value: null }, uBlur: { value: null }, uBloom: { value: 0.5 }, uRead: { value: 0 }, uSize: { value: new THREE.Vector2() } });
+    this.final = raw(skyVertex, finalFragment, { ...shared, uMap: { value: null }, uBlur: { value: null }, uBloom: { value: 0.5 }, uSize: { value: new THREE.Vector2() } });
     const plane = new THREE.PlaneGeometry(2, 2);
     const add = (scene: THREE.Scene, m: THREE.Material) => {
       const mesh = new THREE.Mesh(plane, m);
@@ -230,6 +270,12 @@ export class Stage {
   }
 
   // ---- what the app can ask for ----
+
+  /** Someone asked for less motion, or for all of it. */
+  still(calm: boolean) {
+    this.calm = calm;
+    this.u.uCalm.value = calm ? 1 : 0;
+  }
 
   /** Hangs globes beside words: the sign of a world, or the empty book. */
   private async hang(emblems: Emblem[], lights: number[], gone = 0) {
@@ -273,8 +319,10 @@ export class Stage {
     const place = this.u.uPlace.value[1] as THREE.Vector4;
     const page = this.u.uPage.value as THREE.Vector4;
     page.set((page.x - place.x) / place.w, (page.y - place.y) / place.w, page.z / place.w, page.w / place.w);
-    this.part(1).x = 0;
-    void this.build(1);
+    const p = this.part(1);
+    p.x = 0;
+    this.onCue("lift");
+    void this.to(() => p.x, (v) => (p.x = v), 1, 3.4, linear);
   }
 
   /** Night falls on whatever is there, so that paper never turns dark in one blink. Resolves to nothing if something newer came. */
@@ -282,15 +330,13 @@ export class Stage {
     const scene = ++this.scene;
     this.featured = "";
     if (this.mesh) {
-      const [night, read] = [this.sky.uniforms.uVoid, this.final.uniforms.uRead];
+      const night = this.sky.uniforms.uVoid;
       this.to(() => night.value, (v) => (night.value = v), 1, time, inOut);
-      this.to(() => read.value, (v) => (read.value = v), 0, time, linear);
       await this.fade(0, time);
       if (scene !== this.scene) return null;
     }
     this.glow = 1;
     this.reset();
-    this.final.uniforms.uRead.value = 0;
     return scene;
   }
 
@@ -301,7 +347,7 @@ export class Stage {
     this.featured = world.id;
     this.load(`world:${world.id}`, () => worldScene(world));
     this.ground(world);
-    this.drift = this.calm ? undefined : driftOf(world);
+    this.drift = driftOf(world);
     this.glow = isBook(world) || world.picture ? 0.6 : 1;
     const { light, gone } = fading(v);
     for (let i = 0; i < PARTS; i++) {
@@ -320,7 +366,7 @@ export class Stage {
   /** Lays the sheet over the whole screen, or smaller, in its upper right corner. */
   private lay(size: number) {
     const high = 5.4 * Math.max(1, 1.7778 / (innerWidth / innerHeight));
-    this.u.uFrame.value.set(((high * innerWidth) / innerHeight) * (1 - size), high * (1 - size), size);
+    this.lies.set(((high * innerWidth) / innerHeight) * (1 - size), high * (1 - size), size);
   }
 
   /** The painting behind the menu fades or brightens. */
@@ -355,6 +401,9 @@ export class Stage {
       const k = 1080 / cut.h;
       const [x, y] = [(960 - cut.x - cut.w / 2) * 0.01 * k, (cut.y + cut.h / 2 - 540) * 0.01 * k];
       this.ground(world);
+      this.u.uThing.value.forEach((t: THREE.Vector4) => t.set(0, 0, 0, 1));
+      this.u.uPivot.value.forEach((p: THREE.Vector4) => p.set(0, 0, 1, 0));
+      this.u.uGone.value.forEach((g: THREE.Vector3, i: number) => g.set(b.things[i]?.passing ? 1 : 0, 0, 0));
       for (let i = 0; i < PARTS; i++) {
         this.part(i).set(1, 0, 0, 0);
         this.u.uInk.value[i] = 0;
@@ -364,9 +413,9 @@ export class Stage {
       for (const [name, value] of [["uKeep", 1], ["uFade", 1], ["uPaint", 1], ["uClear", 0], ["uBrush", 0], ["uVoice", 0], ["uHeight", h], ["uAspect", w / h], ["uHurt", 0]] as const) this.u[name].value = value;
       this.u.uHand.value.set(0, 0, 0, 0);
       this.u.uFrame.value.set(x, y, k);
+      this.u.uMargin.value.set(-99, 1, 0);
       this.sky.uniforms.uVoid.value = 0;
       this.sky.uniforms.uShift.value.set(0, 0);
-      this.final.uniforms.uRead.value = 0;
       this.final.uniforms.uSize.value.set(w, h);
       this.draw(front, camera, targets, targets[3], isBook(world) || world.picture ? 0.6 : 1);
       this.renderer.readRenderTargetPixels(targets[3], 0, 0, w, h, pixels);
@@ -396,8 +445,11 @@ export class Stage {
     this.sky.uniforms.uHorizon.value = (540 - (isBook(world) ? asideY(mood.horizon) : mood.horizon)) / 100;
   }
 
-  /** Dives into a world. In `read` only the parts that are `there` are painted yet; in `recall` those are what was forgotten. */
-  async enter(world: World, mode: "read" | "recall", there: boolean[]) {
+  /**
+   * Dives into a world. In `read` the sheet is bare, but for the parts that are `there`; in `recall` those are what was
+   * forgotten. `at` tells at which word of its passage a cue comes.
+   */
+  async enter(world: World, mode: "read" | "recall", there: boolean[], at: (part: number, cue: string | number) => number) {
     const scene = ++this.scene;
     this.featured = "";
     this.to(() => this.dolly, (v) => (this.dolly = v), 7, 1, inQuad);
@@ -408,60 +460,165 @@ export class Stage {
     this.ground(world);
     this.lay(1);
     const book = isBook(world);
-    // A book keeps its page on the left, down to the foot. Elsewhere the ground runs on under the words.
-    this.u.uMargin.value.set(book ? -1.2 : -2.3, book ? -9 : -2.85, book ? 0.55 : 1.3);
-    this.u.uBrush.value = book ? 1 : 0;
+    // The sheet that a child has drawn on keeps its edge.
+    this.margin.set(book ? -1.2 : -2.1, book ? 0.55 : 0.8, world.picture ? 0 : 2.9);
+    const lost = mode === "recall";
+    this.u.uBrush.value = lost ? 0 : 1;
     // Paper beside a dark painting must not glow, whether it is the reader's page or a child's drawing.
     this.glow = book || world.picture ? 0.25 : 1;
-    this.drift = this.calm ? undefined : driftOf(world);
-    const lost = mode === "recall";
+    this.drift = driftOf(world);
     for (let i = 0; i < PARTS; i++) {
       this.lights[i] = 1;
-      this.u.uInk.value[i] = 1;
-      this.part(i).set(there[i] || i === SCENERY ? 1 : 0, lost && i !== SCENERY ? 1 : 0, 0, 0);
+      this.u.uInk.value[i] = !lost && there[i] ? 0 : 1;
+      this.part(i).set(!lost || there[i] || i === SCENERY ? 1 : 0, lost && i !== SCENERY ? 1 : 0, 0, 0);
+      if (!lost && there[i]) (this.u.uWash.value[i] as THREE.Vector4).z = this.wide(i) * SPREAD;
     }
-    this.u.uPaint.value = lost ? 0 : 1;
-    this.u.uClear.value = lost || book ? 1 : 0;
+    if (!lost)
+      for (const t of this.things) {
+        if (t.part === SCENERY) continue;
+        if (there[t.part]) {
+          // What happened in the chapters before has happened.
+          t.now = t.live;
+          for (const { part = t.part, to, live, turn = t.pose.turn, size = t.pose.size, gone = t.pose.gone } of t.then) {
+            if (!there[part]) continue;
+            t.pose = { x: to?.[0] ?? t.pose.x, y: to?.[1] ?? t.pose.y, turn, size, gone };
+            t.now = live ?? t.now;
+          }
+        } else Object.assign(t, { called: false, born: 0, at: at(t.part, t.cue), now: t.live, pose: { ...PLACE } });
+        // In a translation the words may change places, but nobody acts before they have come, or come back.
+        const then = t.then.filter((d) => !there[d.part ?? t.part]);
+        t.then = then.map((d) => ({ ...d, at: Math.max(d.part === undefined ? t.at : at(d.part, then.find((e) => e.part === d.part)!.cue), at(d.part ?? t.part, d.cue)) }));
+      }
+    this.u.uPaint.value = 0;
+    this.u.uClear.value = 1;
     this.sky.uniforms.uVoid.value = 1;
     this.dolly = -5;
     this.to(() => this.dolly, (v) => (this.dolly = v), 0, 3, outCubic);
     this.to(() => this.sky.uniforms.uVoid.value, (v) => (this.sky.uniforms.uVoid.value = v), 0, 2.2, inOut);
-    this.to(() => this.final.uniforms.uRead.value, (v) => (this.final.uniforms.uRead.value = v), lost || book ? 0 : 1, 2, linear);
     void this.fade(1, 1.5);
     await this.wait(0.7);
   }
 
-  /** Leans in towards the part of the story that is being told, or back again, to see the whole of it. */
-  attend(i?: number) {
-    if (i === this.near) return;
-    this.near = i;
-    const { x, y } = i === undefined ? { x: 960, y: 540 } : this.centers[i];
-    const goal = { x: (x - 960) * 0.0006, y: (540 - y) * 0.0006, z: i === undefined ? 0 : 0.7 };
-    for (const k of ["x", "y", "z"] as const) void this.to(() => this.lean[k], (v) => (this.lean[k] = v), goal[k], 2.6, inOut);
+  /** The camera goes close to what has just been named, the closer the smaller it is, or back again, to see the whole picture. */
+  attend(thing?: number, to = { x: 0, y: 0 }) {
+    if (thing === undefined && this.near === undefined) return;
+    this.near = thing;
+    this.aim = { x: 0, y: 0, z: 0 };
+    if (thing !== undefined) {
+      const t = this.things[thing];
+      const [x, y] = [t.x + to.x / 100, t.y - to.y / 100];
+      const zoom = Math.min(1.7, Math.max(1.06, 2.5 / t.far));
+      // It comes nearer to the middle of the painted side, but the sheet never ends before the window does.
+      const rim = 1 - 1 / zoom;
+      const keep = (v: number, most: number) => Math.min(most, Math.max(-most, v));
+      this.aim = { x: keep(x - (x * 0.4 + 4.2 * 0.6) / zoom, 9.6 * rim), y: keep(y - (y * 0.4) / zoom, 5.4 * rim), z: CAMERA * rim };
+    }
+    const { aim } = this;
+    for (const k of ["x", "y", "z"] as const) void this.to(() => this.lean[k], (v) => aim === this.aim && (this.lean[k] = v), aim[k], thing === undefined ? 2.6 : 1.7, inOut);
   }
 
-  /** Letters leave the page and become what it describes. */
-  async build(i: number) {
-    this.attend(i);
-    this.onCue("lift");
-    const p = this.part(i);
-    await this.to(() => p.x, (v) => (p.x = v), 1, 3.4, linear);
+  /** So many of a passage's words have been read. The picture has grown by as much, and whatever they named comes in. */
+  read(part: number, words: number, of: number) {
+    const share = Math.min(1, words / Math.max(1, of));
+    const rest = this.things[part];
+    const more = share - rest.born;
+    if (more > 0) this.to(() => rest.born, (v) => (rest.born = Math.max(rest.born, v)), share, 0.5 + more * 2, outCubic, FLIGHT);
+    const wash = this.u.uWash.value[part] as THREE.Vector4;
+    this.to(() => wash.z, (v) => (wash.z = Math.max(wash.z, v)), this.wide(part) * (0.4 + (SPREAD - 0.4) * share), 1.6, outCubic, FLIGHT + 0.5);
+    if (share === 1) this.to(() => this.u.uInk.value[part], (v) => (this.u.uInk.value[part] = v), 0, 1.6, inOut, 1);
+    // What comes at the same moment comes one after another, but nobody waits long.
+    const gap = Math.min(0.22, 1.5 / Math.max(1, this.things.filter((t) => t.part === part && !t.called && t.at <= words).length));
+    let late = 0;
+    this.things.forEach((t, i) => {
+      if (i < PARTS) return;
+      if (t.part === part && !t.called && t.at <= words) {
+        t.called = true;
+        const delay = FLIGHT + late++ * gap;
+        this.attend(i);
+        void this.to(() => t.born, (v) => (t.born = v), 1, OPENING, linear, delay);
+        void this.to(() => t.ripe, (v) => (t.ripe = v), 1, OPENING, inOut, delay + 0.7);
+        void this.wait(delay).then(() => this.things[i] === t && this.onCue("lift"));
+      }
+      for (const deed of t.then) {
+        if ((deed.part ?? t.part) !== part || deed.done || deed.at > words) continue;
+        deed.done = true;
+        const [x = t.pose.x, y = t.pose.y] = deed.to ?? [];
+        this.attend(i, { x, y });
+        void this.wait(FLIGHT).then(() => this.things[i] === t && t.then.includes(deed) && this.act(t, deed));
+      }
+    });
+  }
+  /** Something does what the story says it did. */
+  private act(t: Actor, { over = 1.6, to, live, ...pose }: Deed) {
+    const goal = { ...(to && { x: to[0], y: to[1] }), ...(pose.turn !== undefined && { turn: pose.turn }), ...(pose.size !== undefined && { size: pose.size }), ...(pose.gone !== undefined && { gone: pose.gone }) };
+    for (const [k, v] of Object.entries(goal) as [keyof typeof PLACE, number][]) {
+      // For someone who reads on quickly, the later deed counts.
+      const turn = (t.turns[k] = (t.turns[k] ?? 0) + 1);
+      void this.to(() => t.pose[k], (n) => t.turns[k] === turn && (t.pose[k] = n), v, over, k === "gone" ? linear : inOut);
+    }
+    if (live) this.goOver(t, live);
+  }
+  private goOver(t: Actor, live?: Live) {
+    [t.was, t.now, t.over] = [t.now, live, 0];
+    void this.to(() => t.over, (v) => (t.over = v), 1, SOFT, inOut);
+  }
+  /** The page was turned before its end. What it names comes in at once, and nothing happens to it any more. */
+  skip(part: number) {
+    for (const t of this.things) {
+      t.then = t.then.filter((d) => (d.part ?? t.part) !== part);
+      if (t.part !== part || !t.passing) continue;
+      t.called = true;
+      this.act(t, { cue: 0, over: 0.8, gone: 1 });
+    }
+    this.read(part, Infinity, 1);
+  }
+  /** How far colour runs from the middle of a part. */
+  private wide(part: number) {
+    return Math.min(6.2, Math.max(3.2, this.centers[part].reach / 100 + 1.4));
   }
 
-  /** Paints a part as far as its passage has been read. */
-  grow(i: number, amount: number) {
-    this.attend(i);
-    const p = this.part(i);
-    this.to(() => p.x, (v) => (p.x = v), amount, 0.45, outCubic);
+  /** Where on the screen a word of a passage belongs: on the thing it names, or wherever the brush is by then. */
+  spot(part: number, word: number, of: number): { x: number; y: number; names: boolean } {
+    const now = (t: Actor) => t.then.filter((d) => (d.part ?? t.part) === part && d.at === word);
+    const named = this.things.find((t, i) => i >= PARTS && ((t.part === part && t.at === word) || now(t).length));
+    const [toX, toY] = (named && now(named).findLast((d) => d.to)?.to) ?? [named?.pose.x ?? 0, named?.pose.y ?? 0];
+    const way = this.brush[part];
+    const [x, y] = named ? [named.x + toX / 100, named.y - toY / 100] : way[Math.min(way.length - 1, Math.floor((word / Math.max(1, of)) * way.length))];
+    // The camera may still be on its way. The word goes to where this will be when it has arrived.
+    const { aim } = this;
+    const [k, scale] = [this.calm ? 1 : CAMERA / (CAMERA - aim.z), 1 / this.unit()];
+    const [cx, cy] = this.calm ? [0, 0] : [aim.x, aim.y];
+    const [left, top] = [innerWidth / 2 + (x - cx) * k * scale, innerHeight / 2 - (y - cy) * k * scale];
+    if (named) return { x: left, y: top, names: true };
+    // The brush may be out of sight. Its words stay in the picture.
+    return { x: Math.min(innerWidth * 0.86, Math.max(innerWidth * 0.5, left)), y: Math.min(innerHeight * 0.8, Math.max(innerHeight * 0.24, top)), names: false };
+  }
+
+  /** The last word has been read: colour reaches every corner that nobody has read about. */
+  async whole() {
+    const { scene } = this;
+    this.attend();
+    this.to(() => this.u.uPaint.value, (v) => (this.u.uPaint.value = v), 1, 3.2, inOut);
+    // The end of the story is seen first. Then everybody goes back to where the picture remembers them.
+    await this.wait(CURTAIN);
+    if (scene !== this.scene) return;
+    for (const t of this.things) {
+      t.then = [];
+      this.act(t, t.passing ? { cue: 0, over: 1.2, gone: 1 } : { cue: 0, over: 2.4, to: [0, 0], turn: 0, size: 1, gone: 0 });
+      if (t.after) this.goOver(t, t.after);
+    }
   }
 
   /** The page is gone: colour drains to ink, and the wind takes the letters. Parts that nobody is asked about leave no trace. */
   async forget(asked: boolean[]) {
     this.attend();
     this.onCue("crumble");
-    this.to(() => this.final.uniforms.uRead.value, (v) => (this.final.uniforms.uRead.value = v), 0, 1.6, linear);
     this.to(() => this.u.uPaint.value, (v) => (this.u.uPaint.value = v), 0, 4.2, drain);
-    this.to(() => this.u.uClear.value, (v) => (this.u.uClear.value = v), 1, 2.4, inOut, 0.9);
+    for (const t of this.things) this.to(() => t.ripe, (v) => (t.ripe = v), 0, 1.6, linear);
+    this.u.uWash.value.forEach((w: THREE.Vector4, i: number) => {
+      this.to(() => w.z, (v) => (w.z = v), 0, 1.6, linear);
+      this.to(() => this.u.uInk.value[i], (v) => (this.u.uInk.value[i] = v), 1, 1.6, linear);
+    });
     await Promise.all(
       asked.map((kept, i) => {
         const p = this.part(i);
@@ -493,7 +650,7 @@ export class Stage {
         });
         this.to(() => p.z, (v) => (p.z = v), 0, 0.7, outCubic);
         const wash = this.u.uWash.value[i] as THREE.Vector4;
-        this.to(() => wash.z, (v) => (wash.z = v), Math.min(6.2, Math.max(3.2, this.centers[i].reach / 100 + 1.4)), 2.6, outCubic);
+        this.to(() => wash.z, (v) => (wash.z = v), this.wide(i), 2.6, outCubic);
         // A river that runs off the sheet stays ink wherever the wash has not reached it.
         if (this.centers[i].reach < 900) this.to(() => this.u.uInk.value[i], (v) => (this.u.uInk.value[i] = v), 0, 1.5, inOut);
         this.dolly = 0.34;
@@ -572,6 +729,7 @@ export class Stage {
     this.drift = undefined;
     this.near = undefined;
     this.lean = { x: 0, y: 0, z: 0 };
+    this.aim = { x: 0, y: 0, z: 0 };
   }
 
   private load(id: string, make: () => Buffers) {
@@ -582,6 +740,8 @@ export class Stage {
       this.cache.set(id, (b = make()));
     }
     this.centers = b.centers;
+    this.brush = b.brush;
+    this.things = b.things.map((t) => ({ ...t, at: -1, born: 1, ripe: 0, called: true, turns: {}, then: t.then.map((d) => ({ ...d, at: -1, done: false })), pose: { ...PLACE, gone: t.passing ? 1 : 0 }, now: t.after ?? t.live, over: 1 }));
     b.centers.forEach((c, i) => (this.u.uWash.value[i] as THREE.Vector4).set((c.x - 960) / 100, (540 - c.y) / 100, 0, c.reach / 100));
     if (this.mesh) {
       this.front.remove(this.mesh);
@@ -592,7 +752,7 @@ export class Stage {
   }
 
   /** All letters of a scene, ready to be drawn. */
-  private weave(b: Omit<Buffers, "centers">) {
+  private weave(b: Pick<Buffers, "count" | "home" | "look" | "misc" | "flow" | "cue">) {
     const g = new THREE.InstancedBufferGeometry();
     const plane = new THREE.PlaneGeometry(1, 1);
     g.index = plane.index;
@@ -601,13 +761,14 @@ export class Stage {
     g.setAttribute("aLook", new THREE.InstancedBufferAttribute(b.look, 4, true));
     g.setAttribute("aMisc", new THREE.InstancedBufferAttribute(b.misc, 4));
     g.setAttribute("aFlow", new THREE.InstancedBufferAttribute(b.flow, 4));
+    g.setAttribute("aCue", new THREE.InstancedBufferAttribute(b.cue, 4));
     g.instanceCount = b.count;
     const mesh = new THREE.Mesh(g, this.letters);
     mesh.frustumCulled = false;
     return mesh;
   }
 
-  private to(get: () => number, set: (v: number) => void, to: number, time: number, ease: Ease, delay = 0): Promise<void> {
+  private to(get: () => number, set: (v: number) => unknown, to: number, time: number, ease: Ease, delay = 0): Promise<void> {
     return new Promise((done) => this.tweens.push({ t: 0, time, delay, ease, from: 0, to, get, set, done, began: false }));
   }
   private wait(seconds: number) {
@@ -717,6 +878,14 @@ export class Stage {
     (this.u.uHand.value as THREE.Vector4).set(h.x, h.y, h.pull, h.way);
   }
 
+  /** Where something is at this moment: where the story has put it, and what it does there. */
+  private moves({ pose, was, now, over }: Actor, t: number) {
+    const [x, y, turn = 0, size = 1, gone = 0] = now?.(t) ?? [0, 0];
+    const [x0, y0, turn0 = 0, size0 = 1, gone0 = 0] = over < 1 ? (was?.(t) ?? [0, 0]) : [x, y, turn, size, gone];
+    const mix = (a: number, b: number) => a + (b - a) * over;
+    return [pose.x + mix(x0, x), pose.y + mix(y0, y), pose.turn + mix(turn0, turn), pose.size * mix(size0, size), Math.max(pose.gone, mix(gone0, gone))];
+  }
+
   private frame = (now: number) => {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.frame);
@@ -729,8 +898,8 @@ export class Stage {
     this.advance(dt);
     const u = this.u;
     const life = dt * this.pace;
-    u.uTime.value += life * (this.calm ? 0.35 : 1);
-    for (let i = 0; i < PARTS; i++) u.uPhase.value[i] += life * this.direction[i] * (this.calm ? 0.12 : 1);
+    u.uTime.value += life;
+    for (let i = 0; i < PARTS; i++) u.uPhase.value[i] += life * this.direction[i];
     this.voice += (this.voiceTarget - this.voice) * Math.min(1, dt * 9);
     u.uVoice.value = this.voice;
 
@@ -738,7 +907,16 @@ export class Stage {
     u.uHurt.value = Math.max(...u.uParts.value.map((p: THREE.Vector4) => p.z));
 
     const t = u.uTime.value;
-    const lies = u.uFrame.value as THREE.Vector3;
+    const { lies } = this;
+    this.things.forEach((thing, i) => {
+      const [x, y, turn, size, gone] = this.moves(thing, t + i * 1.7);
+      // It arrives while it opens, and slows down as it gets there.
+      const away = this.calm ? 0 : (1 - Math.min(1, thing.born * 0.9)) ** 2;
+      (u.uThing.value[i] as THREE.Vector4).set((x + thing.from[0] * away) / 100, -(y + thing.from[1] * away) / 100, -turn, thing.born);
+      const [toX, toY] = [thing.fades[0] / thing.far, -thing.fades[1] / thing.far];
+      (u.uGone.value[i] as THREE.Vector3).set(gone, toX, toY);
+      (u.uPivot.value[i] as THREE.Vector4).set(...thing.pivot, size, thing.ripe);
+    });
     for (let i = 0; i < PARTS; i++) {
       const [x, y, seen = 1] = i === SCENERY ? [0, 0] : (this.drift?.(i, t) ?? [0, 0]);
       if (!this.globes) (u.uPlace.value[i] as THREE.Vector4).set(x * lies.z + lies.x, y * lies.z + lies.y, 0, lies.z);
@@ -752,6 +930,12 @@ export class Stage {
     this.camera.lookAt(this.look.x * 0.12 + x * sway, y * sway, -2);
     this.camera.updateMatrixWorld();
     this.sky.uniforms.uShift.value.set(this.look.x * 0.12, -this.look.y * 0.08);
+    // The painted ground goes with the camera, so that colour stays where the letters are.
+    const nearer = CAMERA / this.camera.position.z;
+    const [aimX, aimY] = [x * sway * nearer, y * sway * nearer];
+    const frame = (u.uFrame.value as THREE.Vector3).set(lies.x * nearer - aimX, lies.y * nearer - aimY, lies.z * nearer);
+    // The page lies on top. Whatever the camera does, no paint runs under its words.
+    (u.uMargin.value as THREE.Vector3).set((this.margin.x - frame.x) / frame.z, this.margin.y / frame.z, this.margin.z);
     this.draw(this.front, this.camera, this.targets, null, this.glow);
   };
 

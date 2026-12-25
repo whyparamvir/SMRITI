@@ -12,6 +12,8 @@ export const MEMORIES = 6;
 /** The part index for scenery that belongs to no single memory. */
 export const SCENERY = MEMORIES;
 export const PARTS = SCENERY + 1;
+/** The first of these are what is left of each part when everything it names is taken out. The others have names. */
+export const THINGS = 56;
 
 export type RGB = [number, number, number];
 export const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
@@ -35,6 +37,43 @@ export function random(seed: number) {
   };
 }
 
+/** How something moves while its world lives: across and down in sheet pixels, a turn, a size, and how much of it is gone. `t` is in seconds. */
+export type Live = (t: number) => [x: number, y: number, turn?: number, size?: number, gone?: number];
+/** What something does later in its passage, at a word of its own. Where it is then, it stays, until the picture is whole. */
+export type Deed = {
+  /** The word at which it happens, or how far into the passage, from 0 to 1. */
+  cue: string | number;
+  /** The passage in which it happens, if whoever does it was painted in an earlier one and comes back. */
+  part?: number;
+  /** Seconds that it takes. */
+  over?: number;
+  /** Where it goes to, in sheet pixels from its place in the finished picture, and how it is turned and how large it is then. */
+  to?: [number, number];
+  turn?: number;
+  size?: number;
+  /** 1 if it vanishes, 0 if it comes back. */
+  gone?: 0 | 1;
+  /** How it moves from then on. */
+  live?: Live;
+};
+/** Something that a passage names. It comes into the picture when its word is read, and has a life of its own there. */
+export type Thing = {
+  part: number;
+  /** The word that names it, in the English text, or how far into the passage it comes, from 0 to 1. */
+  cue: string | number;
+  /** How far away it starts, in sheet pixels, when it walks, falls or flies in. */
+  from: [number, number];
+  live?: Live;
+  /** How it moves in the finished picture, if that is different. */
+  after?: Live;
+  then: Deed[];
+  /** The side that vanishes first, as a direction. Without one it crumbles all over. */
+  fades: [number, number];
+  /** It is only there while its passage is read, and never in the finished picture. */
+  passing?: boolean;
+};
+type Way = Partial<Omit<Thing, "part" | "cue">>;
+
 export type Mark = {
   x: number;
   y: number;
@@ -53,6 +92,8 @@ export type Mark = {
   glow?: number;
   /** Lies outside the sheet, and does not count towards the middle of its part. */
   extra?: boolean;
+  /** Which thing it belongs to. */
+  thing?: number;
 };
 
 export type Buffers = {
@@ -61,13 +102,25 @@ export type Buffers = {
   look: Uint8Array;
   misc: Float32Array;
   flow: Float32Array;
+  /** The thing each letter belongs to, when in its painting it comes, from 0 to 1, and the place it bursts from. */
+  cue: Float32Array;
+  /** With the middle of each thing and its size from there, in units of the stage, and the point it turns around, which lies as deep as it does. */
+  things: (Thing & { x: number; y: number; far: number; pivot: [number, number] })[];
+  /** Where the brush is while the rest of a part is painted, in even steps from its first letter to its last. */
+  brush: [number, number][][];
   /** Middle of each part, in sheet pixels, how far its furthest letter is, and how far most of them are. */
   centers: { x: number; y: number; reach: number; spread: number }[];
 };
 
+/** Into so many steps the rest of a part is divided. */
+const STEPS = 24;
+
 export class Sheet {
   readonly marks: Mark[] = [];
+  readonly things: Thing[] = Array.from({ length: PARTS }, (_, part) => ({ part, cue: 0, from: [0, 0], then: [], fades: [0, 0] }));
   readonly r: () => number;
+  /** What is being painted in each part. */
+  private current = this.things.map((_, i) => i);
   constructor(seed: number) {
     this.r = random(seed);
   }
@@ -76,7 +129,19 @@ export class Sheet {
   soft = () => (this.r() + this.r() + this.r() - 1.5) / 1.5;
   pick = <T>(a: readonly T[]): T => a[Math.floor(this.r() * a.length)];
   add(m: Mark) {
+    m.thing ??= this.current[m.part];
     this.marks.push(m);
+  }
+  /** What is painted in this part from here on is what `cue` names. */
+  name(part: number, cue: string | number, way?: Way) {
+    const same = way ? -1 : this.things.findIndex((t, i) => i >= PARTS && t.part === part && t.cue === cue);
+    if (same > 0) return void (this.current[part] = same);
+    if (this.things.length === THINGS) throw new Error("too many things in one world");
+    this.current[part] = this.things.push({ part, cue, from: [0, 0], then: [], fades: [0, 0], ...way }) - 1;
+  }
+  /** What is painted in this part from here on has no name. It grows with every word. */
+  rest(part: number) {
+    this.current[part] = part;
   }
 
   /** Lets the ground, the water and the sky run on past a 16:9 sheet, for wider windows, by folding their ends outwards. */
@@ -103,6 +168,16 @@ export class Sheet {
       m.size *= k;
       if (m.flow) m.flow = [m.flow[0] * k, m.flow[1] * k];
     }
+    const less = (live?: Live): Live | undefined =>
+      live &&
+      ((t) => {
+        const [x, y, ...more] = live(t);
+        return [x * k, y * k, ...more];
+      });
+    this.things.forEach((t, i) => {
+      const then = t.then.map((d) => ({ ...d, to: d.to && ([d.to[0] * k, d.to[1] * k] as [number, number]), live: less(d.live) }));
+      this.things[i] = { ...t, from: [t.from[0] * k, t.from[1] * k], live: less(t.live), after: less(t.after), then };
+    });
   }
 
   toBuffers(): Buffers {
@@ -112,7 +187,9 @@ export class Sheet {
     const look = new Uint8Array(n * 4);
     const misc = new Float32Array(n * 4);
     const flow = new Float32Array(n * 4);
-    const box = Array.from({ length: PARTS }, () => ({ x: 0, y: 0, n: 0, d: 0 }));
+    const cue = new Float32Array(n * 4);
+    const box = Array.from({ length: PARTS }, () => ({ x: 0, y: 0, n: 0 }));
+    const { middles, far, brush, turnOf } = this.sequence();
     order.forEach((id, i) => {
       const m = this.marks[id];
       const z = m.z ?? 0;
@@ -122,7 +199,12 @@ export class Sheet {
       look.set([m.color[0] * 255, m.color[1] * 255, m.color[2] * 255, (m.alpha ?? 1) * 255], i * 4);
       misc.set([-(m.rot ?? 0), m.glyph ?? FIRST_LETTER + Math.floor(this.r() * (GLYPH_COUNT - FIRST_LETTER)), m.part, m.sway ?? 0.15], i * 4);
       flow.set([(m.flow?.[0] ?? 0) * k, -(m.flow?.[1] ?? 0) * k, m.speed ?? 0, m.glow ?? 0], i * 4);
-      if (m.extra) return;
+      const thing = m.thing ?? m.part;
+      // A thing opens out from its middle. The rest of a part is painted in the order in which it was thought of.
+      const turn = thing < PARTS ? turnOf[id] : Math.min(1, (Math.hypot(m.x - middles[thing].x, m.y - middles[thing].y) / far[thing]) * 0.8 + this.r() * 0.2);
+      const [x, y] = thing < PARTS ? brush[thing][Math.min(STEPS - 1, Math.floor(turn * STEPS))] : [middles[thing].x, middles[thing].y];
+      cue.set([thing, turn, (x - SHEET_W / 2) / 100, (SHEET_H / 2 - y) / 100], i * 4);
+      if (m.extra || this.things[thing].passing) return;
       const b = box[m.part];
       b.x += m.x;
       b.y += m.y;
@@ -130,13 +212,55 @@ export class Sheet {
     });
     const centers = box.map((b) => ({ x: b.n ? b.x / b.n : 960, y: b.n ? b.y / b.n : 540, reach: 0, spread: 0 }));
     for (const m of this.marks) {
-      if (m.extra) continue;
+      if (m.extra || this.things[m.thing ?? m.part].passing) continue;
       const c = centers[m.part];
       const far = Math.hypot(m.x - c.x, m.y - c.y);
       c.reach = Math.max(c.reach, far);
       c.spread += far / box[m.part].n;
     }
-    return { count: n, home, look, misc, flow, centers };
+    const place = (x: number, y: number): [number, number] => [(x - SHEET_W / 2) / 100, (SHEET_H / 2 - y) / 100];
+    const things = this.things.map((t, i) => {
+      const [x, y] = place(middles[i].x, middles[i].y);
+      const { depth } = middles[i];
+      return { ...t, x, y, far: far[i] / 100, pivot: [x * depth, y * depth] as [number, number] };
+    });
+    return { count: n, home, look, misc, flow, cue, things, brush: brush.map((b) => b.map(([x, y]) => place(x, y))), centers };
+  }
+
+  /** The middle and size of each thing, and the way the brush goes through the rest of each part. */
+  private sequence() {
+    const middles = this.things.map(() => ({ x: 0, y: 0, n: 0, depth: 0 }));
+    const far = this.things.map(() => 1);
+    const rest: number[][] = Array.from({ length: PARTS }, () => []);
+    this.marks.forEach((m, id) => {
+      const thing = m.thing ?? m.part;
+      if (thing < PARTS && !m.extra) rest[thing].push(id);
+      const c = middles[thing];
+      c.x += m.x;
+      c.y += m.y;
+      c.n++;
+      c.depth += (CAMERA - (m.z ?? 0)) / CAMERA;
+    });
+    for (const c of middles) [c.x, c.y, c.depth] = c.n ? [c.x / c.n, c.y / c.n, c.depth / c.n] : [SHEET_W / 2, SHEET_H / 2, 1];
+    for (const m of this.marks) {
+      const thing = m.thing ?? m.part;
+      far[thing] = Math.max(far[thing], Math.hypot(m.x - middles[thing].x, m.y - middles[thing].y));
+    }
+    /** The middle of a part, where nothing is left without a name. */
+    const whole = rest.map((_, part): [number, number] => {
+      const all = this.things.flatMap((t, i) => (t.part === part && i >= PARTS ? [middles[i]] : []));
+      return all.length ? [all.reduce((n, c) => n + c.x, 0) / all.length, all.reduce((n, c) => n + c.y, 0) / all.length] : [SHEET_W / 2, SHEET_H / 2];
+    });
+    const turnOf = new Float32Array(this.marks.length).fill(1);
+    const brush = rest.map((ids, part) =>
+      Array.from({ length: STEPS }, (_, k): [number, number] => {
+        const some = ids.slice(Math.floor((k / STEPS) * ids.length), Math.ceil(((k + 1) / STEPS) * ids.length));
+        if (!some.length) return whole[part];
+        return [some.reduce((n, id) => n + this.marks[id].x, 0) / some.length, some.reduce((n, id) => n + this.marks[id].y, 0) / some.length];
+      }),
+    );
+    for (const ids of rest) ids.forEach((id, k) => (turnOf[id] = k / ids.length));
+    return { middles, far, brush, turnOf };
   }
 }
 

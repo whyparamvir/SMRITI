@@ -2,32 +2,17 @@
 //   node --env-file=.env scripts/voices.mjs               make what is missing
 //   node --env-file=.env scripts/voices.mjs --force       make everything again
 //   node --env-file=.env scripts/voices.mjs demo-1 ...    make only these again
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+import { load, root } from "./app.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const OUT = resolve(root, "public/voice");
 
-/** Turns a TypeScript file and the files it imports into one importable URL, so nothing is copied by hand. */
-function urlOf(path) {
-  const js = ts.transpileModule(readFileSync(path, "utf8"), {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-  }).outputText;
-  const linked = js.replace(/^(import |(?:import|export)\b[^"'\n]*\bfrom )["']([^"']+)["']/gm, (_, head, name) => {
-    if (name === "server-only") return `${head}"data:text/javascript,"`;
-    const url = name.startsWith(".") ? urlOf(resolve(dirname(path), `${name}.ts`)) : import.meta.resolve(name);
-    return `${head}${JSON.stringify(url)}`;
-  });
-  return `data:text/javascript;base64,${Buffer.from(linked).toString("base64")}`;
-}
-export const load = (file) => import(urlOf(resolve(root, "src/lib", file)));
-
-const { WORLDS } = await load("worlds.ts");
-const { DEMO } = await load("demo.ts");
-const { speak } = await load("sarvam.ts");
-const { SPEAKERS } = await load("speakers.ts");
+const { WORLDS } = await load("lib/worlds.ts");
+const { DEMO } = await load("lib/demo.ts");
+const { speak } = await load("lib/sarvam.ts");
+const { SPEAKERS } = await load("lib/speakers.ts");
 
 /** Everything that is recorded: file name, words, language and voice. */
 export const CLIPS = [

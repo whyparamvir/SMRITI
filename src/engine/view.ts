@@ -8,7 +8,8 @@ import type { Memories } from "@/lib/review";
 import type { Lang, World } from "@/lib/types";
 import { WORLDS } from "@/lib/worlds";
 
-export type Lines = Record<string, { passage: string; question: string }>;
+/** A passage, its question, and, in a translation, at which word each cue of the picture comes. */
+export type Lines = Record<string, { passage: string; question: string; places?: Record<string, number> }>;
 export type View = {
   ready: boolean;
   screen: "title" | "home" | "cover" | "make" | "lend" | "send" | "gift" | "book" | "world";
@@ -44,6 +45,10 @@ export type View = {
   moving: boolean;
   notice: string;
   muted: boolean;
+  /** Nothing crosses the screen, for someone whose computer asks for less motion. */
+  calm: boolean;
+  /** The computer does ask for that, so there is a switch. */
+  asksCalm: boolean;
   demo: boolean;
   failed: boolean;
   /** The story being made: told aloud, typed, or both. */
@@ -94,6 +99,8 @@ export const FIRST: View = {
   moving: true,
   notice: "",
   muted: false,
+  calm: false,
+  asksCalm: false,
   demo: false,
   failed: false,
   draft: "",

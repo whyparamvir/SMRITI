@@ -1,5 +1,5 @@
-import { hex, letterize, ramp, SCENERY, Sheet, type Draw } from "../paint";
-import { across, bone, curve, disc, down, dust, fill, gold, limb, oval, shade, skyLetters, strand, type G, type P, type Scene } from "./tools";
+import { hex, letterize, ramp, SCENERY, Sheet, type Deed, type Draw, type Live } from "../paint";
+import { across, bone, breathe, curve, disc, down, dust, fill, gold, hop, limb, oval, rock, shade, skyLetters, strand, trace, tremble, type G, type P, type Scene } from "./tools";
 
 /** A crease of light or shadow in cloth or rock: a curve that swells in the middle and ends in points. */
 const fold = (g: G, [a, b, c, d]: [P, P, P, P], w: number, color: string) => {
@@ -114,12 +114,14 @@ export const count: Draw = (g) => {
   limb(g, [[211, 220], [206, 248], [191, 272]], 4, "#cf9250");
 };
 
-/** 170 x 270, facing right. The same face at the very end, asleep and at peace. */
-const PEACE: P = [170, 270];
-export const peace: Draw = (g) => {
-  g.translate(-58, -6);
-  head(g, true);
-};
+/** 170 x 270, facing right. His face alone: awake, or at the very end, asleep and at peace. */
+const FACE: P = [170, 270];
+const face =
+  (rest: boolean): Draw =>
+  (g) => {
+    g.translate(-58, -6);
+    head(g, rest);
+  };
 
 /** 230 x 250. The Count, head down on a castle wall, his cloak spread like wings. */
 const CLIMBER: P = [230, 250];
@@ -207,22 +209,37 @@ export const castle: Draw = (g) => {
     });
 };
 
+/** A flying gallop, forelegs and hind legs flung apart, so that each horse is one clear shape. */
+const horse = (g: G, x: number, y: number, c: string, shine: string) => {
+  g.save();
+  g.translate(x, y);
+  for (const [pts, w] of [[[[92, 46], [112, 50], [134, 70]], 8], [[[86, 52], [108, 66], [126, 88]], 8], [[[28, 48], [6, 58], [-16, 74]], 9], [[[30, 54], [16, 76], [-6, 92]], 9]] as [P[], number][]) limb(g, pts, w, c);
+  fill(g, c, "M20 36 C6 26 -6 30 -22 46 C-10 42 2 44 18 48Z", "M14 42 C24 24 60 28 82 30 C94 24 100 10 106 0 L110 -12 L117 0 C128 4 138 16 142 24 C140 33 130 34 121 26 C117 38 110 50 98 56 C82 62 52 54 36 60 C20 62 8 54 14 42Z", "M108 -4 C92 0 82 14 72 18 C80 20 78 26 70 30 C82 32 92 30 100 20Z");
+  limb(g, [[24, 36], [54, 32], [84, 35]], 4, shine);
+  limb(g, [[96, 28], [108, 10], [122, 12]], 3.4, shine);
+  g.restore();
+};
+/** A wheel that stands at y = 144. */
+const wheel = (g: G, x: number, r: number) => {
+  g.lineWidth = 6;
+  g.strokeStyle = "#0a0714";
+  g.beginPath();
+  g.arc(x, 144 - r, r - 3, 0, 7);
+  g.stroke();
+  for (let i = 0; i < 4; i++) limb(g, [[x - Math.cos(i * 0.785) * (r - 5), 144 - r - Math.sin(i * 0.785) * (r - 5)], [x + Math.cos(i * 0.785) * (r - 5), 144 - r + Math.sin(i * 0.785) * (r - 5)]], 2.4, "#4d4676");
+  oval(g, x, 144 - r, 4, 4, "#7a72a8");
+};
+/** The two black horses that every carriage of the Count's has before it, and their reins. */
+const team = (g: G) => {
+  horse(g, 200, 30, "#574d7e", "#8d84b0");
+  horse(g, 174, 46, "#0a0714", "#6a628f");
+  limb(g, [[118, 60], [200, 62], [286, 62]], 2.6, "#c9a06a");
+};
+
 /** 340 x 150, facing right. A black coach behind two black horses, with its lamps lit. */
 const COACH: P = [340, 150];
 export const coach: Draw = (g) => {
-  // A flying gallop, forelegs and hind legs flung apart, so that each horse is one clear shape
-  const horse = (x: number, y: number, c: string, shine: string) => {
-    g.save();
-    g.translate(x, y);
-    for (const [pts, w] of [[[[92, 46], [112, 50], [134, 70]], 8], [[[86, 52], [108, 66], [126, 88]], 8], [[[28, 48], [6, 58], [-16, 74]], 9], [[[30, 54], [16, 76], [-6, 92]], 9]] as [P[], number][]) limb(g, pts, w, c);
-    fill(g, c, "M20 36 C6 26 -6 30 -22 46 C-10 42 2 44 18 48Z", "M14 42 C24 24 60 28 82 30 C94 24 100 10 106 0 L110 -12 L117 0 C128 4 138 16 142 24 C140 33 130 34 121 26 C117 38 110 50 98 56 C82 62 52 54 36 60 C20 62 8 54 14 42Z", "M108 -4 C92 0 82 14 72 18 C80 20 78 26 70 30 C82 32 92 30 100 20Z");
-    limb(g, [[24, 36], [54, 32], [84, 35]], 4, shine);
-    limb(g, [[96, 28], [108, 10], [122, 12]], 3.4, shine);
-    g.restore();
-  };
-  horse(200, 30, "#574d7e", "#8d84b0");
-  horse(174, 46, "#0a0714", "#6a628f");
-  limb(g, [[118, 60], [200, 62], [286, 62]], 2.6, "#c9a06a");
+  team(g);
   // The body, hung high between its wheels, with its hood up
   fill(g, "#0a0714", "M14 60 C6 26 40 8 82 12 C92 34 96 50 98 66 L134 70 L140 96 C110 112 50 112 26 100 C16 90 14 74 14 60Z");
   fill(g, "#2d264b", "M22 58 C18 34 44 18 76 20 L82 40 C60 40 40 46 30 62Z");
@@ -237,20 +254,39 @@ export const coach: Draw = (g) => {
   g.fillRect(116, 2, 18, 14);
   limb(g, [[128, 46], [146, 52]], 7, "#120e22");
   limb(g, [[146, 52], [160, 16], [196, 6]], 2.4, "#c9a06a");
-  for (const [x, r] of [[44, 27], [122, 21]]) {
-    g.lineWidth = 6;
-    g.strokeStyle = "#0a0714";
-    g.beginPath();
-    g.arc(x, 144 - r, r - 3, 0, 7);
-    g.stroke();
-    for (let i = 0; i < 4; i++) limb(g, [[x - Math.cos(i * 0.785) * (r - 5), 144 - r - Math.sin(i * 0.785) * (r - 5)], [x + Math.cos(i * 0.785) * (r - 5), 144 - r + Math.sin(i * 0.785) * (r - 5)]], 2.4, "#4d4676");
-    oval(g, x, 144 - r, 4, 4, "#7a72a8");
-  }
+  wheel(g, 44, 27);
+  wheel(g, 122, 21);
   for (const [x, y] of [[100, 56], [144, 78]]) {
     oval(g, x, y, 11, 12, "#ff9a3c");
     oval(g, x, y, 7, 8, "#fff3c4");
   }
 };
+
+/** 340 x 150, facing right. The last box on an open cart, behind the same two horses. */
+const cart: Draw = (g) => {
+  team(g);
+  fill(g, "#241a30", "M2 98 H142 V108 H2Z");
+  fill(g, down(g, 52, 100, "#a8704e", "#6b4038", "#3a2030"), "M8 62 H134 V100 H8Z");
+  fill(g, down(g, 38, 66, "#dba06a", "#8f5f46"), "M2 64 L16 42 H126 L140 64Z");
+  for (const x of [30, 104]) fill(g, "#4a2a30", `M${x} 42 h12 v58 h-12Z`);
+  limb(g, [[4, 65], [138, 65]], 4, "#3a2030");
+  wheel(g, 32, 26);
+  wheel(g, 112, 26);
+};
+/** 230 x 190, facing right. A friend on horseback, with his coat flying behind him. */
+const RIDER: P = [230, 190];
+const rider =
+  (light: string, coat: string, dark: string, hair: string): Draw =>
+  (g) => {
+    horse(g, 40, 90, "#6a4a56", "#b89492");
+    fill(g, across(g, 10, 124, dark, coat, light), "M98 56 C70 58 40 74 4 72 C18 92 40 96 58 104 C66 120 78 128 92 130 L122 128 C128 100 122 66 98 56Z");
+    limb(g, [[104, 122], [126, 132], [116, 166]], 14, dark);
+    limb(g, [[106, 74], [126, 94], [150, 92]], 13, light);
+    oval(g, 152, 92, 6, 6, "#eebf92");
+    oval(g, 106, 40, 17, 19, "#ffdcb0");
+    fill(g, hair, "M124 34 C122 12 88 10 84 34 C80 46 84 58 92 62 C94 50 98 40 124 34Z");
+    oval(g, 115, 41, 2.6, 3.4, "#1c1424");
+  };
 
 /** 220 x 130, facing right, in full leap. A wolf of the mountains, or a huge black dog. */
 export const WOLF: P = [220, 130];
@@ -334,9 +370,9 @@ const waves: Draw = (g) => {
   }
 };
 
-/** 230 x 380, facing left. Mina in a pale cloak and Jonathan in his long coat, holding on to each other behind a lantern. */
-const HARKERS: P = [230, 380];
-const harkers: Draw = (g) => {
+/** 150 x 380, facing left. Jonathan in his long coat. */
+const JONATHAN: P = [150, 380];
+const jonathan: Draw = (g) => {
   // Jonathan's coat, with its short cape
   fill(g, across(g, 40, 160, "#a8683f", "#6b3f36", "#2c1a2a"), "M96 88 C70 94 58 120 56 160 C50 230 48 310 40 368 H140 V88Z");
   for (const [a, b, c, d, w] of [[[80, 160], [68, 230], [72, 300], [58, 366], 10], [[106, 170], [98, 240], [104, 310], [92, 366], 9]] as [P, P, P, P, number][]) fold(g, [a, b, c, d], w, "#43262c");
@@ -345,11 +381,6 @@ const harkers: Draw = (g) => {
   fold(g, [[52, 128], [40, 156], [30, 180], [18, 196]], 7, "#e0a468");
   oval(g, 24, 206, 10, 10, "#eebf92");
   fill(g, "#120b1c", "M42 378 C42 362 60 358 86 362 V378Z", "M92 378 V362 C114 358 128 364 130 378Z");
-  // Mina, in her hood, with both hands on his arm
-  const hood = () => fill(g, across(g, 100, 200, "#fff2dc", "#d3bccb", "#7f6c9a"), "M150 72 C120 74 112 108 120 136 L186 140 C194 106 182 72 150 72Z");
-  fill(g, across(g, 90, 214, "#fff2dc", "#d3bccb", "#7f6c9a"), "M136 128 C108 150 98 210 94 270 C92 310 88 340 82 368 C124 382 176 382 222 366 C214 290 208 190 176 128Z");
-  for (const [a, b, c, d, w] of [[[126, 190], [114, 250], [120, 310], [104, 368], 11], [[152, 196], [150, 250], [156, 310], [146, 372], 10], [[176, 180], [186, 240], [186, 310], [198, 366], 11]] as [P, P, P, P, number][]) fold(g, [a, b, c, d], w, "#a38fb4");
-  // His head, bent a little towards hers
   around(g, 96, 100, 0.86, () => {
     fill(g, "#e9dcc6", "M66 92 C82 104 108 104 124 90 L132 112 C108 124 80 122 62 112Z");
     oval(g, 106, 58, 30, 38, "#3b2430");
@@ -363,6 +394,15 @@ const harkers: Draw = (g) => {
     fill(g, "#ffecc8", "M80 60 L64 80 C68 84 76 84 82 82Z");
     limb(g, [[72, 91], [80, 92], [90, 88]], 4, "#8f3a38");
   });
+};
+/** 230 x 380, facing left. Mina in a pale cloak and Jonathan, holding on to each other behind a lantern. */
+const HARKERS: P = [230, 380];
+const harkers: Draw = (g) => {
+  jonathan(g);
+  // Mina, in her hood, with both hands on his arm
+  const hood = () => fill(g, across(g, 100, 200, "#fff2dc", "#d3bccb", "#7f6c9a"), "M150 72 C120 74 112 108 120 136 L186 140 C194 106 182 72 150 72Z");
+  fill(g, across(g, 90, 214, "#fff2dc", "#d3bccb", "#7f6c9a"), "M136 128 C108 150 98 210 94 270 C92 310 88 340 82 368 C124 382 176 382 222 366 C214 290 208 190 176 128Z");
+  for (const [a, b, c, d, w] of [[[126, 190], [114, 250], [120, 310], [104, 368], 11], [[152, 196], [150, 250], [156, 310], [146, 372], 10], [[176, 180], [186, 240], [186, 310], [198, 366], 11]] as [P, P, P, P, number][]) fold(g, [a, b, c, d], w, "#a38fb4");
   around(g, 148, 134, 0.84, () => {
     hood();
     fill(g, across(g, 112, 172, "#ffe2bc", "#f7cda4", "#c48f86"), "M118 104 C118 84 132 78 146 80 C162 82 168 98 166 114 C164 134 150 146 138 144 C124 142 116 126 118 104Z");
@@ -386,7 +426,7 @@ const harkers: Draw = (g) => {
   oval(g, 24, 266, 5, 11, "#ffffff");
 };
 
-/** 260 x 400, facing left. Doctor Van Helsing: garlic flowers round his neck, holy bread in his lifted hand. */
+/** 260 x 400, facing left. Doctor Van Helsing, with holy bread in his lifted hand. */
 const DOCTOR: P = [260, 400];
 const doctor: Draw = (g) => {
   fill(g, "#120b1c", "M92 396 C92 378 112 374 140 378 V396Z", "M150 396 V378 C176 374 196 380 200 396Z");
@@ -434,7 +474,9 @@ const doctor: Draw = (g) => {
     limb(g, [[118, 118], [130, 121], [146, 115]], 5, "#8f3f3a");
     limb(g, [[158, 96], [162, 108], [156, 122]], 4, "#b98068");
   });
-  // A garland of garlic flowers
+};
+/** The garland of garlic flowers round his neck. */
+const garland: Draw = (g) => {
   for (let i = 0; i < 13; i++) {
     const a = -0.26 + (i / 12) * 3.66;
     const [x, y] = [152 + Math.cos(a) * 50, 150 + Math.sin(a) * 62];
@@ -492,6 +534,20 @@ export const box: Draw = (g) => {
   limb(g, [[64, 60], [92, 94]], 5, "#c98a62");
 };
 
+/** 130 x 240. One of the many doors of the castle: oak and iron in a stone arch. */
+const DOOR: P = [130, 240];
+const door: Draw = (g) => {
+  fill(g, across(g, 0, 130, "#8d80b8", "#5f5388", "#31274c"), "M2 240 V76 C2 -22 128 -22 128 76 V240Z");
+  fill(g, across(g, 16, 114, "#7a4a3c", "#4a2a30", "#241420"), "M16 240 V80 C16 0 114 0 114 80 V240Z");
+  for (const x of [40, 65, 90]) limb(g, [[x, 30], [x, 238]], 3, "#1d1020");
+  for (const y of [84, 190]) limb(g, [[18, y], [112, y]], 9, "#120b1c");
+  g.lineWidth = 6;
+  g.strokeStyle = "#c3cce4";
+  g.beginPath();
+  g.arc(96, 142, 11, 0, 7);
+  g.stroke();
+};
+
 /** 200 x 100. A bat with its wings spread. */
 export const BAT: P = [200, 100];
 export const bat =
@@ -514,6 +570,25 @@ const halo = (s: Sheet, part: number, x: number, y: number, r: number, n: number
     s.add({ x: x + Math.cos(a) * d * r, y: y + Math.sin(a) * d * r, z, size: s.range(10, 17), rot: a + 1.57, color: c(d + s.soft() * 0.1), alpha: 0.42 * (1 - d) + 0.05, part, flow: [Math.cos(a) * 26, Math.sin(a) * 26], speed: 0.14, sway: 0.3, glow: 0.8 });
   }
 };
+
+/** Horses, wolves and their riders all gallop in step. */
+const gallop = hop(9, 0.34, 0.03);
+/** As a lizard goes down a wall: a hand, a foot, and a rest. */
+const creep: Live = (t) => {
+  const a = (t * Math.PI) / 0.85;
+  return [Math.sin(a) * 6, -Math.max(0, Math.sin(a * 2)) * 8, Math.sin(a) * 0.06, 1];
+};
+/** What somebody holds goes where they go. `dx` and `dy` tell where it is, from the middle of who holds it. */
+const held = (dx: number, dy: number, deeds: Deed[]): Deed[] =>
+  deeds.map((d) => {
+    if (!d.to) return d;
+    const { to: [x, y], size = 1, turn = 0 } = d;
+    return { ...d, to: [x + (dx * Math.cos(turn) - dy * Math.sin(turn)) * size - dx, y + (dx * Math.sin(turn) + dy * Math.cos(turn)) * size - dy] };
+  });
+/** The great dark door, seen from the foot of the crag. */
+const GATE: P = [1501, 486];
+/** Goes to that door from a place in the picture, and gets smaller on the way. */
+const toGate = (x: number, y: number, size: number) => ({ to: [GATE[0] - x, GATE[1] - y] as P, size });
 
 export const draculaScene: Scene = {
   paint() {
@@ -575,57 +650,250 @@ export const draculaScene: Scene = {
     for (let i = 0; i < 380; i++) s.add({ x: s.range(0, 1960), y: 800 + s.soft() * 64, z: s.range(-2.5, -0.5), size: s.range(24, 42), rot: s.soft() * 0.2, color: hex("#c3b8e6"), alpha: s.range(0.1, 0.28), part: SCENERY, flow: [160, 0], speed: 0.035, sway: 0.6 });
 
     // 0: the castle on its crag, the coach on the pass, and the wolves behind it
-    set(castle, CASTLE, 1100, -92, 1, 0, -2.5, 7, { sway: 0.03 });
+    s.name(0, "crag", { from: [0, 160] });
+    set(castle, CASTLE, 1100, -92, 1, 0, -2.5, 7, { sway: 0.03, piece: [0, 590, 620, 310] });
+    s.name(0, "castle", { from: [0, 120] });
+    set(castle, CASTLE, 1100, -92, 1, 0, -2.5, 7, { sway: 0.03, piece: [0, 0, 620, 590] });
+    s.rest(0);
     halo(s, 0, 1340, 226, 90, 110, -2.35);
+    s.name(0, "window", { live: rock(1.7, 0, 0, 0, 0.05), then: [{ cue: "lit", over: 0.6, size: 1.5 }, { cue: "coach", size: 1 }] });
     set(lit, [40, 66], 1320, 192, 1, 0, -2.3, 3.4, { fine: true });
-    set(coach, COACH, 1272, 552, 0.82, 0, -1.8, 3.2, { flip: true, outline: undefined, fine: true });
+    // First it goes by close to us, with Jonathan inside
+    const ride: Deed[] = [
+      { cue: "black coach", over: 0, to: [-340, 40], size: 0.7 },
+      { cue: "climbed", over: 3.4, to: [-60, 30], size: 0.85 },
+      { cue: "Inside", over: 1.4, to: [0, 0], size: 1.1 },
+      { cue: "sell", over: 2, to: [70, -20], size: 0.95 },
+      { cue: "nobleman", over: 2.6, to: [190, -170], size: 0.5 },
+      { cue: "village", over: 0.9, gone: 1 },
+    ];
+    s.name(0, "Jonathan", { passing: true, live: gallop, then: held(-166, -14, [{ cue: "Jonathan", over: 0, to: [0, 0], size: 1.1 }, ...ride.slice(3)]) });
+    set(jonathan, JONATHAN, 1202, 872, 0.68, 0, -1, 2.6, { piece: [50, 4, 84, 100], fine: true });
+    s.name(0, "black coach", { passing: true, live: gallop, then: ride });
+    set(coach, COACH, 1160, 800, 1.7, 0, -1.1, 4.4, { outline: undefined });
+    s.name(0, "wolves", { live: gallop, then: [{ cue: "wolves", over: 0, to: [-130, 40], size: 1.7 }, { cue: "running", over: 2.4, to: [-90, 60] }, { cue: "sell", over: 2.4, to: [90, 60], size: 1.5 }, { cue: "village", over: 2, to: [0, 0], size: 1 }, { cue: "was gone", over: 3, to: [330, -90], gone: 1 }] });
     set(wolf("#6a628f", "#2c2348", "#b3a8d0"), WOLF, 1118, 736, 0.5, 0, -1.25, 3.1, { fine: true });
+    s.name(0, "wolves", { live: gallop, then: [{ cue: "wolves", over: 0, to: [-140, 150], size: 1.3 }, { cue: "running", over: 2.4, to: [-110, 130] }, { cue: "sell", over: 2.4, to: [110, 80], size: 1.3 }, { cue: "village", over: 2, to: [0, 0], size: 1 }, { cue: "was gone", over: 3, to: [380, -90], gone: 1 }] });
     set(wolf("#8d84b0", "#3a3158", "#e4def0"), WOLF, 1006, 772, 0.78, 0, -1.2, 3.8, { fine: true });
+    // His name alone raises a shadow over the castle
+    s.name(0, "Count Dracula", { passing: true, from: [0, 220], live: rock(6, 6, 5, 0.01, 0.01), fades: [0, 1], then: [{ cue: "crossed", over: 2, to: [20, -20], size: 1.08 }, { cue: "that name", over: 3, gone: 1 }] });
+    const shadow = s.marks.length;
+    set(count, COUNT, 740, -140, 1.9, 0, -3, 8, { piece: [40, 0, 230, 300], outline: undefined, color: (c) => (c[0] > 0.6 && c[1] < 0.2 ? [1, 0.25, 0.16] : [c[0] * 0.2 + 0.07, c[1] * 0.12 + 0.01, c[2] * 0.2 + 0.08]) });
+    for (const m of s.marks.slice(shadow)) m.alpha = 0.85 * Math.min(1, Math.max(0, (400 - m.y) / 260));
+    s.name(0, "village", { live: gallop, then: [{ cue: "village", over: 0, to: [150, 80], size: 1.1 }, { cue: "crossed", over: 2.6, to: [0, 0], size: 1 }, { cue: "was gone", over: 2.6, to: [-170, 50], gone: 1 }] });
+    set(coach, COACH, 1272, 552, 0.82, 0, -1.8, 3.2, { flip: true, outline: undefined, fine: true });
+    s.name(0, "left him", { passing: true, live: breathe, then: [{ cue: "door", over: 1, size: 1.3 }, { cue: "was gone", over: 7, gone: 1 }] });
+    set(jonathan, JONATHAN, 1476, 424, 0.27, 0, -1.7, 2.6, { fine: true });
 
     // 1: the Count at his door, and the glass in which he is not
+    s.rest(1);
     shade(s, 1, 870, 1040, 190, 16, 0.7, "#0d0918");
-    halo(s, 1, 1072, 460, 190, 380, 0.6);
+    s.name(1, "opened the door", { passing: true, live: rock(1.7, 0, 0, 0, 0.04), then: [{ cue: "polite", over: 2, gone: 1 }] });
+    halo(s, 1, GATE[0], GATE[1] - 14, 80, 120, -1.7);
+    set(lit, [40, 66], 1479, 434, 1.1, 1, -1.75, 3.2);
+    // He comes out of that door, and grows until he stands before us
+    const host: Deed[] = [
+      { cue: "old man", over: 0, ...toGate(865, 628, 0.12) },
+      { cue: "opened", over: 2.8, to: [0, 0], size: 1 },
+      { cue: "moustache", over: 1.6, to: [130, 90], size: 1.32 },
+      { cue: "polite", over: 1, to: [150, 130], size: 1.32, turn: 0.09 },
+      { cue: "servants", over: 1.6, to: [0, 0], size: 1, turn: 0 },
+      { cue: "he stood", over: 1.6, to: [300, 0], size: 1, turn: 0 },
+      { cue: "threw", over: 0.5, to: [360, 0], size: 1.06, turn: 0.12 },
+      { cue: "out into", over: 1, to: [300, 0], size: 1, turn: 0 },
+      { cue: "the snow", over: 6, gone: 1 },
+    ];
+    s.name(1, "old man", { live: breathe, then: host });
     set(count, COUNT, 688, 298, 1, 1, 0.8, 4.2, { piece: [0, 0, 400, 270], fine: true });
     set(count, COUNT, 688, 298, 1, 1, 0.8, 5.6, { piece: [0, 270, 400, 480] });
+    s.name(1, "lamp", { live: rock(1.7, 1, 1, 0, 0.03), then: held(214, -167, host.slice(2)) });
+    halo(s, 1, 1072, 460, 190, 380, 0.6);
     disc(s, 1074, 464, 14, flame, 1, 0.95, { size: 9, glow: 0.7 });
+    s.name(1, "behind Jonathan", { passing: true, from: [200, 0], live: rock(1.1, 2, 2, 0.025), then: [{ cue: "nobody", live: tremble(2) }, { cue: "threw", over: 0.6, to: [70, 20], turn: 0.1 }, { cue: "the snow", over: 5, gone: 1 }] });
+    set(jonathan, JONATHAN, 1244, 690, 0.88, 1, 1.4, 4, { flip: true, fine: true });
+    // Thrown out, it sinks into the snow
+    s.name(1, "The mirror", {
+      live: rock(4, 2, 2, 0.02),
+      fades: [0, 1],
+      then: [
+        { cue: "The mirror", over: 0, to: [390, -260], size: 1.1 },
+        { cue: "nobody", over: 1.6, to: [400, -290], size: 1.45 },
+        { cue: "The Count", over: 1, to: [330, -520], size: 1, turn: 1.5 },
+        { cue: "glass", over: 1.1, to: [0, 0], turn: 0 },
+        { cue: "snow", over: 8, gone: 1 },
+      ],
+    });
     set(mirror, MIRROR, 1022, 862, 0.86, 1, 1.6, 4.5, { fine: true });
 
     // 2: head down on the wall, over the abyss, while the bats leave the towers
+    s.name(2, "dark shape", {
+      live: creep,
+      after: (t) => [Math.sin(t * 1.2) * 2.5, 6 + Math.sin(t * 0.15) * 16 + Math.sin(t * 1.2) * 1.5],
+      then: [
+        { cue: "dark shape", over: 0, to: [0, -190], size: 0.5 },
+        { cue: "came out", over: 1.8, to: [0, -160], size: 0.75 },
+        { cue: "It was", over: 1.2, to: [0, -130], size: 0.95 },
+        { cue: "crept", over: 3, to: [0, -20], size: 1 },
+        { cue: "lizard", over: 1.6, to: [0, 60] },
+        { cue: "cloak spread", over: 1.6, to: [0, 90], size: 1.4 },
+        { cue: "Then", over: 4.4, to: [-20, 330], size: 0.9 },
+        { cue: "prisoner", over: 2, gone: 1 },
+      ],
+    });
     set(climber, CLIMBER, 1238, 266, 0.94, 2, -1.9, 4, { fine: true });
-    for (const [x, y, k] of [[1262, 110, 0.24], [1206, 30, 0.34], [1110, 96, 0.44], [1040, -20, 0.52], [900, 110, 0.62], [796, -30, 0.84]]) set(bat(), BAT, x, y, k, 2, -1.5 + k, 3.4, { outline: undefined });
+    s.name(2, "Jonathan", { passing: true, live: rock(1.7, 0, 0, 0, 0.01), then: [{ cue: "tried", over: 1.6, gone: 1 }] });
+    set(lit, [40, 66], 806, 694, 5, 2, 1.2, 6);
+    s.name(2, "Jonathan", {
+      passing: true,
+      live: breathe,
+      then: [
+        { cue: "It was", live: tremble(2) },
+        { cue: "tried", over: 0.9, to: [330, 10], live: hop(16, 0.3, 0.06) },
+        { cue: "every door was", over: 0.8, to: [530, 10] },
+        { cue: "locked", over: 0.7, to: [730, 10], live: tremble(3) },
+        { cue: "prisoner", over: 1.4, to: [560, 40], live: breathe },
+        { cue: "only way", over: 1.6, gone: 1 },
+      ],
+    });
+    set(jonathan, JONATHAN, 846, 722, 0.8, 2, 1.9, 4, { flip: true, fine: true });
+    s.name(2, "tried", { passing: true, from: [0, 160], then: [{ cue: "locked", live: tremble(2) }, { cue: "only way", over: 2, gone: 1 }] });
+    for (const x of [1240, 1440, 1640]) set(door, DOOR, x, 770, 1, 2, 1.4, 5);
+    s.name(2, "only way", { passing: true, live: breathe, then: [{ cue: "was down", over: 1.8, to: [0, 170], live: creep }, { cue: "wall and", over: 2.2, to: [-10, 340] }, { cue: "took it", over: 5, to: [-20, 520], gone: 1 }] });
+    set(jonathan, JONATHAN, 1312, 150, 0.4, 2, -1.7, 2.8, { fine: true });
+    const flock = [[1262, 110, 0.24], [1206, 30, 0.34], [1110, 96, 0.44], [1040, -20, 0.52], [900, 110, 0.62], [796, -30, 0.84]];
+    flock.forEach(([x, y, k], i) => {
+      if (i === 0) s.name(2, "towers", { live: rock(1.3, 6, 9, 0.06, 0.05), then: [{ cue: "towers", over: 0, to: [90, 50], size: 0.4 }, { cue: "towers", over: 3.4, to: [0, 0], size: 1 }] });
+      if (i === 3) s.name(2, "Bats", { live: rock(1.1, 7, 12, 0.05, 0.06), then: [{ cue: "Bats", over: 0, to: [350, 60], size: 0.3 }, { cue: "Bats", over: 2.8, to: [0, 0], size: 1 }] });
+      set(bat(), BAT, x, y, k, 2, -1.5 + k, 3.4, { outline: undefined });
+    });
 
     // 3: the ship, the storm and the dog
+    s.name(3, "ship", {
+      from: [260, 0],
+      live: rock(3.4, 10, 12, 0.09),
+      after: rock(15.7, 9, 6, 0.01),
+      then: [
+        { cue: "ship", over: 0, to: [30, 60], size: 1.1 },
+        { cue: "ran", over: 4, to: [-330, 200], size: 1.5 },
+        { cue: "people", over: 2, to: [-360, 190] },
+        { cue: "captain", over: 1.8, to: [-350, 160], size: 2.1 },
+        { cue: "tied", over: 2, to: [-390, 140], size: 2.4 },
+        { cue: "struck", over: 0.6, to: [-340, 240], size: 1.5, turn: -0.18, live: rock(6, 2, 2, 0.012) },
+        { cue: "Below", over: 3, to: [0, 0], size: 1, turn: 0 },
+      ],
+    });
     set(ship, SHIP, 1650, 372, 0.88, 3, -1.9, 4.2, { fine: true });
+    s.name(3, "storm", { live: rock(7, 9, 5, 0.012) });
     set(waves, WAVES, 1626, 574, 1.02, 3, -1.8, 5, { outline: undefined });
+    s.rest(3);
     for (let i = 0; i < 90; i++) s.add({ x: s.range(1640, 1930), y: 596 + s.soft() * 44, z: -1.7, size: s.range(6, 13), rot: s.r() * 6, color: hex("#fff2e6"), alpha: 0.8, part: 3, flow: [-60, -26], speed: 0.3, sway: 0.5 });
-    set(wolf("#1d1830", "#07050f", "#6a628f", "#ff5a3c"), WOLF, 1642, 604, 0.72, 3, -1.6, 3.4, { flip: true });
+    // While the storm lasts, the sea is all round us, and lightning stands in the sky
+    s.name(3, "ran", { passing: true, from: [300, 160], live: rock(3.4, 26, 14, 0.02), then: [{ cue: "the sand", over: 2.4, to: [0, 110] }, { cue: "Below", over: 2.4, to: [0, 330], gone: 1 }] });
+    set(waves, WAVES, 1290, 730, 2.2, 3, 0.95, 9, { outline: undefined });
+    s.name(3, "storm", { passing: true, live: (t) => [0, 0, 0, 1, t % 2.4 < 0.3 ? 0 : 1], then: [{ cue: "struck", over: 0.5, gone: 1 }] });
+    set((g) => trace(g, "#fff3d0", 9, "M120 6 L66 128 L124 146 L44 306 L88 318 L8 462", "M124 146 L168 236 L150 244 L176 330"), [190, 470], 960, -120, 1, 3, -3.6, 4, { outline: undefined, glow: 0.9 });
+    s.name(3, "storm", { passing: true, from: [-60, 200], live: rock(2.9, 30, 16, 0.025), then: [{ cue: "the sand", over: 2.4, to: [0, 110] }, { cue: "Below", over: 2, to: [0, 330], gone: 1 }] });
+    set(waves, WAVES, 850, 780, 2.3, 3, 1, 9, { outline: undefined });
+    s.name(3, "huge", {
+      live: rock(1.7, 2, 2, 0.02),
+      after: rock(15.7, 9, 6, 0.01),
+      then: [
+        { cue: "huge", over: 0, to: [-300, 40], size: 1.2 },
+        { cue: "leapt", over: 0.7, to: [-430, -50], size: 1.5, turn: 0.25 },
+        { cue: "off", over: 0.8, to: [-540, 170], size: 1.9, turn: -0.12 },
+        { cue: "vanished", over: 2.2, to: [-650, 190], turn: 0, gone: 1, live: gallop },
+      ],
+    });
+    set(wolf("#1d1830", "#07050f", "#6a628f", "#ff5a3c"), WOLF, 1642, 604, 0.72, 3, 1.1, 3.4, { flip: true });
+    s.name(3, "fifty boxes", { passing: true, from: [0, 260], then: [{ cue: "earth", over: 1.4, to: [0, -12], size: 1.05 }, { cue: "arrived", over: 9, gone: 1 }] });
+    for (const [y, k, z] of [[800, 0.62, 1.77], [905, 0.8, 1.8]]) for (let i = 0; i < 4; i++) set(box, BOX, 850 + i * 330 * k * 1.02 + (k < 0.7 ? 60 : 0), y, k, 3, z, 5.6);
+    // He lies in one of them, and opens his eyes
+    const lying = (rest: boolean) => set((g) => (g.translate(0, FACE[0]), g.rotate(-Math.PI / 2), face(rest)(g)), [FACE[1], FACE[0]], 1190, 896, 0.46, 3, 1.84, 2.8);
+    s.name(3, "slept", { passing: true, from: [0, 60], live: rock(3.4, 0, 1, 0, 0.01), then: [{ cue: "arrived", over: 3, gone: 1 }] });
+    lying(true);
+    s.name(3, "He had", { passing: true, live: rock(3.4, 0, 1, 0, 0.01), then: [{ cue: "arrived", over: 9, gone: 1 }] });
+    lying(false);
 
     // 4: Mina and Jonathan with their lantern, and Van Helsing with the bread and the garlic
+    // When he flees, they all go after him.
+    const after = (x: number, y: number): Deed => ({ cue: "home", over: 5, ...toGate(x, y, 0) });
+    const stands = rock(5, 1, 1, 0.005, 0.003);
+    s.rest(4);
     shade(s, 4, 1430, 1024, 210, 12, 0.9, "#0d0918");
+    s.name(4, "lantern", { live: rock(1.7, 1, 1, 0, 0.05), then: [after(1453, 923)] });
+    halo(s, 4, 1449, 922, 90, 120, 1.05);
+    s.name(4, "Jonathan", { from: [280, 0], live: stands, then: [{ cue: "lantern", live: breathe }, { cue: "hunted", over: 1, to: [-20, 0], live: hop(8, 0.34, 0.015) }, { cue: "daylight", over: 1, to: [0, 0], live: stands }, after(1528, 830)] });
     set(harkers, HARKERS, 1428, 690, 0.88, 4, 1, 5.3);
     set(harkers, HARKERS, 1428, 690, 0.88, 4, 1.02, 3, { piece: [52, 8, 134, 132], fine: true });
-    halo(s, 4, 1449, 922, 90, 120, 1.05);
-    halo(s, 4, 1259, 708, 84, 130, 1.05, ramp("#fffdf0", "#ffe6a8", "#e8a04a"));
+    const lifts: Deed[] = [{ cue: "held up", over: 1.4, to: [-30, -110], size: 1.3 }, { cue: "he wore", over: 1.2, to: [0, 0], size: 1 }];
+    s.name(4, "Old Doctor", { from: [300, 0], live: stands, then: [...lifts, after(1327, 796)] });
     set(doctor, DOCTOR, 1220, 678, 0.88, 4, 1.1, 5.3);
     set(doctor, DOCTOR, 1220, 678, 0.88, 4, 1.12, 3, { piece: [10, 0, 200, 122], fine: true });
+    s.name(4, "garlic", { live: stands, then: [after(1355, 834)] });
+    set(garland, DOCTOR, 1220, 678, 0.88, 4, 1.11, 5.3, { piece: [84, 116, 140, 120], outline: undefined });
+    // The light of the bread puts an end to one box after another
+    s.name(4, "holy bread", { live: rock(1.7, 0, 0, 0, 0.06), then: [...held(-66, -90, [{ cue: "holy bread", over: 0, to: [-30, -110], size: 1.3 }, lifts[1]]), { cue: "living", over: 0.8, to: [-30, 0], size: 1.7 }, { cue: "Jonathan", size: 1 }, { cue: "to him", over: 0.9, to: [510, 10], size: 1.4 }, { cue: "one by one", over: 0.8, to: [510, 130] }, { cue: "last", over: 1, to: [0, 0], size: 1 }, after(1261, 706)] });
+    halo(s, 4, 1259, 708, 84, 130, 1.05, ramp("#fffdf0", "#ffe6a8", "#e8a04a"));
+    for (const [i, end] of (["to him", "one by one", "fled"] as const).entries()) {
+      s.name(4, "his boxes", { passing: true, from: [0, 140], fades: [0, -1], then: i < 2 ? [{ cue: end, over: 2, gone: 1, live: tremble(3) }] : [{ cue: end, over: 3, ...toGate(1769, 965, 0) }] });
+      set(box, BOX, 1640, 650 + i * 122, 0.78, 4, 1.2 + i * 0.03, 4.4);
+    }
+    s.name(4, "what the Count", {
+      passing: true,
+      from: [0, 160],
+      live: breathe,
+      then: [
+        { cue: "vampire", over: 1.4, to: [10, -20], size: 1.12 },
+        { cue: "living", over: 0.7, to: [80, -10], size: 1.16, turn: 0.08, live: tremble(2) },
+        { cue: "beside", over: 1.4, to: [130, -40], size: 0.85, turn: 0 },
+        { cue: "hunted", over: 1.8, to: [170, -70], size: 0.72 },
+        { cue: "daylight", over: 1.6, to: [380, -110], size: 0.42, live: tremble(3) },
+        { cue: "fled", over: 2.2, ...toGate(959, 644, 0) },
+      ],
+    });
+    set(count, COUNT, 800, 350, 0.9, 4, 0.8, 4.2, { piece: [0, 0, 400, 270], fine: true });
+    set(count, COUNT, 800, 350, 0.9, 4, 0.8, 6.4, { piece: [0, 270, 400, 480] });
 
     // 5: the last box, and dust on the wind, with one look of peace
+    s.rest(5);
     shade(s, 5, 1750, 1044, 160, 12, 1.2, "#0d0918");
+    // The race: the cart in front, the friends behind it, and the sun going down
+    s.name(5, "last box", {
+      passing: true,
+      live: gallop,
+      then: [
+        { cue: "last box", over: 0, to: [-470, -50], size: 0.85 },
+        { cue: "raced", over: 3.6, to: [-280, -30] },
+        { cue: "After dark", over: 3.6, to: [-110, -10], size: 1 },
+        { cue: "fought", over: 1.6, to: [0, 0], live: hop(16, 0.34, 0.07) },
+        { cue: "tore", over: 1.4, gone: 1 },
+      ],
+    });
+    set(cart, COACH, 1420, 850, 1.3, 5, 1.32, 4.2, { outline: undefined });
+    s.name(5, "sun", { passing: true, from: [0, -120], then: [{ cue: "down", over: 4, to: [0, 50] }, { cue: "dying", over: 5, to: [0, 190], gone: 1 }] });
+    disc(s, 1846, 330, 80, ramp("#fff6d8", "#ffcf7a", "#f0713a"), 5, -4.1, { size: 14, glow: 0.4 });
+    s.name(5, "friends", { passing: true, live: gallop, then: [{ cue: "friends", over: 0, to: [-290, 20], size: 0.9 }, { cue: "after it", over: 1.4, to: [-120, 0], size: 1 }, { cue: "fought", over: 1.2, to: [60, -50], live: hop(18, 0.34, 0.08) }, { cue: "one moment", over: 1.4, to: [170, -60], size: 0.9, live: breathe }, { cue: "Mina", over: 1.6, gone: 1 }] });
+    set(rider("#e0a468", "#a8683f", "#43262c", "#4a2a2e"), RIDER, 1210, 820, 1, 5, 1.24, 3.8);
+    s.name(5, "friends", { passing: true, live: gallop, then: [{ cue: "friends", over: 0, to: [-240, 0], size: 0.85 }, { cue: "after it", over: 1.6, to: [-150, 20], size: 1 }, { cue: "fought", over: 1.4, to: [150, 70], live: hop(18, 0.34, 0.08) }, { cue: "one moment", over: 1.2, to: [250, 50], live: breathe }, { cue: "Mina", over: 1.6, gone: 1 }] });
+    set(rider("#b4e0c4", "#3f7f78", "#143040", "#a04a30"), RIDER, 1090, 850, 1.1, 5, 1.4, 4);
+    s.name(5, "tore", { from: [0, 40], live: rock(3.4, 0, 0, 0.004) });
     set(box, BOX, 1600, 918, 0.86, 5, 1.3, 4.2);
+    s.name(5, "the light", { passing: true, from: [0, 170], live: tremble(2), then: [{ cue: "one moment", over: 2.4, gone: 1 }] });
+    set(face(false), FACE, 1674, 690, 0.9, 5, 1.19, 3.7, { flip: true });
+    s.name(5, "dust", { live: rock(6, 8, 6, 0.01), then: [{ cue: "blowing", over: 4, to: [-20, -30], size: 1.15 }] });
     strand(s, curve([1740, 980], [1590, 880], [1720, 780], [1910, 640]), { part: 5, c: ash, n: 480, size: [6, 13], z: 1.15, width: (t) => 14 + t * 80, flow: 90, speed: 0.12, glow: 0.3 });
+    s.name(5, "there was peace", { live: rock(6, 1, 1, 0, 0.006), fades: [1, -0.6], then: [{ cue: "only dust", over: 5, to: [50, -40], gone: 1 }] });
     const from = s.marks.length;
-    set(peace, PEACE, 1674, 690, 0.9, 5, 1.2, 3.7, { flip: true, outline: undefined, color: (c) => ash(c[0] * 0.3 + c[1] * 0.5 + c[2] * 0.2) });
+    set(face(true), FACE, 1674, 690, 0.9, 5, 1.2, 3.7, { flip: true, outline: undefined, color: (c) => ash(c[0] * 0.3 + c[1] * 0.5 + c[2] * 0.2) });
     // The wind takes him from behind
     for (const m of s.marks.slice(from)) {
       const u = (m.x - 1674) / 153 + (720 - m.y) / 500;
       if (s.r() < u * 1.3 - 0.62) Object.assign(m, { flow: [90 * u, -60 * u], speed: 0.12, x: m.x + 30 * u, y: m.y - 20 * u, size: m.size * 0.9 });
     }
+    s.name(5, "Mina", { passing: true, from: [160, 0], live: breathe });
+    set(harkers, HARKERS, 1428, 690, 0.88, 5, 1, 5.3);
+    set(harkers, HARKERS, 1428, 690, 0.88, 5, 1.02, 3, { piece: [52, 8, 134, 132], fine: true });
     return s;
-  },
-  drift(part, t) {
-    if (part === 2) return [Math.sin(t * 1.2) * 2.5, 6 + Math.sin(t * 0.15) * 16 + Math.sin(t * 1.2) * 1.5];
-    if (part === 3) return [Math.sin(t * 0.4) * 9, Math.sin(t * 0.8) * 6];
-    return [0, 0];
   },
   emblem(s, part) {
     halo(s, part, 960, 470, 360, 420, -1.3, gold);

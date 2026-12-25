@@ -27,6 +27,7 @@ export class Director extends Pages {
       if (visit !== this.visit) return stage.dispose();
       this.stage = stage;
       stage.onCue = (c) => this.sound.cue(c);
+      this.readMotion();
       this.set({ worlds: [...WORLDS, ...loadShelf()], now: Date.now() });
       this.keepJournal(readJournal());
       this.set({ focus: this.likeliest() });
@@ -330,7 +331,7 @@ export class Director extends Pages {
     const here = () => visit === this.visit;
     this.set({ screen: "world", demo: true, auto: true, skipped: false, held: false, focus: 0, moving: true, notice: "", heard: "", lang: "en-IN", lines: await this.translated({ ...world, madeByAI: true }) });
     this.send({ type: "OPEN", world });
-    await this.stage?.enter(world, "read", []);
+    await this.enter(world, "read", []);
     if (!here()) return;
     this.set({ moving: false });
     if (!(await this.tellAll())) return;

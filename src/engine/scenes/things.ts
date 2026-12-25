@@ -23,10 +23,11 @@ const PLACES = new Map(IN.flatMap(([place, all]) => [...all].map((sign): [string
 /** People and animals, by where Unicode keeps them. */
 const ALIVE: [number, number][] = [[0x1f400, 0x1f43f], [0x1f466, 0x1f478], [0x1f47c, 0x1f487], [0x1f574, 0x1f57a], [0x1f930, 0x1f93e], [0x1f977, 0x1f9ae], [0x1f9b8, 0x1f9b9], [0x1f9cd, 0x1f9df], [0x1fabf, 0x1facf]];
 
+/** Whether it is somebody, or something. */
+export const lives = (sign: string) => ALIVE.some(([a, b]) => sign.codePointAt(0)! >= a && sign.codePointAt(0)! <= b);
+
 export function placeOf(sign: string): Place {
-  const first = String.fromCodePoint(sign.codePointAt(0)!);
-  const code = first.codePointAt(0)!;
-  return PLACES.get(first) ?? (ALIVE.some(([a, b]) => code >= a && code <= b) ? "near" : "held");
+  return PLACES.get(String.fromCodePoint(sign.codePointAt(0)!)) ?? (lives(sign) ? "near" : "held");
 }
 
 /** Signs that are only a head, and what stands in for them. */
@@ -95,9 +96,32 @@ const robed =
     emojiFigure(sign, 200)(g);
   };
 
+/** 260 x 430. A pine, dark below and lit from the left. */
+const PINE: P = [260, 430];
+const pine: Draw = (g) => {
+  limb(g, [[130, 330], [130, 426]], 26, "#5a3424");
+  for (const [y, w] of [[352, 122], [276, 104], [202, 84], [132, 62]]) {
+    g.fillStyle = down(g, y - 130, y + 14, "#4f9a5a", "#256048", "#12363a");
+    g.fill(new Path2D(`M130 ${y - 132} C${130 - w * 0.35} ${y - 60} ${130 - w * 0.7} ${y - 22} ${130 - w} ${y} C${130 - w * 0.6} ${y + 16} ${130 - w * 0.3} ${y + 2} 130 ${y + 16} C${130 + w * 0.3} ${y + 2} ${130 + w * 0.6} ${y + 16} ${130 + w} ${y} C${130 + w * 0.7} ${y - 22} ${130 + w * 0.35} ${y - 60} 130 ${y - 132}Z`));
+    for (let i = 0; i < 4; i++) limb(g, [[124 - i * w * 0.14, y - 96 + i * 16], [112 - i * w * 0.2, y - 26 + i * 5]], 4, "#8fc86a");
+  }
+};
+/** 400 x 430. A broad tree in leaf. */
+const TREE: P = [400, 430];
+const leafy: Draw = (g) => {
+  limb(g, [[200, 250], [196, 340], [202, 424]], 44, "#5a3424");
+  limb(g, [[200, 290], [140, 240], [110, 190]], 20, "#5a3424");
+  limb(g, [[204, 280], [260, 236], [292, 190]], 20, "#4a2a20");
+  for (const [x, y, r] of [[110, 190, 82], [292, 196, 86], [200, 226, 78], [148, 110, 88], [256, 112, 86], [200, 78, 74]]) oval(g, x, y, r, r * 0.86, down(g, y - r, y + r, "#7cc05a", "#3f8a4c", "#17503f"));
+  for (let i = 0; i < 26; i++) oval(g, 200 + Math.cos(i * 2.4) * (40 + i * 5), 150 + Math.sin(i * 2.4) * (24 + i * 3.4), 9, 6, i % 3 ? "#a6d86a" : "#2c6e48", i);
+};
+
 type Painted = { draw: Draw; size: P; /** How tall it stands beside other things in the same place. */ tall?: number };
 /** Things that SMRITI has painted for its own books. A reader's book uses them too, in place of the plain sign. */
 const PAINTED: Record<string, Painted> = {
+  "🌲": { draw: pine, size: PINE },
+  "🎄": { draw: pine, size: PINE },
+  "🌳": { draw: leafy, size: TREE },
   "🐒": { draw: monkey("throw"), size: MONKEY },
   "🐵": { draw: monkey("throw"), size: MONKEY },
   "🐊": { draw: crocodile(), size: CROC, tall: 0.6 },

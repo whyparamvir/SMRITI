@@ -262,7 +262,7 @@ export function Lend({ v, d }: { v: View; d: Director }) {
       <Notice v={v} />
       <p className="quiet">
         For grown-ups, and only your own voice. It stays in this browser, goes to Sarvam only when a line is spoken, and you can delete it.{" "}
-        <button type="button" onClick={() => setHindi(!hindi)} disabled={v.lending !== "no"}>
+        <button type="button" className="link" onClick={() => setHindi(!hindi)} disabled={v.lending !== "no"}>
           {hindi ? "English" : "हिन्दी"}
         </button>
       </p>

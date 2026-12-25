@@ -45,7 +45,7 @@ flowchart LR
 
 ## One visit, step by step
 
-1. **Read.** The director opens a world at a chapter. Each chapter is one passage, one page and one part of the picture. In a child's world the stage builds that part at once. In a book, it grows as the words are read. When a chapter is finished, `lib/progress.ts` notes it. English lines for the built-in worlds play from `public/voice`. Any other line is spoken through `/api/speak`.
+1. **Read.** The director opens a world at a chapter. Each chapter is one passage, one page and one part of the picture. The sheet is bare, and that part grows as the words are read. When a chapter is finished, `lib/progress.ts` notes it. English lines for the built-in worlds play from `public/voice`. Any other line is spoken through `/api/speak`.
 2. **Forget.** Only if the reader asks for memory mode. The rules mark the chapters they have read as lost, and the stage takes those parts away. The others are not shown, and not asked about.
 3. **Remember.** The ear records in pieces of up to 27 seconds, and after 17 it waits for a breath, so that no word is cut in two. About every three seconds, what has been said so far in the current piece goes to `/api/listen`, and the text heard so far goes to `/api/recall`. A part that is recognised returns at once.
 4. **Judge.** When the reader stops, the full text is scored once more. Only this final score can mark a part as wrong.
@@ -57,7 +57,16 @@ flowchart LR
 1. `ear.ts` records in short pieces that end at a breath, and hands over a glimpse every second and a half.
 2. Saaras writes each glimpse down. `reached()` in `lib/follow.ts` lines it up with the page and finds the last word read. It forgives words that were misheard, and a common word cannot pull it down the page.
 3. That answer is a second or two old. In between, `lib/pace.ts` moves on at the reader's own speed, measured in words per second of voice. It waits when they pause, paints nothing before it has heard them, and never turns a page early.
-4. The director turns the place into two things: which words have left the page, and how much of the picture has grown.
+4. The director tells the page and the stage how far the reader is. `components/Flight.tsx` lets each word fly from the page to its place in the picture, and the stage does what the word says.
+
+## Words that act
+
+A scene is made of things. Each of them has a cue, the word that names it, a way to come in, a way to move, and deeds that happen at later words. [`choreography.md`](choreography.md) shows how they are written.
+
+- `lib/cues.ts` turns a cue into the number of a word on the page that is open. For the four languages that are written out, `scripts/cues.mjs` asked Sarvam 105B which word stands for each cue, and keeps only words that really stand there (`lib/told/places.json`). In other translations it is guessed from the sentence.
+- `Stage.read` starts whatever is due. Every letter knows its thing, when its turn comes, and the word it bursts from. The shader gets four numbers for each thing: where it is, how it is turned, how large it is, and how much of it is there or gone. So up to 140,000 letters move without the browser touching one of them.
+- The camera goes close to what was named last. The page is a mask in front of the painting, so nothing runs under its words.
+- Whoever has asked their computer for less motion gets a camera that stands still and words that appear in the picture instead of flying there. A switch in the corner turns the rest on.
 
 ## Sending without a server
 
@@ -74,7 +83,7 @@ flowchart LR
 | A voice note | `wav.ts` cuts it at breaths, and from there it is a story told aloud. |
 | A Word file | `lib/page-text.ts` unzips it and reads its text in the browser. |
 
-A page is first divided into four to six fair parts, always between two sentences. The 105B describes each part: a fact, a question, and two or three things that can be seen. `scenes/things.ts` knows where each thing belongs, and `scenes/page.ts` paints them into one landscape: hills and houses far away, people close to us, the moon above.
+A page is first divided into four to six fair parts, always between two sentences. The 105B describes each part: a fact, a question, and two or three things that can be seen. For each of them it copies the word that names it and, if it does something, the word for that. Words that do not stand in the passage are dropped. `scenes/things.ts` knows where each thing belongs, and `scenes/page.ts` paints them into one landscape: hills and houses far away, people close to us, the moon above.
 
 A book that is longer than one world goes on. What is left of it waits in the browser. `engine/rest.ts` makes a world of the next pages as soon as the reader opens this one, so they are usually ready long before the last word.
 
@@ -89,10 +98,10 @@ A book that is longer than one world goes on. What is left of it waits in the br
 
 - **The director is one object in five layers.** Each file adds one job: what the reader keeps, making, speaking, reading, remembering.
 - **The rules are a pure function.** `reduce(game, event)` returns the next state. It knows nothing about React, Three.js or Sarvam, so it can be tested directly.
-- **The stage knows nothing about the game.** It only has verbs such as build, forget, restore and break.
+- **The stage knows nothing about the game.** It only has verbs such as read, forget, restore and break.
 - **The key stays on the server.** `lib/sarvam.ts` imports `server-only`, so the build fails if browser code imports it.
 - **Input is checked at the edge.** Routes check the shape and size of what they receive, with Zod schemas for JSON and a size limit for audio, before anything is sent to Sarvam.
-- **A pasted page is data.** `partsOf` in `lib/anypage.ts` cuts it. Sarvam 105B sees the numbered parts and returns only a fact, a question and emoji for each, so it cannot rewrite the page.
+- **A pasted page is data.** `partsOf` in `lib/anypage.ts` cuts it. Sarvam 105B sees the numbered parts in two requests that run at once. The writer returns a fact and a question for each part. The director returns lines such as `2 | wolf | 🐺 | leapt | jump`. Words that do not stand in the part are dropped, so neither can rewrite the page. `scenes/page.ts` paints every sign once. When it is named again, the same figure walks on into the later part.
 - **Late work is dropped.** Each time the reader moves to another place the director raises a visit number. Slow replies compare it and stop if it has changed.
 - **The menu is a painting too.** `stage.feature` hangs the finished world of the book in focus behind the start page, smaller and still moving. Covers are the same paintings at 960 by 720. `scripts/covers.mjs` makes those of the built-in books with the app's own stage, and notes where each chapter is in the picture. A world of the reader's own gets its cover in the browser.
 - **Pictures are letters.** Each file in `engine/scenes` composes one world on a 1920 by 1080 sheet. `engine/paint.ts` turns drawings into letters that take the colour beneath them and follow nearby edges. The shaders in `engine/shaders.ts` move the letters between their states.

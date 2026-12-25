@@ -6,6 +6,7 @@ import type { View } from "@/engine/view";
 import { groupsOf, NAME_MAX, nameOf, ownMarks, streak, tellingsOf, type Mark, type Reader, type Telling } from "@/lib/journal";
 import { dueText } from "@/lib/review";
 import { tagOf } from "@/lib/language";
+import { Act } from "./Icon";
 
 /** Who remembered what, in whose words. For a family, or for a class. */
 export function MemoryBook({ v, d }: { v: View; d: Director }) {
@@ -20,7 +21,7 @@ export function MemoryBook({ v, d }: { v: View; d: Director }) {
   const names = (list: Reader[]) =>
     list.map((r) => (
       <li key={r.id}>
-        <button aria-pressed={!group && r.id === reader.id} onClick={() => pick(r)}>
+        <button className="tab" aria-pressed={!group && r.id === reader.id} onClick={() => pick(r)}>
           {nameOf(r)}
         </button>
       </li>
@@ -33,7 +34,7 @@ export function MemoryBook({ v, d }: { v: View; d: Director }) {
         <ul>{names(readers())}</ul>
         {groupsOf(journal).map((g) => (
           <div key={g}>
-            <button className="group" aria-pressed={group === g} onClick={() => setGroup(g)}>
+            <button className="tab" aria-pressed={group === g} onClick={() => setGroup(g)}>
               {g}
             </button>
             <ul>{names(readers(g))}</ul>
@@ -60,7 +61,7 @@ function NewReader({ add, group }: { add: (name: string) => void; group: string 
       }}
     >
       <input value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} placeholder={group ? `Add a pupil to ${group}` : "Add a reader"} aria-label={group ? `Add a pupil to ${group}` : "Add a reader"} />
-      {clean && <button>Add</button>}
+      {clean && <Act submit label="Add" />}
     </form>
   );
 }
@@ -84,7 +85,7 @@ function Person({ reader, v, d }: { reader: Reader; v: View; d: Director }) {
       <ol className="tellings">
         {latest.map((t) => (
           <Entry key={t.id} title={t.title} telling={t} times={tellings.filter((o) => o.world === t.world).length} due={dueText(v.memories[t.world], v.now)}>
-            <button onClick={() => d.sendTelling(t)}>{reader.group ? "Send it to the teacher" : "Show someone"}</button>
+            <Act name="share" label={reader.group ? "Send to the teacher" : "Show someone"} onClick={() => d.sendTelling(t)} />
           </Entry>
         ))}
       </ol>
@@ -95,9 +96,7 @@ function Person({ reader, v, d }: { reader: Reader; v: View; d: Director }) {
         </p>
       )}
       {v.journal.readers.length > 1 && (
-        <button className="quiet" onClick={() => d.removeReader(reader.id)}>
-          Take {nameOf(reader)} out of the book
-        </button>
+        <Act name="remove" label={`Take ${nameOf(reader)} out of the book`} onClick={() => d.removeReader(reader.id)} />
       )}
     </article>
   );
@@ -147,7 +146,7 @@ function Entry({ title, open, telling, times, due, children }: { title: string; 
   const own = ownMarks(telling);
   return (
     <li>
-      <h4>{open ? <button onClick={open}>{title}</button> : title}</h4>
+      <h4>{open ? <button className="link" onClick={open}>{title}</button> : title}</h4>
       <p className="how">
         <span className="marks" role="img" aria-label={telling.marks.map((m, i) => `Part ${i + 1} ${MARKS[m]}`).join(". ")}>
           {telling.marks.map((m, i) => (
@@ -159,9 +158,9 @@ function Entry({ title, open, telling, times, due, children }: { title: string; 
       {telling.words && <blockquote lang={tagOf(telling.words)}>“{telling.words}”</blockquote>}
       <p className="quiet">
         {due && `${due}. `}
-        {times && times > 1 ? `Told ${times} times. ` : ""}
-        {children}
+        {times && times > 1 ? `Told ${times} times.` : ""}
       </p>
+      {children}
     </li>
   );
 }
