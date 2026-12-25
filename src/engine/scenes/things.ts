@@ -6,6 +6,7 @@ import { bride, BRIDE, HAND, hand, RAHMAT, rahmat } from "./kabuli";
 import { CROC, crocodile, heart, MONKEY, monkey } from "./monkey";
 import { CITY, city, LION, lion, TOTO, toto, WOODMAN, woodman } from "./oz";
 import { BOAT, boat, SHIP, ship, TINK, tink } from "./pan";
+import { kin } from "./people";
 import { cloud } from "./rain";
 import { down, limb, oval, type P } from "./tools";
 
@@ -31,7 +32,9 @@ export function placeOf(sign: string): Place {
 }
 
 /** Signs that are only a head, and what stands in for them. */
-const WHOLE: Record<string, string> = { "🐯": "🐅", "🐮": "🐄", "🐷": "🐖", "🐭": "🐁", "🐰": "🐇", "🐴": "🐎", "🐔": "🐓", "🐲": "🐉", "🐶": "🐕", "🐱": "🐈", "🐹": "🐿️" };
+const WHOLE: Record<string, string> = {
+  // These are little framed pictures on some computers, and would stand in the painting as a square.
+  "🌫": "☁️", "🌁": "☁️", "🌬": "🍃", "🏞": "🌊", "🌅": "☀️", "🌄": "☀️", "🌇": "☀️", "🌃": "🌙", "🌉": "🌙", "🎑": "🌙", "🌌": "⭐", "🐯": "🐅", "🐮": "🐄", "🐷": "🐖", "🐭": "🐁", "🐰": "🐇", "🐴": "🐎", "🐔": "🐓", "🐲": "🐉", "🐶": "🐕", "🐱": "🐈", "🐹": "🐿️" };
 const HEADS = new Set([..."👦👧👨👩👱👲👴👵👶🧑🧒🧓🧔"]);
 /** These come with their shoulders, and only need the rest of their clothes. */
 const BUSTS = new Set([..."👷👸👮💂🕵🧕🤴👼🎅🤶🥷🧙🧛🧝🧚🦸🦹🤵👰"]);
@@ -154,7 +157,8 @@ const PAINTED: Record<string, Painted> = {
 /** Skin tones, and the marks that ask for a coloured sign, make no other thing of it. */
 export function paintedAs(sign: string): Painted | undefined {
   const first = String.fromCodePoint(sign.codePointAt(0)!);
-  if (PAINTED[first]) return PAINTED[first];
+  const painted = PAINTED[first] ?? kin(sign);
+  if (painted) return painted;
   const draw = HEADS.has(first) ? person(sign) : BUSTS.has(first) ? robed(sign) : undefined;
   return draw && { draw, size: PERSON, tall: first === "👶" || first === "👼" ? 0.8 : 1.15 };
 }

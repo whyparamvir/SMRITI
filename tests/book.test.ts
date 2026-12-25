@@ -15,6 +15,7 @@ vi.mock("@/lib/files", () => ({ openFile, PAGES_SENT: 3 }));
 
 const { after, dropRest, goesOn, keepRest, nextPages } = await import("@/engine/rest");
 const { paintedAs, placeOf, wholeOf } = await import("@/engine/scenes/things");
+const { PERSON } = await import("@/engine/scenes/people");
 
 const world = (id: string, page = "") => ({ id, title: `World ${id}`, beats: [{ passage: page }] }) as unknown as World;
 const line = "The river rose again that night, and nobody in the village slept. ";
@@ -60,8 +61,9 @@ describe("where things stand in a picture", () => {
     expect(["🌙", "🦅", "⛵", "🏰", "👧", "🐘", "🐅", "🔑", "🕯️"].map(placeOf)).toEqual(["sky", "air", "water", "far", "near", "near", "near", "held", "held"]);
   });
   it("shows whole animals, and people with a body and a natural skin", () => {
+    expect([wholeOf("🌫️"), wholeOf("🏞️")]).toEqual(["☁️", "🌊"]);
     expect([wholeOf("🐯"), wholeOf("🐘"), wholeOf("👧"), wholeOf("👩‍🌾"), wholeOf("👵🏿")]).toEqual(["🐅", "🐘", "👧🏽", "👩🏽‍🌾", "👵🏿"]);
-    expect(paintedAs("👧🏽")?.size).toEqual([200, 430]);
+    expect(["👵", "👴🏽", "👩", "👨", "👧🏽", "👦"].map((who) => paintedAs(who)?.size)).toEqual(Array(6).fill(PERSON));
     expect(paintedAs("🐅")).toBeDefined();
     expect(paintedAs("🕯️")).toBeUndefined();
   });

@@ -1,27 +1,21 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
 import { chapterIn } from "@/lib/chapters";
-import { coverOf, type Look } from "@/lib/covers";
+import { coverOf } from "@/lib/covers";
 import { wordsOf } from "@/lib/follow";
 import { tagOf } from "@/lib/language";
 import { isDone, nextChapter, shareRead } from "@/lib/progress";
 import { TOLD, type Told } from "@/lib/translations";
 import type { Lang, World } from "@/lib/types";
-import { Hero } from "./Home";
+import { Hero, piece } from "./Home";
 import { Act, Icon } from "./Icon";
 
 /** Words read aloud in a minute, without hurry. */
 const PACE = 130;
 const minutes = (w: World) => Math.max(1, Math.round(wordsOf(w.beats.map((b) => b.passage).join(" ")).length / PACE));
-
-/** The piece of the cover that shows one chapter, in the same shape as the whole. */
-function piece(src: string, [x, y, w]: Look): CSSProperties {
-  const at = (middle: number, size: number) => `${Math.min(1, Math.max(0, (middle - size / 2) / (1 - size))) * 100}%`;
-  return { backgroundImage: `url(${src})`, backgroundSize: `${100 / w}% auto`, backgroundPosition: `${at(x, w)} ${at(y, w)}` };
-}
 
 /** A book, taken from its shelf: what can be done with it, and its chapters. */
 export function Cover({ v, d }: { v: View; d: Director }) {

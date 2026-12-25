@@ -26,11 +26,16 @@ describe("scoring", () => {
     expect(verdict(0.3, 0.89)).toBe("remembered");
     expect(verdict(0.29, 0.1)).toBe("missing");
   });
-  it("asks two questions for each fact in one call", async () => {
-    decide.mockResolvedValueOnce({ a_known: 0.9, a_wrong: 0.1, b_known: 0.1, b_wrong: 0.9 });
+  it("asks about every fact in one call, and once more about a mistake", async () => {
+    decide.mockResolvedValueOnce({ a_known: 0.9, a_wrong: 0.1, b_known: 0.1, b_wrong: 0.9 }).mockResolvedValueOnce({ b: 0.7 });
     const r = await scoreRetelling("told", [{ id: "a", text: "A" }, { id: "b", text: "B" }]);
     expect([r.a.verdict, r.b.verdict]).toEqual(["remembered", "wrong"]);
-    expect(decide).toHaveBeenCalledTimes(1);
+    expect(decide).toHaveBeenCalledTimes(2);
+  });
+  it("finds no mistake in a part that the telling has not reached", async () => {
+    decide.mockResolvedValueOnce({ a_known: 0, a_wrong: 0.95, b_known: 0.9, b_wrong: 0, c_known: 0, c_wrong: 0.95 }).mockResolvedValueOnce({ c: 0 });
+    const r = await scoreRetelling("they became friends", ["a", "b", "c"].map((id) => ({ id, text: id })));
+    expect([r.a.verdict, r.b.verdict, r.c.verdict]).toEqual(["wrong", "remembered", "missing"]);
   });
   it("judges an answer next to its question", async () => {
     decide.mockResolvedValueOnce({ a_known: 0.9, a_wrong: 0 });
@@ -140,7 +145,7 @@ describe("any page", () => {
     expect(w.madeByAI).toBe(true);
   });
   it("survives a careless plan", () => {
-    const w = buildWorld("p", lines, plan([beat(4), beat(2), beat(99)]), readCast("2 | Two | 🐂 | - | -\n4 | Four | → | - | -\n4 | Four | 🇮🇳 | - | -"))!;
+    const w = buildWorld("p", lines, plan([beat(4), beat(2), beat(99)]), readCast("2 | Two | 🐂 | - | -\n4 | Four | → | - | -\n4 | Four | 🇮🇳 | - | -\n4 | Four | 🤲 | - | -\n4 | Four | 🦲 | - | -"))!;
     expect(w.beats.map((b) => b.passage)).toEqual(["One. Two. Three.", "Four."]);
     expect(w.beats.map((b) => b.emoji)).toEqual([["🐂"], ["📖"]]);
   });

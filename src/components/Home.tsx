@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
-import { coverOf } from "@/lib/covers";
+import { coverOf, type Look } from "@/lib/covers";
 import { FURTHEST_DAYS } from "@/lib/journal";
 import { tagOf } from "@/lib/language";
 import { nextChapter, shareRead } from "@/lib/progress";
@@ -66,6 +66,15 @@ export function Hero({ v, d, children }: { v: View; d: Director; children?: Reac
   );
 }
 
+/** The piece of the cover that shows one chapter, in the same shape as the whole. */
+export function piece(src: string, [x, y, w]: Look): CSSProperties {
+  const at = (middle: number, size: number) => `${Math.min(1, Math.max(0, (middle - size / 2) / (1 - size))) * 100}%`;
+  return { backgroundImage: `url(${src})`, backgroundSize: `${100 / w}% auto`, backgroundPosition: `${at(x, w)} ${at(y, w)}` };
+}
+
+/** A page of the reader's own is a wide land with small people in it. Its cover shows where the story begins. */
+const beginning = ([a, b = a]: Look[]): Look => [(a[0] + b[0]) / 2, a[1] - 0.04, 0.6];
+
 /** A painted cover. It loses its colours as the world is forgotten, and a gold line shows how much has been read. */
 function Card({ v, d, world }: { v: View; d: Director; world: World }) {
   const title = titleIn(world, v.lang);
@@ -74,7 +83,7 @@ function Card({ v, d, world }: { v: View; d: Director; world: World }) {
   const life = vitality(v.memories[world.id], v.now + v.ahead * DAY);
   return (
     <button className="card" disabled={v.moving} onClick={() => d.look(v.worlds.indexOf(world))} style={{ "--life": life ?? 1 } as CSSProperties}>
-      <b style={cover && { backgroundImage: `url(${cover.src})` }} />
+      <b style={cover && (world.scene === "page" && !world.picture ? piece(cover.src, beginning(cover.looks)) : { backgroundImage: `url(${cover.src})` })} />
       <span lang={tagOf(title)}>{title}</span>
       {share > 0 && <i style={{ width: `${share * 100}%` }} />}
       {life !== undefined && life <= 0 && <Icon name="memory" />}

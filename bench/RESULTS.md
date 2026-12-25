@@ -44,7 +44,22 @@ A fifth fact, "Chlorophyll captures sunlight", became "The green substance in th
 | Test half | 144/160 (90%), not seen before | 156/160 (98%), seen once before |
 | Tune half | 145/160 (91%) | 153/160 (96%) |
 
-## Test half, current wording
+## A telling that stops early
+
+The benchmark has few retellings that end after the beginning, and the first thing a child says is often just that. "The monkey gave the crocodile jamuns and they became friends" was scored 0.96 for contradicting "the monkey escaped into the tree and the friendship ended", in Punjabi and in Hindi. The app then told the child that the ending was wrong.
+
+We told each of the 52 built-in facts alone, and those two sentences and an English one, and looked at the other facts: 4 of 265 were called wrong. Three other ways of asking about contradictions judged fewer facts correctly on the tune half. A cut-off of 0.95 caught only 10 of the 21 wrong facts in the test half.
+
+What stayed is a second question, asked only about a contradiction that comes after the last part told rightly: does the retelling make a mistake about this, when leaving it out or telling only what came before is not a mistake? Below 0.20 the part counts as missing. Now none of the other facts is called wrong when one is told alone.
+
+| | Second run | Third run, with the second question |
+|---|---|---|
+| Test half | 156/160 (98%) | 153/160 (96%) |
+| Tune half | 153/160 (96%) | 155/160 (97%) |
+
+The price is that "the crocodile ate the monkey" at the end of hi-08 is now called missing. The other two facts that were lost (en-08 and ta-12, at 0.81 and 0.88) moved below the cut-off by themselves between the runs. A part that is called missing is asked about next, so the mistake can still come out.
+
+## Test half, second run
 
 | Label | Judged remembered | Judged missing | Judged wrong |
 |---|---|---|---|
@@ -62,7 +77,7 @@ A fifth fact, "Chlorophyll captures sunlight", became "The green substance in th
 
 With 32 facts per language, a difference of two facts says nothing about which language works better.
 
-## Every failure in the test half
+## Every failure in the test half, second run
 
 **ta-10, two wrong facts shown as remembered.** This is the most serious kind of mistake.
 
@@ -107,4 +122,4 @@ node --env-file=.env scripts/bench.mjs
 node scripts/bench.mjs --cached
 ```
 
-The first asks Prism again: 60 requests, about 40 seconds, about 30,000 input tokens (roughly ₹0.12). The second reuses the saved answers in `raw.json` and costs nothing. The first run's answers are kept in `raw-first-wording.json`.
+The first asks Prism again: 60 requests and a few second questions, about 40 seconds, about 32,000 input tokens (roughly ₹0.13). The second reuses the saved answers in `raw.json` and costs nothing. The first run's answers are kept in `raw-first-wording.json`.

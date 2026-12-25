@@ -22,6 +22,8 @@ const isPicture = (s: string) =>
   /\p{Extended_Pictographic}/u.test(s) && !/\p{Regional_Indicator}|[\p{L}\p{N}]|[\u{1F600}-\u{1F64F}\u{1F910}-\u{1F92F}\u{1F970}-\u{1F976}\u{1F978}-\u{1F97A}\u{1F9D0}\u2639\u263a]/u.test(s) && !SIGNS.has([...s][0]);
 /** Stands in for a part that the writer gave nothing to paint. */
 const NOTHING = "📖";
+/** A lap is sometimes given as two open hands, and a coat of fur as a bald head. They would stand there as tall as a grandfather. */
+const BODY = /^[🤲👐🙌👏🤝🙏👋🤚✋🖖👌🤌🤏🤞🤟🤘🤙👈👉👆👇👍👎✊👊🤛🤜💪🖐☝✌✍🫱🫲🫳🫴🫶👁👀👂👃👄👅🫦🦷🦴🦵🦶🦾🦿🧠🫀🫁🦰🦱🦲🦳🖤🤍🤎]/u;
 
 const pictures = (s: string) => [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].map((g) => g.segment).filter(isPicture);
 
@@ -125,7 +127,7 @@ export function buildWorld(id: string, parts: string[], plan: Plan, cast: Cast):
     }
     const text = waiting + passage;
     // Only words that really stand in the passage can bring anything in, or make it do something.
-    const all = cast.filter((c) => c.part === i + 1).map((c) => ({ ...c, at: c.word ? find(c.word, text) : -1 }));
+    const all = cast.filter((c) => c.part === i + 1 && !BODY.test(c.sign)).map((c) => ({ ...c, at: c.word ? find(c.word, text) : -1 }));
     const named = all.filter((c) => c.at >= 0).sort((a, b) => a.at - b.at);
     const chosen = (named.length ? named : all).slice(0, THINGS);
     const cues = chosen.map(({ word, at, deeds = [] }): Cue => {
