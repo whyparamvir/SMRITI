@@ -1,5 +1,5 @@
 // Finds, in every written-out translation, the word that stands for each cue of the painted worlds:
-// the word at which something comes into the picture, or does something there. Sarvam 105B is asked, and only
+// the word at which something comes into the picture, does something there, or the picture moves to another room. Sarvam 105B is asked, and only
 // words that really stand in the passage are kept. What it does not find, the app guesses from the sentence.
 //   node --env-file=.env scripts/cues.mjs            everything that is not known yet
 //   node --env-file=.env scripts/cues.mjs alice ...  only these worlds, once more
@@ -30,9 +30,10 @@ for (const [lang, [file, language]] of Object.entries(TOLD)) {
   const { told } = await load(`lib/told/${file}.ts`);
   for (const w of WORLDS) {
     if (only.length && !only.includes(w.id)) continue;
-    const { things } = SCENES[w.scene].paint();
+    const { things, rooms } = SCENES[w.scene].paint();
+    const named = [...things.flatMap((t) => [t, ...t.then.map((d) => ({ part: d.part ?? t.part, cue: d.cue }))]), ...rooms.flatMap((r) => [r, { part: r.part, cue: r.until }])];
     w.beats.forEach((b, part) => {
-      const cues = [...new Set(things.flatMap((t) => [t, ...t.then.map((d) => ({ part: d.part ?? t.part, cue: d.cue }))]).flatMap((c) => (c.part === part && typeof c.cue === "string" ? [c.cue] : [])))];
+      const cues = [...new Set(named.flatMap((c) => (c.part === part && typeof c.cue === "string" ? [c.cue] : [])))];
       const known = places[lang]?.[w.id]?.[b.id] ?? {};
       const open = cues.filter((c) => only.length || !(c in known));
       if (open.length) jobs.push({ name: `${lang} ${w.id} ${b.id}`, lang, language, world: w.id, beat: b.id, english: b.passage, shown: told[w.id][b.id][0], cues: open });

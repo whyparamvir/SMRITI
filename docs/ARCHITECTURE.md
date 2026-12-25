@@ -69,6 +69,8 @@ flowchart LR
 
 A scene is made of things. Each of them has a cue, the word that names it, a way to come in, a way to move, and deeds that happen at later words. [`choreography.md`](choreography.md) shows how they are written.
 
+A chapter can take place in a room. While it is read there, the letters of its walls are drawn, and everything that is not in the room is hidden in the vertex shader: the landscape, the sky and the other chapters. All rooms of a book lie in the same buffer as its picture, so going in and out loads nothing.
+
 - `lib/cues.ts` turns a cue into the number of a word on the page that is open. For the four languages that are written out, `scripts/cues.mjs` asked Sarvam 105B which word stands for each cue, and keeps only words that really stand there (`lib/told/places.json`). In other translations it is guessed from the sentence.
 - `Stage.read` starts whatever is due. Every letter knows its thing, and when its turn comes: a figure is painted where it stands, from its middle outwards. The shader gets four numbers for each thing: where it is, how it is turned, how large it is, and how much of it is there or gone. So up to 140,000 letters move without the browser touching one of them.
 - The camera goes close to what was named last. The page is a mask in front of the painting, so nothing runs under its words.

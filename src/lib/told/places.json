@@ -17,7 +17,8 @@
     "six": 51,
     "and six": 56,
     "for tea": 60,
-    "wash": 67
+    "wash": 67,
+    "never": 69
    },
    "grin": {
     "cat": 3,
@@ -31,7 +32,8 @@
     "so was she": 39,
     "Which way": 19,
     "hardly": 28,
-    "mad": 37
+    "mad": 37,
+    "at her": 9
    },
    "tears": {
     "Alice": 17,
@@ -576,7 +578,8 @@
     "Terrible": 43,
     "home": 48,
     "wish": 56,
-    "must": 66
+    "must": 66,
+    "Over the throne": 13
    },
    "friends": {
     "Woodman": 7,
@@ -696,7 +699,8 @@
     "bear": 33,
     "Wendy": 63,
     "told": 78,
-    "every": 73
+    "every": 73,
+    "Down there": 20
    },
    "shadow": {
     "nursery": 0,
@@ -806,7 +810,8 @@
     "crossed": 66,
     "that name": 62,
     "left him": 80,
-    "door": 78
+    "door": 78,
+    "Inside": 32
    },
    "wall": {
     "dark shape": 11,
@@ -886,7 +891,8 @@
     "what the Count": 28,
     "vampire": 34,
     "beside": 55,
-    "to him": 55
+    "to him": 55,
+    "he fled": 82
    },
    "mirror": {
     "opened the door": 9,
@@ -905,7 +911,8 @@
     "The mirror": 78,
     "The Count": 76,
     "glass": 78,
-    "snow": 81
+    "snow": 81,
+    "into the": 80
    }
   }
  },
@@ -984,7 +991,8 @@
     "and six": 56,
     "for tea": 60,
     "never": 70,
-    "wash": 66
+    "wash": 66,
+    "every place": 33
    },
    "queen": {
     "roses": 7,
@@ -1499,7 +1507,8 @@
     "Terrible": 44,
     "home": 49,
     "wish": 57,
-    "must": 65
+    "must": 65,
+    "Over the throne": 15
    },
    "witch": {
     "Witch": 3,
@@ -1592,7 +1601,8 @@
     "bear": 30,
     "Wendy": 62,
     "told": 79,
-    "every": 76
+    "every": 76,
+    "Down there": 17
    },
    "clock": {
     "Captain": 0,
@@ -1722,7 +1732,8 @@
     "The mirror": 64,
     "The Count": 77,
     "glass": 79,
-    "snow": 81
+    "snow": 81,
+    "into the": 80
    },
    "ship": {
     "ship": 5,
@@ -1763,7 +1774,8 @@
     "fled": 87,
     "what the Count": 24,
     "vampire": 29,
-    "beside": 50
+    "beside": 50,
+    "he fled": 87
    },
    "dust": {
     "last box": 0,
@@ -2056,7 +2068,8 @@
     "made her": 22,
     "picked": 54,
     "threw": 59,
-    "one Dorothy": 43
+    "one Dorothy": 43,
+    "She caught": 16
    },
    "cyclone": {
     "The cyclone": 6,
@@ -2073,7 +2086,8 @@
     "catch": 14,
     "late": 19,
     "cellar": 17,
-    "dog": 12
+    "dog": 12,
+    "Dorothy held": 44
    },
    "city": {
     "enormous": 14,
@@ -2458,7 +2472,8 @@
     "bear": 27,
     "Wendy": 51,
     "told": 62,
-    "every": 60
+    "every": 60,
+    "Down there": 17
    },
    "clock": {
     "Captain": 0,
@@ -2566,7 +2581,8 @@
     "The mirror": 54,
     "The Count": 62,
     "glass": 63,
-    "snow": 65
+    "snow": 65,
+    "into the": 64
    },
    "castle": {
     "crag": 1,
@@ -2628,7 +2644,8 @@
     "fled": 69,
     "what the Count": 15,
     "vampire": 23,
-    "beside": 41
+    "beside": 41,
+    "he fled": 66
    },
    "dust": {
     "last box": 0,
@@ -2753,7 +2770,8 @@
     "a turn": 34,
     "Every": 38,
     "painting": 17,
-    "mistakes": 19
+    "mistakes": 19,
+    "heads": 45
    },
    "cards": {
     "Cards": 2,
@@ -2998,7 +3016,8 @@
     "bear": 22,
     "Wendy": 42,
     "told": 54,
-    "every": 50
+    "every": 50,
+    "Down there": 14
    },
    "clock": {
     "Captain": 0,
@@ -3330,7 +3349,8 @@
     "catch": 11,
     "late": 16,
     "cellar": 18,
-    "dog": 9
+    "dog": 9,
+    "Dorothy held": 40
    },
    "road": {
     "Dorothy": 0,
@@ -3355,7 +3375,8 @@
     "gave": 32,
     "Wizard": 34,
     "East": 13,
-    "there": 19
+    "there": 19,
+    "road": 43
    },
    "city": {
     "enormous": 14,
@@ -3371,7 +3392,8 @@
     "Terrible": 33,
     "home": 38,
     "wish": 44,
-    "must": 55
+    "must": 55,
+    "Over the throne": 11
    },
    "witch": {
     "Witch": 46,
@@ -3447,7 +3469,8 @@
     "The mirror": 41,
     "The Count": 49,
     "glass": 51,
-    "snow": 53
+    "snow": 53,
+    "into the": 53
    },
    "ship": {
     "ship": 5,
@@ -3486,7 +3509,8 @@
     "fled": 55,
     "what the Count": 15,
     "vampire": 26,
-    "beside": 35
+    "beside": 35,
+    "he fled": 55
    },
    "dust": {
     "last box": 0,

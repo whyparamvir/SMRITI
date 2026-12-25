@@ -1,4 +1,6 @@
 import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type Live, type Ramp } from "../paint";
+import { burrow, nursery as playroom } from "./rooms/neverland";
+import { room } from "./rooms/tools";
 import { breathe, canopy, curve, disc, down, dust, fill, gold, hop, limb, oval, put, rock, strand, tremble, water, type G, type P, type Scene } from "./tools";
 
 const SKIN = "#f2b48a";
@@ -773,14 +775,15 @@ export const panScene: Scene = {
 
     // 0: the nursery window, a boy, a small light, and a shadow on a thread
     const [hx, hy] = [696, 18];
-    s.name(0, "nursery");
+    room(s, 0, 0, { color: "#1c2550", bare: true }, playroom);
+    s.name(0, "nursery", { outside: true });
     cast(house, [340, 800], hx, hy, 1, 0, -1, { step: 6.8, size: 16, fine: false });
-    s.name(0, "window", { live: rock(0.36, 3, 2, 0.012), then: [{ cue: "night", live: rock(7, 1, 1, 0.003) }] });
+    s.name(0, "window", { outside: true, live: rock(0.36, 3, 2, 0.012), then: [{ cue: "night", live: rock(7, 1, 1, 0.003) }] });
     aura(s, 0, hx + 200, hy + 340, 300, 420, ramp("#ffdf9a", "#f0a04a", "#8a4a5c"), -1.2);
     cast((g) => (g.translate(12, -170), nursery(g)), [366, 390], hx - 12, hy + 170, 1, 0, -0.95, { step: 6.3, size: 14.2, fine: false });
     s.name(0, "boy", {
       passing: true,
-      from: [760, -520],
+      from: [40, -260],
       live: rock(2.4, 9, 12, 0.07),
       then: [
         { cue: "Peter Pan", over: 1.2, to: [30, -30], size: 1.2 },
@@ -791,7 +794,7 @@ export const panScene: Scene = {
       ],
     });
     cast(peter, PETER, 772, 312, 0.92, 0, -0.6, { flip: true });
-    s.name(0, "light", { from: [720, -640], live: darts, then: [{ cue: "Tinker", over: 0.9, to: [250, -400], live: rock(1.1, 7, 9) }, { cue: "dressed", over: 2, to: [0, 0], live: rock(3, 3, 3, 0, 0.08) }] });
+    s.name(0, "light", { from: [80, -420], live: darts, then: [{ cue: "Tinker", over: 0.9, to: [250, -400], live: rock(1.1, 7, 9) }, { cue: "dressed", over: 2, to: [0, 0], live: rock(3, 3, 3, 0, 0.08) }] });
     strand(s, curve([hx + 30, hy + 480], [hx - 6, hy + 560], [hx + 20, hy + 610], [hx + 66, hy + 616]), { part: 0, c: gold, n: 50, size: [5, 10], z: -0.7, width: (t) => 14 - t * 10, flow: 40, speed: 0.6, glow: 0.6 });
     aura(s, 0, hx + 70, hy + 618, 62, 130, ramp("#fffbe0", "#ffdf7a", "#f0a030"), -0.7, 8);
     s.name(0, "Tinker", { passing: true, live: rock(1.1, 7, 9, 0.04), then: [{ cue: "dressed", over: 0.9, gone: 1 }] });
@@ -857,9 +860,10 @@ export const panScene: Scene = {
     strand(s, curve([1010, 330], [1120, -190], [1560, -190], [1800, 330]), { part: 1, c: gold, n: 440, size: [5, 12], z: 0.6, width: (t) => 26 + t * 26, flow: 70, speed: 0.3, glow: 0.35 });
 
     // 2: the island and the home under it
-    s.name(2, "island", { then: [{ cue: "island", over: 0.01, to: [0, 560] }, { cue: "rose", over: 3, to: [0, 0] }] });
+    const underground = room(s, 2, "Down there", { color: "#2c1812" }, burrow);
+    s.name(2, "island", { outside: true, then: [{ cue: "island", over: 0.01, to: [0, 560] }, { cue: "rose", over: 3, to: [0, 0] }] });
     cast(island, [500, 580], 1490, 326, 1, 2, 0.4, { step: 6.6, size: 15, fine: false });
-    s.name(2, "dark trees", { from: [0, 260], live: rock(6, 4, 2, 0.012) });
+    s.name(2, "dark trees", { outside: true, from: [0, 260], live: rock(6, 4, 2, 0.012) });
     for (const [x, y, n] of [[1618, 560, 5], [1668, 510, 7], [1726, 470, 9], [1820, 424, 10], [1910, 500, 7]]) {
       const tips = Array.from({ length: n }, () => ({ x: x + s.soft() * 74, y: y + s.soft() * 66 }));
       canopy(s, tips, ramp("#0a2a38", "#12503f", "#2f7a5c", "#7fb884", "#d5ecc4"), 29, 46, [13, 24], 2, 0.5);
@@ -950,6 +954,7 @@ export const panScene: Scene = {
     }
 
     // 4: the cup, and the light over it
+    room(s, 4, 0, { color: "#2c1812" }, underground);
     s.name(4, "cup", {
       from: [0, -260],
       then: [

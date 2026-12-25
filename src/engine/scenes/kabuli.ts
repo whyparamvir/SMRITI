@@ -1,4 +1,6 @@
 import { hex, letterize, ramp, SCENERY, Sheet, type Deed, type Draw, type Live } from "../paint";
+import { prison } from "./rooms/plain";
+import { room } from "./rooms/tools";
 import { breathe, curve, disc, down, dust, fill, hop, limb, oval, put, rock, shade, skyLetters, strand, tremble, type P, type Scene } from "./tools";
 
 /** 270 x 340. A window with green shutters, open on a dark room. */
@@ -463,6 +465,7 @@ export const kabuliScene: Scene = {
     cast(elephant, ELEPHANT, 1430, 680, 1.08, 1, 0.8);
 
     // 2: a cell, and eight bars, one for every year
+    room(s, 2, "He was in", { until: "Mini's house", color: "#2c1a1c" }, prison);
     s.name(2, "shouting", {
       passing: true,
       from: [-260, 0],

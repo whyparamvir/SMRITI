@@ -1,4 +1,6 @@
 import { hex, letterize, ramp, SCENERY, Sheet, type Deed, type Draw, type Live } from "../paint";
+import { chamber, chapel, corridor, harbour, hold } from "./rooms/castle";
+import { room } from "./rooms/tools";
 import { across, bone, breathe, curve, disc, down, dust, fill, gold, hop, limb, oval, rock, shade, skyLetters, strand, trace, tremble, type G, type P, type Scene } from "./tools";
 
 /** A crease of light or shadow in cloth or rock: a curve that swells in the middle and ends in points. */
@@ -688,6 +690,7 @@ export const draculaScene: Scene = {
     // 1: the Count at his door, and the glass in which he is not
     s.rest(1);
     shade(s, 1, 870, 1040, 190, 16, 0.7, "#0d0918");
+    room(s, 1, "polite", { color: "#2a1830" }, chamber);
     s.name(1, "opened the door", { passing: true, live: rock(1.7, 0, 0, 0, 0.04), then: [{ cue: "polite", over: 2, gone: 1 }] });
     halo(s, 1, GATE[0], GATE[1] - 14, 80, 120, -1.7);
     set(lit, [40, 66], 1479, 434, 1.1, 1, -1.75, 3.2);
@@ -719,14 +722,16 @@ export const draculaScene: Scene = {
         { cue: "The mirror", over: 0, to: [390, -260], size: 1.1 },
         { cue: "nobody", over: 1.6, to: [400, -290], size: 1.45 },
         { cue: "The Count", over: 1, to: [330, -520], size: 1, turn: 1.5 },
-        { cue: "glass", over: 1.1, to: [0, 0], turn: 0 },
-        { cue: "snow", over: 8, gone: 1 },
+        { cue: "glass", over: 0.9, to: [470, -590], size: 0.4, turn: 5 },
+        { cue: "into the", over: 0.7, to: [500, -520], size: 0.12, gone: 1 },
       ],
     });
     set(mirror, MIRROR, 1022, 862, 0.86, 1, 1.6, 4.5, { fine: true });
 
     // 2: head down on the wall, over the abyss, while the bats leave the towers
+    room(s, 2, "Then", { until: "only way", color: "#241832" }, corridor);
     s.name(2, "dark shape", {
+      outside: true,
       live: creep,
       after: (t) => [Math.sin(t * 1.2) * 2.5, 6 + Math.sin(t * 0.15) * 16 + Math.sin(t * 1.2) * 1.5],
       then: [
@@ -762,13 +767,17 @@ export const draculaScene: Scene = {
     set(jonathan, JONATHAN, 1312, 150, 0.4, 2, -1.7, 2.8, { fine: true });
     const flock = [[1262, 110, 0.24], [1206, 30, 0.34], [1110, 96, 0.44], [1040, -20, 0.52], [900, 110, 0.62], [796, -30, 0.84]];
     flock.forEach(([x, y, k], i) => {
-      if (i === 0) s.name(2, "towers", { live: rock(1.3, 6, 9, 0.06, 0.05), then: [{ cue: "towers", over: 0, to: [90, 50], size: 0.4 }, { cue: "towers", over: 3.4, to: [0, 0], size: 1 }] });
-      if (i === 3) s.name(2, "Bats", { live: rock(1.1, 7, 12, 0.05, 0.06), then: [{ cue: "Bats", over: 0, to: [350, 60], size: 0.3 }, { cue: "Bats", over: 2.8, to: [0, 0], size: 1 }] });
+      if (i === 0) s.name(2, "towers", { outside: true, live: rock(1.3, 6, 9, 0.06, 0.05), then: [{ cue: "towers", over: 0, to: [90, 50], size: 0.4 }, { cue: "towers", over: 3.4, to: [0, 0], size: 1 }] });
+      if (i === 3) s.name(2, "Bats", { outside: true, live: rock(1.1, 7, 12, 0.05, 0.06), then: [{ cue: "Bats", over: 0, to: [350, 60], size: 0.3 }, { cue: "Bats", over: 2.8, to: [0, 0], size: 1 }] });
       set(bat(), BAT, x, y, k, 2, -1.5 + k, 3.4, { outline: undefined });
     });
 
     // 3: the ship, the storm and the dog
+    room(s, 3, 0, { until: "Below", color: "#1c2340", open: true }, harbour);
+    // Down there the lantern swings, and the whole ship groans
+    room(s, 3, "Below", { color: "#24140f", bare: true, live: rock(5, 14, 7, 0.022) }, hold);
     s.name(3, "ship", {
+      outside: true,
       from: [260, 0],
       live: rock(3.4, 10, 12, 0.09),
       after: rock(15.7, 9, 6, 0.01),
@@ -783,18 +792,19 @@ export const draculaScene: Scene = {
       ],
     });
     set(ship, SHIP, 1650, 372, 0.88, 3, -1.9, 4.2, { fine: true });
-    s.name(3, "storm", { live: rock(7, 9, 5, 0.012) });
+    s.name(3, "storm", { outside: true, live: rock(7, 9, 5, 0.012) });
     set(waves, WAVES, 1626, 574, 1.02, 3, -1.8, 5, { outline: undefined });
     s.rest(3);
     for (let i = 0; i < 90; i++) s.add({ x: s.range(1640, 1930), y: 596 + s.soft() * 44, z: -1.7, size: s.range(6, 13), rot: s.r() * 6, color: hex("#fff2e6"), alpha: 0.8, part: 3, flow: [-60, -26], speed: 0.3, sway: 0.5 });
     // While the storm lasts, the sea is all round us, and lightning stands in the sky
-    s.name(3, "ran", { passing: true, from: [300, 160], live: rock(3.4, 26, 14, 0.02), then: [{ cue: "the sand", over: 2.4, to: [0, 110] }, { cue: "Below", over: 2.4, to: [0, 330], gone: 1 }] });
+    s.name(3, "ran", { passing: true, outside: true, from: [300, 160], live: rock(3.4, 26, 14, 0.02), then: [{ cue: "the sand", over: 2.4, to: [0, 110] }, { cue: "Below", over: 2.4, to: [0, 330], gone: 1 }] });
     set(waves, WAVES, 1290, 730, 2.2, 3, 0.95, 9, { outline: undefined });
-    s.name(3, "storm", { passing: true, live: (t) => [0, 0, 0, 1, t % 2.4 < 0.3 ? 0 : 1], then: [{ cue: "struck", over: 0.5, gone: 1 }] });
+    s.name(3, "storm", { passing: true, outside: true, live: (t) => [0, 0, 0, 1, t % 2.4 < 0.3 ? 0 : 1], then: [{ cue: "struck", over: 0.5, gone: 1 }] });
     set((g) => trace(g, "#fff3d0", 9, "M120 6 L66 128 L124 146 L44 306 L88 318 L8 462", "M124 146 L168 236 L150 244 L176 330"), [190, 470], 960, -120, 1, 3, -3.6, 4, { outline: undefined, glow: 0.9 });
-    s.name(3, "storm", { passing: true, from: [-60, 200], live: rock(2.9, 30, 16, 0.025), then: [{ cue: "the sand", over: 2.4, to: [0, 110] }, { cue: "Below", over: 2, to: [0, 330], gone: 1 }] });
+    s.name(3, "storm", { passing: true, outside: true, from: [-60, 200], live: rock(2.9, 30, 16, 0.025), then: [{ cue: "the sand", over: 2.4, to: [0, 110] }, { cue: "Below", over: 2, to: [0, 330], gone: 1 }] });
     set(waves, WAVES, 850, 780, 2.3, 3, 1, 9, { outline: undefined });
     s.name(3, "huge", {
+      outside: true,
       live: rock(1.7, 2, 2, 0.02),
       after: rock(15.7, 9, 6, 0.01),
       then: [
@@ -820,6 +830,7 @@ export const draculaScene: Scene = {
     const stands = rock(5, 1, 1, 0.005, 0.003);
     s.rest(4);
     shade(s, 4, 1430, 1024, 210, 12, 0.9, "#0d0918");
+    room(s, 4, "Old Doctor", { until: "he fled", color: "#3a2c54" }, chapel);
     s.name(4, "lantern", { live: rock(1.7, 1, 1, 0, 0.05), then: [after(1453, 923)] });
     halo(s, 4, 1449, 922, 90, 120, 1.05);
     s.name(4, "Jonathan", { from: [280, 0], live: stands, then: [{ cue: "lantern", live: breathe }, { cue: "hunted", over: 1, to: [-20, 0], live: hop(8, 0.34, 0.015) }, { cue: "daylight", over: 1, to: [0, 0], live: stands }, after(1528, 830)] });

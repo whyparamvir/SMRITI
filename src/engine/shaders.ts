@@ -1,5 +1,5 @@
 import { ATLAS_SIDE } from "./glyphs";
-import { CAMERA, MEMORIES, PARTS, SCENERY, THINGS } from "./paint";
+import { CAMERA, MEMORIES, PARTS, ROOM, ROOMS, SCENERY, THINGS } from "./paint";
 
 /** Atlas pixels per glyph. */
 export const CELL = 96;
@@ -75,7 +75,7 @@ in vec4 aHome;   // x, y, z, size
 in vec4 aLook;   // r, g, b, alpha
 in vec4 aMisc;   // rotation, glyph, part, sway
 in vec4 aFlow;   // dx, dy, speed, glow
-in vec2 aCue;    // thing, and its turn in the painting
+in vec2 aCue;    // thing, with a fraction that says which room, and its turn in the painting
 uniform mat4 viewMatrix, projectionMatrix;
 uniform float uTime, uVoice, uKeep, uFade;
 uniform vec4 uParts[${PARTS}];   // formed, gone, wrong, flash
@@ -86,6 +86,8 @@ uniform vec4 uThing[${THINGS}];
 uniform vec4 uPivot[${THINGS}];
 /** How much of a thing has vanished, and the side it begins with. */
 uniform vec3 uGone[${THINGS}];
+/** Which room the reader is in. */
+uniform float uRoom;
 /** 1 while someone reads, and the picture is painted word by word. */
 uniform float uBrush;
 uniform float uHurt;
@@ -109,6 +111,9 @@ vec3 drift(vec3 p, float t){
 void main(){
   // Most branches below only skip work that would add nothing: a settled letter costs very little.
   gl_Position = vec4(2., 2., 2., 1.);
+  int thing = int(aCue.x + .5);
+  vec3 gone = uGone[thing];
+  if (gone.x > .999 || (thing == ${ROOM} && abs(aCue.x - ${ROOM}. - uRoom / ${2 * ROOMS}.) > .01)) return;
   float id = float(gl_InstanceID);
   int part = int(aMisc.z + .5);
   // A globe on the shelf is small. It needs fewer letters, a little larger, and none at all while it is out of sight.
@@ -123,10 +128,7 @@ void main(){
   // A few letters stay, mostly those of the dark contours, as the outline of what was here.
   float f = clamp(st.x * 1.7 - h1 * .5 - h2 * .2, 0., 1.);
   // While someone reads, a thing opens at its word, and the rest of the part follows the brush.
-  int thing = int(aCue.x + .5);
   vec4 move = uThing[thing];
-  vec3 gone = uGone[thing];
-  if (gone.x > .999) return;
   bool brushed = uBrush > 0. && part < ${MEMORIES};
   if (brushed) {
     float wet = thing < ${PARTS} ? .07 : .6;
@@ -321,6 +323,8 @@ uniform vec2 uShift;
 uniform vec3 uFrame;
 uniform sampler2D uPaper;
 uniform float uHurt;
+/** The dark of a room, and how far the reader is inside it. */
+uniform vec4 uWall;
 ${NOISE}
 ${WASH}
 vec3 scenery(vec2 p, vec2 q, float n){
@@ -347,6 +351,10 @@ void main(){
   if (wet > 0. || uVoid > 0.) n = fbm(q * .42 + uTime * .012);
   vec3 c = vec3(0.);
   if (wet > 0. && uVoid < 1.) c = scenery(p, q, n) * (1. - .5 * uHurt);
+  if (uWall.w > 0.) {
+    c = mix(c, uWall.rgb * (.7 + .5 * n), uWall.w);
+    wet = max(wet, uWall.w * (1. - blank(p, 0.)));
+  }
   if (wet < .999) {
     vec2 marks = texture(uPaper, vUv + uShift / vec2(10.8 * uAspect, 10.8)).ba;
     float fibre = noise(q * vec2(3., 90.)) * .5 + noise(q * vec2(80., 4.)) * .5;

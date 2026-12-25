@@ -12,8 +12,10 @@ export const MEMORIES = 6;
 /** The part index for scenery that belongs to no single memory. */
 export const SCENERY = MEMORIES;
 export const PARTS = SCENERY + 1;
-/** The first of these are what is left of each part when everything it names is taken out. The others have names. */
-export const THINGS = 56;
+/** The first of these are what is left of each part when everything it names is taken out. Then comes the room, and the others have names. */
+export const THINGS = 64;
+/** The rooms of a book, and other places away from its picture. Only one can be seen at a time, so they all share this place. */
+export const ROOM = PARTS;
 
 export type RGB = [number, number, number];
 export const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
@@ -71,7 +73,16 @@ export type Thing = {
   fades: [number, number];
   /** It is only there while its passage is read, and never in the finished picture. */
   passing?: boolean;
+  /** It belongs to the open air, and is not seen from inside the room of its passage. */
+  outside?: boolean;
+  /** The other passages into whose rooms it comes along. */
+  guest?: number[];
 };
+/** Where a passage goes indoors: from which word, until which, and the colour of the dark between the letters of its walls. An `open` one is another place under the sky. */
+export type Room = { part: number; cue: string | number; until?: string | number; color: RGB; open?: boolean; live?: Live; walls: number };
+type Place = Pick<Room, "until" | "open" | "live"> & { color: string; bare?: boolean };
+/** So many rooms fit into a book. */
+export const ROOMS = 8;
 type Way = Partial<Omit<Thing, "part" | "cue">>;
 
 export type Mark = {
@@ -92,7 +103,7 @@ export type Mark = {
   glow?: number;
   /** Lies outside the sheet, and does not count towards the middle of its part. */
   extra?: boolean;
-  /** Which thing it belongs to. */
+  /** Which thing it belongs to. A letter of a room says which one, as a fraction. */
   thing?: number;
 };
 
@@ -106,6 +117,7 @@ export type Buffers = {
   cue: Float32Array;
   /** With the middle of each thing and its size from there, in units of the stage, and the point it turns around, which lies as deep as it does. */
   things: (Thing & { x: number; y: number; far: number; pivot: [number, number] })[];
+  rooms: Room[];
   /** Middle of each part, in sheet pixels, how far its furthest letter is, and how far most of them are. */
   centers: { x: number; y: number; reach: number; spread: number }[];
 };
@@ -113,7 +125,8 @@ export type Buffers = {
 
 export class Sheet {
   readonly marks: Mark[] = [];
-  readonly things: Thing[] = Array.from({ length: PARTS }, (_, part) => ({ part, cue: 0, from: [0, 0], then: [], fades: [0, 0] }));
+  readonly things: Thing[] = [...Array.from({ length: PARTS }, (_, part): Thing => ({ part, cue: 0, from: [0, 0], then: [], fades: [0, 0] })), { part: -1, cue: 0, from: [0, 0], then: [], fades: [0, 0], passing: true }];
+  readonly rooms: Room[] = [];
   readonly r: () => number;
   /** What is being painted in each part. */
   private current = this.things.map((_, i) => i);
@@ -130,7 +143,7 @@ export class Sheet {
   }
   /** What is painted in this part from here on is what `cue` names. */
   name(part: number, cue: string | number, way?: Way) {
-    const same = way ? -1 : this.things.findIndex((t, i) => i >= PARTS && t.part === part && t.cue === cue);
+    const same = way ? -1 : this.things.findIndex((t, i) => i > ROOM && t.part === part && t.cue === cue);
     if (same > 0) return void (this.current[part] = same);
     if (this.things.length === THINGS) throw new Error("too many things in one world");
     this.current[part] = this.things.push({ part, cue, from: [0, 0], then: [], fades: [0, 0], ...way }) - 1;
@@ -138,6 +151,23 @@ export class Sheet {
   /** What is painted in this part from here on has no name. It grows with every word. */
   rest(part: number) {
     this.current[part] = part;
+  }
+
+  /**
+   * While the passage is read from `cue` on, it takes place in here: whatever `paint` paints stands behind everybody, and the
+   * world outside is not seen. With `bare`, what has no name in this part is outside too. Another passage can take place
+   * between the same walls: it says the number that came back when they were painted.
+   */
+  room(part: number, cue: string | number, { color, bare, ...o }: Place, paint: number | (() => void)) {
+    const walls = typeof paint === "number" ? paint : this.rooms.length;
+    if (this.rooms.push({ part, cue, color: hex(color), walls, ...o }) > ROOMS) throw new Error("too many rooms in one world");
+    if (bare) this.things[part].outside = true;
+    if (typeof paint === "number") return walls;
+    const before = this.current[part];
+    this.current[part] = ROOM + walls / ROOMS / 2;
+    paint();
+    this.current[part] = before;
+    return walls;
   }
 
   /** Lets the ground, the water and the sky run on past a 16:9 sheet, for wider windows, by folding their ends outwards. */
@@ -174,6 +204,7 @@ export class Sheet {
       const then = t.then.map((d) => ({ ...d, to: d.to && ([d.to[0] * k, d.to[1] * k] as [number, number]), live: less(d.live) }));
       this.things[i] = { ...t, from: [t.from[0] * k, t.from[1] * k], live: less(t.live), after: less(t.after), then };
     });
+    for (const r of this.rooms) r.live = less(r.live);
   }
 
   toBuffers(): Buffers {
@@ -195,10 +226,11 @@ export class Sheet {
       look.set([m.color[0] * 255, m.color[1] * 255, m.color[2] * 255, (m.alpha ?? 1) * 255], i * 4);
       misc.set([-(m.rot ?? 0), m.glyph ?? FIRST_LETTER + Math.floor(this.r() * (GLYPH_COUNT - FIRST_LETTER)), m.part, m.sway ?? 0.15], i * 4);
       flow.set([(m.flow?.[0] ?? 0) * k, -(m.flow?.[1] ?? 0) * k, m.speed ?? 0, m.glow ?? 0], i * 4);
-      const thing = m.thing ?? m.part;
+      const which = m.thing ?? m.part;
+      const thing = Math.floor(which);
       // A thing opens out from its middle. The rest of a part is painted in the order in which it was thought of.
       const turn = thing < PARTS ? turnOf[id] : Math.min(1, (Math.hypot(m.x - middles[thing].x, m.y - middles[thing].y) / far[thing]) * 0.8 + this.r() * 0.2);
-      cue.set([thing, turn], i * 2);
+      cue.set([which, turn], i * 2);
       if (m.extra || this.things[thing].passing) return;
       const b = box[m.part];
       b.x += m.x;
@@ -207,7 +239,7 @@ export class Sheet {
     });
     const centers = box.map((b) => ({ x: b.n ? b.x / b.n : 960, y: b.n ? b.y / b.n : 540, reach: 0, spread: 0 }));
     for (const m of this.marks) {
-      if (m.extra || this.things[m.thing ?? m.part].passing) continue;
+      if (m.extra || this.things[Math.floor(m.thing ?? m.part)].passing) continue;
       const c = centers[m.part];
       const far = Math.hypot(m.x - c.x, m.y - c.y);
       c.reach = Math.max(c.reach, far);
@@ -219,7 +251,7 @@ export class Sheet {
       const { depth } = middles[i];
       return { ...t, x, y, far: far[i] / 100, pivot: [x * depth, y * depth] as [number, number] };
     });
-    return { count: n, home, look, misc, flow, cue, things, centers };
+    return { count: n, home, look, misc, flow, cue, things, rooms: this.rooms, centers };
   }
 
   /** The middle and size of each thing, and the order in which the rest of each part is painted. */
@@ -228,7 +260,7 @@ export class Sheet {
     const far = this.things.map(() => 1);
     const rest: number[][] = Array.from({ length: PARTS }, () => []);
     this.marks.forEach((m, id) => {
-      const thing = m.thing ?? m.part;
+      const thing = Math.floor(m.thing ?? m.part);
       if (thing < PARTS && !m.extra) rest[thing].push(id);
       const c = middles[thing];
       c.x += m.x;
@@ -238,7 +270,7 @@ export class Sheet {
     });
     for (const c of middles) [c.x, c.y, c.depth] = c.n ? [c.x / c.n, c.y / c.n, c.depth / c.n] : [SHEET_W / 2, SHEET_H / 2, 1];
     for (const m of this.marks) {
-      const thing = m.thing ?? m.part;
+      const thing = Math.floor(m.thing ?? m.part);
       far[thing] = Math.max(far[thing], Math.hypot(m.x - middles[thing].x, m.y - middles[thing].y));
     }
     const turnOf = new Float32Array(this.marks.length).fill(1);

@@ -3,7 +3,7 @@ import { isBook } from "@/lib/follow";
 import type { Look } from "@/lib/covers";
 import type { World } from "@/lib/types";
 import { ATLAS_SIDE, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
-import { CAMERA, hex, PARTS, SCENERY, THINGS, type Buffers, type Deed, type Live } from "./paint";
+import { CAMERA, hex, PARTS, ROOM, SCENERY, THINGS, type Buffers, type Deed, type Live, type Room } from "./paint";
 import { asideY, BLANK, driftOf, skyScene, worldScene, type Emblem } from "./scenes";
 import { MOODS } from "./scenes/tools";
 import { blurFragment, CELL, finalFragment, INK_LEVELS, LATTICE, lattice, letterFragment, letterVertex, paperFragment, skyFragment, skyVertex } from "./shaders";
@@ -104,6 +104,8 @@ type Actor = Omit<Buffers["things"][number], "then"> & {
   /** How much colour it has of its own, wherever the wash has got to. */
   ripe: number;
   called: boolean;
+  /** How far it is out of sight, because the reader is in a room and it is not. */
+  hidden: number;
   then: (Deed & { at: number; done: boolean })[];
   pose: typeof PLACE;
   /** How often each of these has been sent somewhere. */
@@ -116,6 +118,8 @@ type Actor = Omit<Buffers["things"][number], "then"> & {
 /** Where a thing is in the finished picture. */
 const PLACE = { x: 0, y: 0, turn: 0, size: 1, gone: 0 };
 const SOFT = 0.6;
+/** So many seconds pass before the walls of a room, or the world outside, are out of sight. */
+const LEAVES = 0.9;
 
 /** Draws one world at a time and moves it between its states. Knows nothing about React or Sarvam. */
 export class Stage {
@@ -161,6 +165,13 @@ export class Stage {
   private direction = new Array<number>(PARTS).fill(1);
   private centers: Buffers["centers"] = [];
   private things: Actor[] = [];
+  /** The rooms of the book, and the words of their passages at which they are entered and left. */
+  private rooms: (Room & { from: number; to: number })[] = [];
+  private room: Stage["rooms"][number] | undefined;
+  /** Walls are up. */
+  private walled = false;
+  /** 0 in the open air, 1 in a room. */
+  private inside = 0;
   private mesh: THREE.Mesh | null = null;
   private targets: THREE.WebGLRenderTarget[] = [];
   private letters: THREE.RawShaderMaterial;
@@ -171,6 +182,7 @@ export class Stage {
   private noise: THREE.DataTexture;
   private screen: THREE.Mesh;
   private cache = new Map<string, Buffers>();
+  private shown!: Buffers;
   /** The noise of the paper has to be drawn again. */
   private stale = true;
   private disposed = false;
@@ -219,6 +231,7 @@ export class Stage {
       uPlace: { value: vec4s().map((v) => v.set(0, 0, 0, 1)) },
       uPhase: { value: new Array(PARTS).fill(0) },
       uBrush: { value: 0 },
+      uRoom: { value: -1 },
       uHand: { value: new THREE.Vector4() },
       uCalm: { value: 0 },
       uThing: { value: Array.from({ length: THINGS }, () => new THREE.Vector4(0, 0, 0, 1)) },
@@ -229,7 +242,7 @@ export class Stage {
       uPage: { value: new THREE.Vector4(-6.4, 0.2, 5, 3) },
     });
     Object.assign(this.letters, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
-    this.sky = raw(skyVertex, skyFragment, { ...shared, uPaper: { value: null }, uVoid: { value: 1 }, uShift: { value: new THREE.Vector2() }, uSky: { value: MOODS.dusk.sky.map((c) => new THREE.Vector3(...hex(c))) }, uGround: { value: MOODS.dusk.ground.map((c) => new THREE.Vector3(...hex(c))) }, uHorizon: { value: -2.7 } });
+    this.sky = raw(skyVertex, skyFragment, { ...shared, uPaper: { value: null }, uVoid: { value: 1 }, uShift: { value: new THREE.Vector2() }, uSky: { value: MOODS.dusk.sky.map((c) => new THREE.Vector3(...hex(c))) }, uGround: { value: MOODS.dusk.ground.map((c) => new THREE.Vector3(...hex(c))) }, uHorizon: { value: -2.7 }, uWall: { value: new THREE.Vector4() } });
     this.paper = raw(skyVertex, paperFragment, shared);
     this.blur = raw(skyVertex, blurFragment, { uMap: { value: null }, uStep: { value: new THREE.Vector2() }, uBright: { value: 0 } });
     this.final = raw(skyVertex, finalFragment, { ...shared, uMap: { value: null }, uBlur: { value: null }, uBloom: { value: 0.5 }, uSize: { value: new THREE.Vector2() } });
@@ -412,6 +425,7 @@ export class Stage {
       this.u.uFrame.value.set(x, y, k);
       this.u.uMargin.value.set(-99, 1, 0);
       this.sky.uniforms.uVoid.value = 0;
+      this.sky.uniforms.uWall.value.set(0, 0, 0, 0);
       this.sky.uniforms.uShift.value.set(0, 0);
       this.final.uniforms.uSize.value.set(w, h);
       this.draw(front, camera, targets, targets[3], isBook(world) || world.picture ? 0.6 : 1);
@@ -470,9 +484,10 @@ export class Stage {
       this.part(i).set(!lost || there[i] || i === SCENERY ? 1 : 0, lost && i !== SCENERY ? 1 : 0, 0, 0);
       if (!lost && there[i]) (this.u.uWash.value[i] as THREE.Vector4).z = this.wide(i) * SPREAD;
     }
+    this.rooms = lost ? [] : this.shown.rooms.map((r) => ({ ...r, from: at(r.part, r.cue), to: r.until === undefined ? Infinity : at(r.part, r.until) }));
     if (!lost)
-      for (const t of this.things) {
-        if (t.part === SCENERY) continue;
+      for (const [i, t] of this.things.entries()) {
+        if (t.part === SCENERY || i === ROOM) continue;
         if (there[t.part]) {
           // What happened in the chapters before has happened.
           t.now = t.live;
@@ -516,6 +531,8 @@ export class Stage {
 
   /** So many of a passage's words have been read. The picture has grown by as much, and whatever they named comes in. */
   read(part: number, words: number, of: number) {
+    const room = this.rooms.find((r) => r.part === part && r.from <= words && words < r.to);
+    if (room !== this.room) void this.goInto(room);
     const share = Math.min(1, words / Math.max(1, of));
     const rest = this.things[part];
     const more = share - rest.born;
@@ -527,11 +544,11 @@ export class Stage {
     const gap = Math.min(0.22, 1.5 / Math.max(1, this.things.filter((t) => t.part === part && !t.called && t.at <= words).length));
     let late = 0;
     this.things.forEach((t, i) => {
-      if (i < PARTS) return;
+      if (i <= ROOM) return;
       if (t.part === part && !t.called && t.at <= words) {
         t.called = true;
         const delay = late++ * gap;
-        this.attend(i);
+        if (this.seen(t)) this.attend(i);
         void this.to(() => t.born, (v) => (t.born = v), 1, OPENING, linear, delay);
         void this.to(() => t.ripe, (v) => (t.ripe = v), 1, OPENING, inOut, delay + 0.7);
         void this.wait(delay).then(() => this.things[i] === t && this.onCue("lift"));
@@ -540,10 +557,44 @@ export class Stage {
         if ((deed.part ?? t.part) !== part || deed.done || deed.at > words) continue;
         deed.done = true;
         const [x = t.pose.x, y = t.pose.y] = deed.to ?? [];
-        this.attend(i, { x, y });
+        if (this.seen(t)) this.attend(i, { x, y });
         this.act(t, deed);
       }
     });
+  }
+  /** The page goes indoors, into another room, or out again. */
+  private async goInto(room?: Stage["rooms"][number]) {
+    this.room = room;
+    const { scene } = this;
+    const walls = this.things[ROOM];
+    const still = () => scene === this.scene && room === this.room;
+    if (this.walled) {
+      await this.to(() => walls.pose.gone, (v) => still() && (walls.pose.gone = v), 1, LEAVES, linear);
+      if (!still()) return;
+    }
+    this.walled = !!room;
+    if (!room) return;
+    this.attend();
+    this.u.uRoom.value = room.walls;
+    Object.assign(walls, { born: 0, ripe: 1, now: this.calm ? undefined : room.live });
+    walls.pose.gone = 0;
+    void this.to(() => walls.born, (v) => still() && (walls.born = v), 1, 1.3, outCubic);
+  }
+  /** While the reader is in a room, everything else is away: the world outside, and whoever does not come along. */
+  private hide(dt: number) {
+    const { room } = this;
+    const near = (v: number, to: number) => v + Math.max(-dt / LEAVES, Math.min(dt / LEAVES, to - v));
+    const wall = this.sky.uniforms.uWall.value as THREE.Vector4;
+    room?.color.forEach((c, i) => wall.setComponent(i, this.inside ? near(wall.getComponent(i), c) : c));
+    wall.w = inOut((this.inside = near(this.inside, room ? 1 : 0)));
+    this.things.forEach((t, i) => {
+      t.hidden = near(t.hidden, i === ROOM || this.seen(t) ? 0 : 1);
+    });
+  }
+  /** It is where the reader is. */
+  private seen(t: Actor) {
+    const { room } = this;
+    return !room || (t.part === room.part ? !t.outside || !!room.open : !!t.guest?.includes(room.part));
   }
   /** Something does what the story says it did. */
   private act(t: Actor, { over = 1.6, to, live, ...pose }: Deed) {
@@ -578,6 +629,7 @@ export class Stage {
   async whole() {
     const { scene } = this;
     this.attend();
+    void this.goInto();
     this.to(() => this.u.uPaint.value, (v) => (this.u.uPaint.value = v), 1, 3.2, inOut);
     // The end of the story is seen first. Then everybody goes back to where the picture remembers them.
     await this.wait(CURTAIN);
@@ -720,7 +772,9 @@ export class Stage {
       this.cache.set(id, (b = make()));
     }
     this.centers = b.centers;
-    this.things = b.things.map((t) => ({ ...t, at: -1, born: 1, ripe: 0, called: true, turns: {}, then: t.then.map((d) => ({ ...d, at: -1, done: false })), pose: { ...PLACE, gone: t.passing ? 1 : 0 }, now: t.after ?? t.live, over: 1 }));
+    this.shown = b;
+    [this.rooms, this.room, this.walled, this.inside] = [[], undefined, false, 0];
+    this.things = b.things.map((t) => ({ ...t, at: -1, born: 1, ripe: 0, called: true, hidden: 0, turns: {}, then: t.then.map((d) => ({ ...d, at: -1, done: false })), pose: { ...PLACE, gone: t.passing ? 1 : 0 }, now: t.after ?? t.live, over: 1 }));
     b.centers.forEach((c, i) => (this.u.uWash.value[i] as THREE.Vector4).set((c.x - 960) / 100, (540 - c.y) / 100, 0, c.reach / 100));
     if (this.mesh) {
       this.front.remove(this.mesh);
@@ -887,13 +941,14 @@ export class Stage {
 
     const t = u.uTime.value;
     const { lies } = this;
+    this.hide(dt);
     this.things.forEach((thing, i) => {
-      const [x, y, turn, size, gone] = this.moves(thing, t + i * 1.7);
+      const [x, y, turn, size, there] = this.moves(thing, t + i * 1.7);
       // It arrives while it opens, and slows down as it gets there.
       const away = this.calm ? 0 : (1 - Math.min(1, thing.born * 0.9)) ** 2;
       (u.uThing.value[i] as THREE.Vector4).set((x + thing.from[0] * away) / 100, -(y + thing.from[1] * away) / 100, -turn, thing.born);
       const [toX, toY] = [thing.fades[0] / thing.far, -thing.fades[1] / thing.far];
-      (u.uGone.value[i] as THREE.Vector3).set(gone, toX, toY);
+      (u.uGone.value[i] as THREE.Vector3).set(Math.max(there, thing.hidden), toX, toY);
       (u.uPivot.value[i] as THREE.Vector4).set(...thing.pivot, size, thing.ripe);
     });
     for (let i = 0; i < PARTS; i++) {

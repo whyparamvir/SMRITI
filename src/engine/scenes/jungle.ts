@@ -1,4 +1,6 @@
 import { hex, letterize, ramp, SCENERY, Sheet, type Deed, type Draw, type Live, type RGB } from "../paint";
+import { den } from "./rooms/plain";
+import { room } from "./rooms/tools";
 import { breathe, canopy, curve, disc, down, dust, hop, limb, oval, rock, skyLetters, strand, tremble, within, type G, type P, type Paint, type Scene } from "./tools";
 
 /** A stroke that swells and thins along a curve: limbs, tails, locks of hair, stripes. */
@@ -788,6 +790,7 @@ export const jungleScene: Scene = {
     canopy(s, tips, ramp("#050d0c", "#0b1f1a", "#17382a", "#3c5c34", "#c99a48"), 11, 58, [18, 31], SCENERY, -1.3);
 
     // 0: the cave of the wolves, a mother, her cubs, and a stranger
+    room(s, 0, 0, { color: "#1c2826", bare: true }, den);
     s.name(0, "Wolf", {
       from: [-30, 90],
       live: breathe,
@@ -818,7 +821,7 @@ export const jungleScene: Scene = {
       ],
     });
     place(toddler, TODDLER, 0.84, 940, 682, 0, -0.3, { step: 4.6, dark: 0.8, face: [10, 0, 80, 66] });
-    s.name(0, "cave", { then: [{ cue: "shook", live: tremble(5) }, { cue: "Shere", live: still }] });
+    s.name(0, "cave", { outside: true, then: [{ cue: "shook", live: tremble(5) }, { cue: "Shere", live: still }] });
     letterize(s, cave, { x: 712, y: 498, w: CAVE[0], h: CAVE[1], part: 0, z: -1.2, step: 6.6, size: 15, sway: 0.04, outline: night });
     s.name(0, "cubs", { from: [70, -30], live: rock(2.4, 3, 2, 0.05), then: [{ cue: "laughed", live: hop(10, 0.3, 0.08) }, { cue: "roar", live: tremble(1.6) }, { cue: "ours", live: breathe }] });
     place(sitter(false, "#7a6a5c", "#b8a68c", "#efe2c4"), SITTER, 0.42, 730, 688, 0, -0.4, { step: 4.4, small: 3.5, flip: true, dark: 0.6, face: [0, 16, 124, 104] });

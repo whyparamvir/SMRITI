@@ -1,4 +1,6 @@
 import { hex, letterize, ramp, SCENERY, Sheet, type Draw, type Ramp, type RGB } from "../paint";
+import { room, shaft } from "./rooms/tools";
+import { court, DEEP, hall, shelves } from "./rooms/wonderland";
 import { across, canopy, curve, disc, down, dust, fill, hop, limb, oval, put, rock, shade, skyLetters, strand, through, trace, tremble, within, type Bend, type G, type P, type Scene } from "./tools";
 
 /** Draws a half twice, mirrored about x = 0. */
@@ -938,9 +940,10 @@ export const aliceScene: Scene = {
 
     // 0: an old tree, the hole among its roots, and Alice falling past the shelves
     const old = ramp("#1a0d28", "#3a2042", "#6a3f56", "#b06f62", "#f0b084");
+    shaft(s, 0, "Down", { color: "#1c0f26", bare: true, seconds: 5, high: DEEP }, shelves);
     s.name(0, "Alice", { passing: true, live: rock(6, 0, 1, 0.006, 0.012), then: [{ cue: "ran past", over: 0.8, turn: -0.05, live: rock(1.6, 2, 3, 0.02) }, { cue: "jumped", over: 0.7, to: [-90, -40], gone: 1 }] });
     set(0, asleep, ASLEEP, 1300, 800, 0.6, 0.74, { step: 5.4, faces: [[96, 70, 116, 112]] });
-    s.name(0, "tree");
+    s.name(0, "tree", { outside: true });
     wood(s, [[850, 330, 120], [800, 170, 84], [770, 10, 66], [700, -170, 50]], old, { part: 0, z: -1.9, twist: 0.05 });
     wood(s, [[880, 310, 110], [950, 150, 70], [1010, 0, 48], [1130, -160, 30]], old, { part: 0, z: -1.9, twist: 0.06 });
     wood(s, [[868, 936, 440], [864, 830, 384], [858, 640, 360], [856, 470, 268], [866, 340, 190], [890, 270, 90]], old, { part: 0, z: -1.7 });
@@ -949,21 +952,21 @@ export const aliceScene: Scene = {
     s.rest(0);
     canopy(s, [...crowns(24, curve([660, -40], [1000, -190], [1500, -170], [1960, -110]), 70), ...crowns(9, curve([700, 60], [760, 160], [740, 230]), 60), ...crowns(8, curve([1740, 250], [1840, 190], [1950, 190]), 50)], ramp("#120a22", "#241c44", "#30406a", "#3a6a70"), 21, 84, [18, 30], 0, -1.8, 0.95);
     for (let i = 0; i < 150; i++) s.add({ x: s.range(660, 1170), y: 936 + s.soft() * 16, z: -1.2, size: s.range(16, 26), rot: -1.5 + s.soft() * 0.5, color: ramp("#163f3e", "#2f7a58", "#7aa860")(s.r()), part: 0, sway: 0.4 });
-    s.name(0, "hole");
+    s.name(0, "hole", { outside: true });
     letterize(s, well(s), { x: 700, y: 446, w: WELL[0], h: WELL[1], part: 0, z: -1.3, step: 5.5, size: 11.4, sway: 0.05 });
     wood(s, Array.from({ length: 14 }, (_, i): Bend => [865 + Math.cos(i * 0.5236 + 1.6) * 164, 656 + Math.sin(i * 0.5236 + 1.6) * 210, 36 + (i % 3) * 8]), ramp("#2a1430", "#7a4650", "#d08a5c", "#ffd08a"), { part: 0, z: -1.1, twist: 0.07 });
-    s.name(0, "Down");
+    s.name(0, "Down", { outside: true });
     strand(s, (t) => [872 + Math.cos(t * 19) * 132 * (1 - t), 690 + Math.sin(t * 19) * 170 * (1 - t)], { part: 0, c: ramp("#d98a4a", "#ffe9b0"), n: 130, size: [7, 14], z: -0.9, width: () => 9, flow: -52, speed: 0.22, glow: 0.4 });
-    s.name(0, "fell", { from: [0, -420], live: rock(7, 16, 24, 0.16), then: [{ cue: "wonder", over: 3, to: [0, 50], size: 0.7, live: rock(5, 24, 20, 0.4) }, { cue: "other side", over: 2.2, to: [0, 80], turn: 2.9, size: 0.5 }, { cue: "world", over: 2.2, gone: 1 }] });
+    s.name(0, "fell", { from: [0, -420], live: rock(7, 16, 24, 0.16), then: [{ cue: "fell", over: 0.01, to: [330, -60], size: 1.3 }, { cue: "wonder", over: 3, to: [350, 10], live: rock(5, 34, 24, 0.4) }, { cue: "other side", over: 2.2, to: [350, 60], turn: 2.9, size: 1 }, { cue: "world", over: 2.2, size: 0.4, gone: 1 }] });
     set(0, falling, FALLING, 760, 484, -0.7, 0.78, { turn: 0.24, sway: 0.4, step: 5, faces: [[96, 112, 90, 92]] });
     // What she passes on her way down
     s.name(0, "jumped", { passing: true, live: rock(1.4, 4, 6, 0.1), then: [{ cue: "after him", over: 1.1, to: [-290, -50], size: 0.42, turn: -0.5 }, { cue: "fell", over: 0.6, gone: 1 }] });
     set(0, falling, FALLING, 1060, 560, 0.9, 0.7, { step: 5, faces: [[96, 112, 90, 92]] });
-    s.name(0, "books", { passing: true, from: [30, 240], live: rock(3.2, 16, 12, 0.35), then: [{ cue: "wonder", over: 5, to: [20, -250], turn: -0.6 }, { cue: "world", over: 1, gone: 1 }] });
+    s.name(0, "books", { passing: true, from: [30, 440], live: rock(3.2, 16, 12, 0.35), then: [{ cue: "books", over: 0.01, to: [20, 60], size: 1.3 }, { cue: "wonder", over: 5, to: [40, -350], turn: -0.6 }, { cue: "world", over: 1, gone: 1 }] });
     set(0, books, BOOKS, 830, 660, -0.3, 0.62, { step: 4.4 });
-    s.name(0, "jars", { passing: true, from: [-30, 240], live: rock(2.6, 12, 14, 0.4), then: [{ cue: "wonder", over: 4, to: [-20, -200], turn: 0.7 }, { cue: "world", over: 1, gone: 1 }] });
+    s.name(0, "jars", { passing: true, from: [-30, 440], live: rock(2.6, 12, 14, 0.4), then: [{ cue: "jars", over: 0.01, to: [480, 40], size: 1.3 }, { cue: "wonder", over: 4, to: [500, -360], turn: 0.7 }, { cue: "world", over: 1, gone: 1 }] });
     set(0, jar, JAR, 950, 560, -0.2, 0.72, { step: 4.4 });
-    s.name(0, "come out", { passing: true, live: rock(1.8, 0, 0, 0, 0.2) });
+    s.name(0, "come out", { passing: true, live: rock(1.8, 0, 0, 0, 0.2), then: [{ cue: "come out", over: 0.01, to: [360, 190], size: 1.5 }] });
     disc(s, 868, 744, 84, ramp("#fffbe0", "#ffd86a", "#f08a4a"), 0, -0.85, { size: 14, gap: 13, alpha: 0.75, glow: 0.9 });
     s.name(0, "Rabbit", {
       from: [620, 0],
@@ -979,6 +982,7 @@ export const aliceScene: Scene = {
     set(0, rabbit, RABBIT, 984, 574, 0.8, 0.9, { step: 4.8, faces: [[0, 118, 70, 76], [42, 66, 88, 72]] });
 
     // 1: the pool of tears, the bottle, and a door with a golden key
+    room(s, 1, 0, { color: "#2a1838" }, hall);
     // She is only there in the telling, first too big and then too small.
     s.name(1, "Alice", {
       passing: true,
@@ -1111,7 +1115,7 @@ export const aliceScene: Scene = {
     for (const [x, y, p] of [[1862, 516, 0], [1906, 584, 1], [1846, 612, 0.4], [1890, 676, 0]]) set(4, (g) => put(g, 30, 30, 1, x, rose(p)), [60, 60], x - 45, y - 45, 0.78, 1.5, { step: 4.5, size: 9.4, sway: 0.3 });
     s.name(4, "red");
     for (let i = 0; i < 22; i++) s.add({ x: 1846 + s.soft() * 34, y: 690 + s.r() * 20, z: 0.8, size: s.range(9, 15), rot: s.soft() * 0.4, color: ramp("#a8122c", "#ff4a44")(s.r()), part: 4, flow: [0, 80], speed: 0.2 });
-    s.name(4, "Queen", { from: [240, 0], live: rock(4, 3, 2, 0.015, 0.006), then: [{ cue: "hated", live: tremble(2.6) }, { cue: "played", over: 1.4, to: [-110, 0], live: rock(2, 6, 3, 0.04) }, { cue: "stamped", live: hop(24, 0.34, 0.03) }, { cue: "Off", over: 0.5, size: 1.14, live: tremble(4) }, { cue: "face", over: 1.4, to: [-90, -30], size: 1.26, live: tremble(2.4) }] });
+    s.name(4, "Queen", { guest: [5], from: [240, 0], live: rock(4, 3, 2, 0.015, 0.006), then: [{ cue: "hated", live: tremble(2.6) }, { cue: "played", over: 1.4, to: [-110, 0], live: rock(2, 6, 3, 0.04) }, { cue: "stamped", live: hop(24, 0.34, 0.03) }, { cue: "Off", over: 0.5, size: 1.14, live: tremble(4) }, { cue: "face", over: 1.4, to: [-90, -30], size: 1.26, live: tremble(2.4) }] });
     set(4, queen, QUEEN, 1536, 398, 0.7, 0.96, { step: 6.6, faces: [[158, 112, 130, 150], [0, 206, 70, 64]] });
     // Balls that roll wherever they like
     const [curls, far] = [hop(12, 0.42, 0.08), -Math.PI * 4];
@@ -1124,6 +1128,7 @@ export const aliceScene: Scene = {
     s.name(4, "gardeners", { from: [220, 0], live: rock(2.4, 3, 2, 0.04), then: [{ cue: "painting", live: rock(0.6, 4, 3, 0.07) }, { cue: "mistakes", live: tremble(3) }, { cue: "played", live: rock(2.4, 3, 2, 0.04) }, { cue: "heads", over: 1.3, to: [130, 10], live: tremble(4) }] });
     set(4, gardener, GARDENER, 1796, 716, 0.95, 0.76, { step: 4.8, faces: [[54, 20, 74, 68]] });
 
+    room(s, 5, 0, { until: "woke", color: "#4a1430", bare: true }, court);
     // 5: the whole pack in the air, and Alice asleep under it on the river bank
     const arc = curve([1900, 600], [1990, 20], [1660, -170], [1240, -60], [900, -190], [690, 60], [800, 330]);
     for (let i = 0; i < 15; i++) {
@@ -1156,6 +1161,7 @@ export const aliceScene: Scene = {
     });
     set(5, falling, FALLING, 1180, 420, 1.1, 1.15, { step: 5.4, faces: [[96, 112, 90, 92]] });
     // The bank, where the grass is long
+    s.rest(5);
     for (let x = 1236; x < 1960; x += 6)
       for (let r = 0; r < 5; r++) {
         const y = 1014 + r * 17 - Math.sin((x - 1236) * 0.0046) * 26;
