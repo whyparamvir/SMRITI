@@ -15,7 +15,7 @@ export function Text({ text, large, children = text }: { text: string; large?: b
     const fit = new ResizeObserver(() => {
       let size = large ? LINE : PAGE;
       do el.style.fontSize = `${size}em`;
-      while (el.scrollHeight > el.clientHeight + 1 && (size -= 0.03) > LEAST);
+      while ((el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth) && (size -= 0.03) > LEAST);
     });
     fit.observe(el);
     return () => fit.disconnect();
