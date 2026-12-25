@@ -24,10 +24,11 @@ Everybody means to read more, and then the evening goes to a screen that moves. 
 ## Try it in two minutes
 
 1. Open [the site](https://smriti-ten-pi.vercel.app/) in Chrome or Edge on a laptop, and press **Enter**.
-2. Choose *Alice in Wonderland*, then **Read** beside a chapter. *A Grin Without a Cat* is a good one.
+2. Choose *Alice in Wonderland*, then press a chapter. *A Grin Without a Cat* is a good one.
 3. Press **Read aloud**, allow the microphone, and read at your own pace. No microphone? Press the words as you go.
-4. At the end, press **Memorize**, and tell it back in English or any of ten Indian languages.
-5. Under *Yours*, press **Any other classic** and say what you feel like reading, in any language.
+4. Under the page, press **Talk to the Cheshire Cat**, and ask it something. It answers aloud, in your language.
+5. At the end, press **Memorize**, and tell it back in English or any of ten Indian languages.
+6. Under *Yours*, press **Any other classic** and say what you feel like reading, in any language.
 
 In a hurry? **Watch it happen** on the first page shows the memory part by itself.
 
@@ -100,6 +101,8 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 
 Sarvam does the listening, the judging, the directing and the talking. Without it, nobody would hear you read, and no book could tell what you remember.
 
+All eleven products of the hackathon are at work here: Saaras, Sarvam Prism, Sarvam 105B, Cowork, Voice Agents, Dictate, Bulbul, Sarvam Translate, Document AI, Content Studio and Token Factory.
+
 Every call to a Sarvam model goes through one file, [`src/lib/sarvam.ts`](src/lib/sarvam.ts), and every call to a Sarvam agent through [`src/lib/agents.ts`](src/lib/agents.ts).
 
 | Product | Its job here | Where |
@@ -112,10 +115,11 @@ Every call to a Sarvam model goes through one file, [`src/lib/sarvam.ts`](src/li
 | **Dictate** | Writes a spoken note into the margin the way its speaker would have written it | [`api/note/route.ts`](src/app/api/note/route.ts), [`margin.ts`](src/engine/margin.ts) |
 | **Bulbul v3** | Speaks as the narrator and the characters | [`speakers.ts`](src/lib/speakers.ts) and [`api/speak/route.ts`](src/app/api/speak/route.ts). English lines for the built-in worlds are recorded once by [`voices.mjs`](scripts/voices.mjs) |
 | **Sarvam Translate** | Translates the built-in worlds into six more languages, and the lines about a drawing into the reader's | [`api/translate/route.ts`](src/app/api/translate/route.ts), [`drawing.ts`](src/lib/drawing.ts) |
-| **Sarvam Vision** (Document AI) | Reads photographed pages and PDFs, printed or handwritten | [`api/look/route.ts`](src/app/api/look/route.ts) |
-| **Instant Voice Cloning** | Reads any book in a voice its owner has lent. Saaras and Prism first check that they agreed, out loud | [`consent.ts`](src/lib/consent.ts), [`api/voice`](src/app/api/voice/route.ts) |
+| **Document AI** (Sarvam Vision) | Reads photographed pages and PDFs, printed or handwritten | [`api/look/route.ts`](src/app/api/look/route.ts) |
+| **Content Studio** (Instant Voice Cloning) | Reads any book in a voice its owner has lent. Saaras and Prism first check that they agreed, out loud | [`consent.ts`](src/lib/consent.ts), [`api/voice`](src/app/api/voice/route.ts) |
+| **Token Factory** (Gemma 4, an open model that Sarvam serves) | Looks at a child's drawing, and says what is drawn, and where | [`api/look/route.ts`](src/app/api/look/route.ts), [`drawing.ts`](src/lib/drawing.ts) |
 
-Sarvam Vision reads words, and found none in a child's drawing. So drawings go to **Gemma 4**, an open model from Google that Sarvam serves through the same API. It says what is drawn, and where.
+Sarvam Vision reads words, and found none in a child's drawing. That is why drawings go to Gemma 4.
 
 ## How recall is scored
 

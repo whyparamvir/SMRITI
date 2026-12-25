@@ -45,7 +45,7 @@ flowchart LR
   client --> clone["Instant Voice Cloning"]
   client --> dictate["Sarvam Dictate"]
   client --> gemma["Gemma 4, on Sarvam"]
-  librarian --> agent["Sarvam Managed Agent"]
+  librarian --> agent["Cowork: a Sarvam Managed Agent"]
   guard --> talk["Talk<br/>lib/talk.ts, holds the agents' key"]
   talk --> client
   talk -->|"asks for an address that works once"| voices["Sarvam Voice Agents"]
