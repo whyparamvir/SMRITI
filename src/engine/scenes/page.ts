@@ -73,8 +73,8 @@ const LASTS = 9;
 /** The director sometimes lets a tree run, or sends somebody off who has only just come. */
 const canDo = (does: Does, place: Place, after: number) =>
   place === "far" || place === "sky" ? ["fall", "grow", "tremble"].includes(does) : !["leave", "vanish"].includes(does) || after >= LASTS;
-/** How much of whoever comes next may stand behind its neighbour. */
-const BEHIND = 0.28;
+/** How much of the narrower of two neighbours may be hidden by the other. */
+const BEHIND = 0.06;
 
 /** Any page becomes one landscape. Each passage has its own stretch of it, and brings its people, places and things there. */
 export function pageScene(world: World): Sheet {
@@ -149,16 +149,17 @@ export function pageScene(world: World): Sheet {
       walls.set(place, room(s, part, at ?? 0, { until: places[k + 1]?.at, color, open, bare: true }, walls.get(place) ?? painted));
     });
     const seen = new Map<Place, number>();
-    const taken = new Map<Place, { l: number; r: number; n: number }>();
+    /** How far they reach to both sides, how wide the outermost are, and how many there are. */
+    const taken = new Map<Place, { l: number; r: number; first: number; last: number; n: number }>();
     /** The middle of a free spot beside those of this passage who are there already, whether they are new or have come back, first on the side with more room. */
     const beside = (place: Place, middle: number, w: number) => {
-      const { l, r, n } = taken.get(place) ?? { l: middle, r: middle, n: 0 };
-      const right = r + w * (0.5 - BEHIND);
-      const left = l - w * (0.5 - BEHIND);
+      const { l, r, first, last, n } = taken.get(place) ?? { l: middle, r: middle, first: 0, last: 0, n: 0 };
+      const right = r + w / 2 - Math.min(w, last) * BEHIND;
+      const left = l - w / 2 + Math.min(w, first) * BEHIND;
       const fits = [right + w / 2 <= RIGHT, left - w / 2 >= LEFT];
       const goes = n % 2 === (x > (LEFT + RIGHT) / 2 ? 0 : 1);
       const at = !taken.has(place) ? middle : (goes ? fits[0] || !fits[1] : fits[0] && !fits[1]) ? right : left;
-      taken.set(place, { l: Math.min(l, at - w / 2), r: Math.max(r, at + w / 2), n: n + 1 });
+      taken.set(place, { l: Math.min(l, at - w / 2), r: Math.max(r, at + w / 2), first: !n || at === left ? w : first, last: !n || at === right ? w : last, n: n + 1 });
       return at;
     };
     const has = (sign: string) => places.some((p) => p.place !== "open" && [...(PLACE[p.place].has ?? "")].includes([...sign][0]));
