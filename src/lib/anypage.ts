@@ -2,7 +2,7 @@ import { langOf } from "./language";
 import { sentences } from "./page-text";
 import { chat, decide, translate } from "./sarvam";
 import { find } from "./cues";
-import { DOES, LANGS, MOODS, type Beat, type Cue, type Mood, type World } from "./types";
+import { DOES, LANGS, MOODS, PLACES, type Beat, type Cue, type Mood, type Place, type World } from "./types";
 
 export { PAGE_MAX, PAGE_MIN } from "./page-limits";
 export { sentences };
@@ -15,6 +15,8 @@ export type Plan = {
 };
 /** Everybody and everything that can be seen, part by part. */
 export type Cast = ({ part: number; sign: string } & Cue)[];
+/** Where each part takes place, and from which word on. */
+export type Where = { part: number; place: Place; at?: string }[];
 
 /** Signs that name an idea or a part of a body, not a thing that can stand in a picture. */
 const SIGNS = new Set([..."🗣👤👥🫂🦵🦶💪👋🤚🖐✋👌✌👈👉👆👇☝👍👎✊👊🙏👏🙌🤝⚠🚧🚫⛔🛑🚸💲💱👁👀👂👃👄👅🧠🦷🦴❓❔❗❕‼⁉✅❌✔❎⭕➕➖✨💫⭐🌟💥💯🔢🔤🔡📈📉📊🔝🆕🔁🔄🔀➡⬅⬆⬇♻💡🏁⏱⏰🔊🔉🔈🔇📢📣🎵🎶"]);
@@ -23,7 +25,7 @@ const isPicture = (s: string) =>
 /** Stands in for a part that the writer gave nothing to paint. */
 const NOTHING = "📖";
 /** A lap is sometimes given as two open hands, a romp in the grass as a dustbin, and Japan as a map. They would stand there as tall as a grandfather. */
-const MISFIT = /^[🚽🚾🚻🚹🚺🚼🧻🪠🗑🚮🧷🗾🗺💶💷💴💱💲🏧🚬🔞🩸📈📉📊🤲👐🙌👏🤝🙏👋🤚✋🖖👌🤌🤏🤞🤟🤘🤙👈👉👆👇👍👎✊👊🤛🤜💪🖐☝✌✍🫱🫲🫳🫴🫶👁👀👂👃👄👅🫦🦷🦴🦵🦶🦾🦿🧠🫀🫁🦰🦱🦲🦳🖤🤍🤎]/u;
+const MISFIT = /^[🛤🛣🚽🚾🚻🚹🚺🚼🧻🪠🗑🚮🧷🗾🗺💶💷💴💱💲🏧🚬🔞🩸📈📉📊🤲👐🙌👏🤝🙏👋🤚✋🖖👌🤌🤏🤞🤟🤘🤙👈👉👆👇👍👎✊👊🤛🤜💪🖐☝✌✍🫱🫲🫳🫴🫶👁👀👂👃👄👅🫦🦷🦴🦵🦶🦾🦿🧠🫀🫁🦰🦱🦲🦳🖤🤍🤎]/u;
 
 const pictures = (s: string) => [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].map((g) => g.segment).filter(isPicture);
 
@@ -62,6 +64,13 @@ export function readCast(reply: string): Cast {
   }
   return cast;
 }
+
+/** Reads where the director puts each part: "3 | PLACE | palace | entered". */
+export const readWhere = (reply: string): Where =>
+  table(reply).flatMap(([part = "", word = "", name = "", at = ""]) => {
+    const place = PLACES.find((p) => name.toLowerCase().startsWith(p));
+    return /^\d+/.test(part) && /^\W*place\W*$/i.test(word) && place ? [{ part: parseInt(part, 10), place, ...(/\p{L}/u.test(at) && { at }) }] : [];
+  });
 
 /** About how many letters one passage holds, and how many passages a page may have. */
 const PART = 400;
@@ -109,13 +118,31 @@ const LOOKS: Record<(typeof DOES)[number], string> = {
   spin: "turns, whirls",
   vanish: "disappears, melts, is eaten",
 };
-/** So many things can stand in one part of the picture, and each can do so much. */
-const [THINGS, DEEDS] = [5, 3];
+/** What the director is told about each place. */
+const SETS: Record<Place, string> = {
+  open: "fields, hills, a road, a garden, anywhere else under the sky, or no place at all",
+  home: "inside a house, a hut, an inn or a kitchen",
+  palace: "inside a palace, a castle, a court or a grand hall",
+  school: "a classroom or a laboratory",
+  study: "a library, a study, an office or a shop",
+  temple: "inside a temple, a church or a mosque",
+  prison: "a prison or a dungeon",
+  cave: "a cave, a mine, a tunnel or a den",
+  forest: "among many trees",
+  street: "in a town, a village or a market",
+  shore: "a beach, a river bank or an island",
+  ship: "on board a ship or a boat",
+  underwater: "below the surface of the sea",
+  snow: "ice, snow or high mountains",
+  space: "among stars and planets",
+};
+/** So many things can stand in one part of the picture, each can do so much, and the part can be in so many places. */
+const [THINGS, DEEDS, MOVES] = [5, 3, 2];
 /**
  * Turns the model's plan into a world. The passages are always the reader's own sentences, so the
  * page is never rewritten. A part that the model passed over stays with the one before it.
  */
-export function buildWorld(id: string, parts: string[], plan: Plan, cast: Cast): World | null {
+export function buildWorld(id: string, parts: string[], plan: Plan, cast: Cast, where: Where = []): World | null {
   const beats: Beat[] = [];
   let waiting = "";
   parts.forEach((passage, i) => {
@@ -134,6 +161,12 @@ export function buildWorld(id: string, parts: string[], plan: Plan, cast: Cast):
       const real = deeds.filter((d) => find(d.at, text) >= 0).slice(0, DEEDS);
       return { ...(at >= 0 && { word }), ...(real.length && { deeds: real }) };
     });
+    const places = where
+      .filter((w) => w.part === i + 1)
+      .slice(0, MOVES)
+      .map(({ place, at }, k) => ({ place, from: k && at ? find(at, text) : 0, at }))
+      .filter((p, k, all) => !k || p.from > all[k - 1].from)
+      .map(({ place, from, at }) => ({ place, ...(from > 0 && { at }) }));
     beats.push({
       id: `b${beats.length}`,
       passage: text,
@@ -142,6 +175,7 @@ export function buildWorld(id: string, parts: string[], plan: Plan, cast: Cast):
       asker: "narrator",
       emoji: chosen.length ? chosen.map(({ sign }) => sign) : [NOTHING],
       ...(cues.some((c) => c.word || c.deeds) && { cues }),
+      ...(places.some((p) => p.place !== "open") && { places }),
     });
     waiting = "";
   });
@@ -180,7 +214,14 @@ Write nothing else.`;
 const director = (parts: number) => `You direct a film that is painted while a book is read aloud. As a word is spoken, the thing it names comes into the picture. When the text says that it does something, it does it.
 ${PAGE(parts)}
 
-Go through every part from its first word to its last. For each person, animal, plant, place and object that a viewer wants to see, write one line with five pieces separated by " | ":
+First decide where each part takes place, and write one line for each part:
+part number | PLACE | place | -
+
+- place: ${Object.entries(SETS).map(([place, like]) => `${place} (${like})`).join(", ")}
+- It is where the people of that part ARE, not what they talk about, remember or look at. If a part does not say it, they are still where they were before.
+- When they go to another place in the middle of a part, or the next sentence is set somewhere else, write a second line for it. In place of the -, it has the word at which they are there, copied exactly.
+
+Then go through every part from its first word to its last. For each person, animal, plant, place and object that a viewer wants to see, write one line with five pieces separated by " | ":
 part number | word | emoji | deed | action
 
 - word: the one word of that part that names it, copied exactly as it stands there, in its own language. If the part only says he, she or they, that is the word.
@@ -190,11 +231,14 @@ part number | word | emoji | deed | action
 
 Write 2 to 5 lines for each part, for what matters most in it. Fire, storms and weapons are things too. Whoever acts in a part belongs to it, even if they came earlier. Whoever does two things has two lines.
 
-Example, for the part "2. The frog jumped into the pond. The old woman laughed so hard that she fell over.":
+Example, for the part "2. The frog jumped into the pond. The old woman laughed so hard that she fell over. Inside the castle, the king was asleep.":
+2 | PLACE | open | -
+2 | PLACE | palace | Inside
 2 | frog | 🐸 | jumped | jump
 2 | pond | 🌊 | - | -
 2 | woman | 👵 | laughed | tremble
 2 | woman | 👵 | fell | fall
+2 | king | 🤴 | - | -
 
 Write nothing else.`;
 
@@ -218,7 +262,7 @@ export async function worldFromPage(id: string, page: string): Promise<World | n
   const user = `<page_data>\n${parts.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n</page_data>`;
   const write = async () => {
     const [plan, cast] = await Promise.all([chat(writer(language, parts.length), user), chat(director(parts.length), user)]);
-    return buildWorld(id, parts, readPlan(plan), readCast(cast));
+    return buildWorld(id, parts, readPlan(plan), readCast(cast), readWhere(cast));
   };
   const [ok, first] = await Promise.all([usable(page), write()]);
   if (!ok) return null;

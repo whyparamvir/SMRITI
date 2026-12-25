@@ -2,6 +2,8 @@ import { find } from "@/lib/cues";
 import { wordsOf } from "@/lib/follow";
 import type { Cue, World } from "@/lib/types";
 import { hex, letterize, ramp, SCENERY, Sheet, type Deed, type Draw, type Live, type RGB, type Thing } from "../paint";
+import { PLACE } from "./rooms/anywhere";
+import { room } from "./rooms/tools";
 import { emojiFigure, lives, paintedAs, placeOf, wholeOf, type Place } from "./things";
 import { bone, breathe, disc, dust, hop, limb, MOODS, rock, shade, skyLetters, strand, tremble } from "./tools";
 
@@ -71,8 +73,6 @@ const LASTS = 9;
 /** The director sometimes lets a tree run, or sends somebody off who has only just come. */
 const canDo = (does: Does, place: Place, after: number) =>
   place === "far" || place === "sky" ? ["fall", "grow", "tremble"].includes(does) : !["leave", "vanish"].includes(does) || after >= LASTS;
-/** Whoever comes back stands beside those who are new there, on one side and then on the other. */
-const BESIDE = [-140, 180, -250];
 /** How much of whoever comes next may stand behind its neighbour. */
 const BEHIND = 0.28;
 
@@ -129,6 +129,9 @@ export function pageScene(world: World): Sheet {
     return { x: left + w / 2, y };
   };
 
+  /** The places that have been painted, for when the page comes back to them. More of them would be too much paint. */
+  const walls = new Map<string, number>();
+  const MOST = 5;
   /** Everything that has been painted so far. Nothing is painted twice: whoever comes back walks on from here. */
   const cast = new Map<string, { thing: Thing; x: number; y: number }>();
   signs.forEach((all, part) => {
@@ -137,23 +140,29 @@ export function pageScene(world: World): Sheet {
     const back = part % 2 === 1;
     // Every passage leaves something of its own in the picture, or there would be nothing to remember it by.
     const fresh = all.some((sign) => !cast.has(sign));
-    const things = all.map((sign, k) => ({ sign, place: placeOf(sign), cue: world.beats[part].cues?.[k], share: 0.04 + (k / all.length) * 0.8 }));
-    let returned = 0;
-    const { passage } = world.beats[part];
+    // Whoever is new keeps to the middle of the stretch, and those who come back stand around them.
+    const things = all.map((sign, k) => ({ sign, place: placeOf(sign), cue: world.beats[part].cues?.[k], share: 0.04 + (k / all.length) * 0.8 })).sort((a, b) => +cast.has(a.sign) - +cast.has(b.sign));
+    const { passage, places = [] } = world.beats[part];
+    places.forEach(({ place, at }, k) => {
+      if (place === "open" || (!walls.has(place) && walls.size === MOST)) return;
+      const { walls: painted, color, open } = PLACE[place];
+      walls.set(place, room(s, part, at ?? 0, { until: places[k + 1]?.at, color, open, bare: true }, walls.get(place) ?? painted));
+    });
     const seen = new Map<Place, number>();
-    const taken = new Map<Place, [number, number]>();
-    /** The middle of a free spot beside those of this passage who are there already, first on the side with more room. */
-    const beside = (place: Place, middle: number, w: number, again: number) => {
-      const [l, r] = taken.get(place) ?? [middle, middle];
+    const taken = new Map<Place, { l: number; r: number; n: number }>();
+    /** The middle of a free spot beside those of this passage who are there already, whether they are new or have come back, first on the side with more room. */
+    const beside = (place: Place, middle: number, w: number) => {
+      const { l, r, n } = taken.get(place) ?? { l: middle, r: middle, n: 0 };
       const right = r + w * (0.5 - BEHIND);
       const left = l - w * (0.5 - BEHIND);
       const fits = [right + w / 2 <= RIGHT, left - w / 2 >= LEFT];
-      const goes = again % 2 === (x > (LEFT + RIGHT) / 2 ? 0 : 1);
+      const goes = n % 2 === (x > (LEFT + RIGHT) / 2 ? 0 : 1);
       const at = !taken.has(place) ? middle : (goes ? fits[0] || !fits[1] : fits[0] && !fits[1]) ? right : left;
-      taken.set(place, [Math.min(l, at - w / 2), Math.max(r, at + w / 2)]);
+      taken.set(place, { l: Math.min(l, at - w / 2), r: Math.max(r, at + w / 2), n: n + 1 });
       return at;
     };
-    if (things.some((t) => t.place === "water")) pond(s, part, x, back ? 940 : 990, m);
+    const has = (sign: string) => places.some((p) => p.place !== "open" && [...(PLACE[p.place].has ?? "")].includes([...sign][0]));
+    if (things.some((t) => t.place === "water") && !has("🌊")) pond(s, part, x, back ? 940 : 990, m);
     for (const { sign, place, cue, share } of things) {
       const { from, live } = COMES[place];
       const way = x > (LEFT + RIGHT) / 2 ? 1 : -1;
@@ -169,16 +178,20 @@ export function pageScene(world: World): Sheet {
           return [{ cue: d.at, ...deed, ...(to && { to: [to[0] + left, to[1] + down] }) }, ...(calms ? [{ cue: Math.min(0.99, over / wordsOf(passage).length), live: gait }] : [])];
         });
       const { tall, y, z } = LAYERS[place];
+      const middle = x + (things.some((t) => t.place === "far") ? 34 : -20);
       const old = fresh && cast.get(sign);
       if (old) {
         // Trees, houses, water and the moon stay where they are.
         const walks = !["far", "sky", "water"].includes(place);
-        const goal = Math.max(LEFT + 110, Math.min(RIGHT - 110, x + BESIDE[returned++ % BESIDE.length] * way));
+        const goal = Math.max(LEFT + 110, Math.min(RIGHT - 110, beside(place, middle, sizeOf(sign, tall).w)));
         const to: [number, number] = walks ? [goal - old.x, place === "near" ? y + 8 - (back ? 62 : 0) - old.y : 0] : [0, 0];
+        (old.thing.guest ??= []).push(part);
         old.thing.then.push(...[{ cue: cue?.word ?? share, over: 1.8, to, turn: 0, size: 1, gone: 0 as const, live: gait }, ...acts(to)].map((d) => ({ ...d, part })));
         continue;
       }
-      s.name(part, cue?.word ?? share, { from: [way > 0 ? from[0] : Math.max(-from[0], LEFT - x), from[1]], live: gait, then: acts() });
+      // Hills, houses and the moon are not seen from indoors, and on a ship nobody needs to be shown the sea
+      const outside = has(sign) ? "always" : ["far", "sky", "water"].includes(place);
+      s.name(part, cue?.word ?? share, { outside, from: [way > 0 ? from[0] : Math.max(-from[0], LEFT - x), from[1]], live: gait, then: acts() });
       const again = seen.get(place) ?? 0;
       seen.set(place, again + 1);
       const paint = (...where: [x: number, y: number, tall: number, z: number, hangs: boolean]) => cast.set(sign, { thing: s.things.at(-1)!, ...put(part, sign, ...where) });
@@ -186,7 +199,7 @@ export function pageScene(world: World): Sheet {
       if (place === "far") paint(x + again * 90 - 20, y + again * 14, tall * (again ? 0.62 : back ? 1 : 0.86), z + again * 0.2, false);
       else if (place === "near" || place === "water") {
         const size = tall * (back ? 0.84 : 1) * (again ? 0.76 : 1);
-        const at = beside(place, x + (things.some((t) => t.place === "far") ? 34 : -20), sizeOf(sign, size).w, again);
+        const at = beside(place, middle, sizeOf(sign, size).w);
         paint(at, y - (back ? 62 : 0) + again * 12, size, z - (back ? 0.4 : 0) + again * 0.2, false);
       }
       else if (place === "held") {
@@ -196,14 +209,13 @@ export function pageScene(world: World): Sheet {
         paint(u, v, tall * k, z, true);
       } else {
         const size = tall * (again ? 0.7 : 1);
-        paint(beside(place, x, sizeOf(sign, size).w, again), y + (back ? 66 : 0) - (place === "air" ? 0 : again * 40), size, z, true);
+        paint(beside(place, x, sizeOf(sign, size).w), y + (back ? 66 : 0) - (place === "air" ? 0 : again * 40), size, z, true);
       }
     }
-    s.rest(part);
     // One road runs through the whole story, from each passage to the next.
     const to = LEFT + ((part + 1) / n) * (RIGHT - LEFT);
     const from = LEFT + (part / n) * (RIGHT - LEFT);
-    strand(s, (t) => [from + (to - from) * t, 1050 + Math.sin((from + (to - from) * t) * 0.011) * 15], { part, c: ramp(m.accent, m.sun), n: Math.round(300 / n), size: [13, 20], z: 1.4, width: () => 8, flow: 46, speed: 0.3 });
+    strand(s, (t) => [from + (to - from) * t, 1050 + Math.sin((from + (to - from) * t) * 0.011) * 15], { part: SCENERY, c: ramp(m.accent, m.sun), n: Math.round(300 / n), size: [13, 20], z: 1.4, width: () => 8, flow: 46, speed: 0.3 });
   });
   return s;
 }

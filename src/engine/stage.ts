@@ -556,7 +556,8 @@ export class Stage {
       for (const deed of t.then) {
         if ((deed.part ?? t.part) !== part || deed.done || deed.at > words) continue;
         deed.done = true;
-        const [x = t.pose.x, y = t.pose.y] = deed.to ?? [];
+        // Somebody who is still on the way is seen where they are going.
+        const [x, y] = t.then.findLast((d) => d.done && d.to)?.to ?? [t.pose.x, t.pose.y];
         if (this.seen(t)) this.attend(i, { x, y });
         this.act(t, deed);
       }
@@ -564,10 +565,13 @@ export class Stage {
   }
   /** The page goes indoors, into another room, or out again. */
   private async goInto(room?: Stage["rooms"][number]) {
+    // The next passage takes place in the same room.
+    const stays = !!room && room.walls === this.room?.walls;
     this.room = room;
+    if (stays) return;
     const { scene } = this;
     const walls = this.things[ROOM];
-    const still = () => scene === this.scene && room === this.room;
+    const still = () => scene === this.scene && room?.walls === this.room?.walls;
     if (this.walled) {
       await this.to(() => walls.pose.gone, (v) => still() && (walls.pose.gone = v), 1, LEAVES, linear);
       if (!still()) return;
@@ -594,7 +598,8 @@ export class Stage {
   /** It is where the reader is. */
   private seen(t: Actor) {
     const { room } = this;
-    return !room || (t.part === room.part ? !t.outside || !!room.open : !!t.guest?.includes(room.part));
+    if (!room) return true;
+    return (t.part === room.part || !!t.guest?.includes(room.part)) && (!t.outside || (!!room.open && t.outside !== "always"));
   }
   /** Something does what the story says it did. */
   private act(t: Actor, { over = 1.6, to, live, ...pose }: Deed) {

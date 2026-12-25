@@ -45,11 +45,16 @@ export type Beat = {
   emoji?: string[];
   /** For each of them, the word that names it, and what it does at which words. */
   cues?: Cue[];
+  /** Where the passage takes place, and the word at which it gets there. */
+  places?: { place: Place; at?: string }[];
   /** Where this thing is in the reader's drawing: left, top, right, bottom, from 0 to 1. */
   box?: [number, number, number, number];
 };
 
 type SceneId = "river" | "leaf" | "rain" | "kabuli" | "oz" | "alice" | "pan" | "jungle" | "dracula" | "page";
+/** Where a passage of any page can take place. In the open, it is in the landscape that belongs to its page. */
+export const PLACES = ["open", "home", "palace", "school", "study", "temple", "prison", "cave", "forest", "street", "shore", "ship", "underwater", "snow", "space"] as const;
+export type Place = (typeof PLACES)[number];
 /** The colours a world can have. */
 export const MOODS = ["dusk", "leaf", "monsoon", "desert", "night", "emerald", "wonder", "starlit", "jungle", "crimson"] as const;
 export type Mood = (typeof MOODS)[number];

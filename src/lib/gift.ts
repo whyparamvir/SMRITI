@@ -2,7 +2,7 @@ import { z } from "zod";
 import { NAME_MAX, type Reader, type Telling } from "./journal";
 import { NOTE_MAX, NOTES_MAX, type Note } from "./notes";
 import { PAGE_MAX } from "./page-limits";
-import { DOES, LANG_CODES, MOODS, VOICES, type World } from "./types";
+import { DOES, LANG_CODES, MOODS, PLACES, VOICES, type World } from "./types";
 import { WORLDS } from "./worlds";
 
 /**
@@ -27,7 +27,7 @@ const own = z.object({
   mood: z.enum(MOODS),
   kind: z.enum(["story", "science"]),
   beats: z
-    .array(z.object({ id, passage: line(PAGE_MAX).min(1), fact: line(400).min(1), reply: line(400).optional(), question: line(400).min(1), asker: z.enum(VOICES), emoji: z.array(line(16)).max(5).optional(), cues: z.array(z.object({ word: line(60).optional(), deeds: z.array(z.object({ at: line(60), does: z.enum(DOES) })).max(3).optional() })).max(5).optional(), box: box.optional() }))
+    .array(z.object({ id, passage: line(PAGE_MAX).min(1), fact: line(400).min(1), reply: line(400).optional(), question: line(400).min(1), asker: z.enum(VOICES), emoji: z.array(line(16)).max(5).optional(), cues: z.array(z.object({ word: line(60).optional(), deeds: z.array(z.object({ at: line(60), does: z.enum(DOES) })).max(3).optional() })).max(5).optional(), places: z.array(z.object({ place: z.enum(PLACES), at: line(60).optional() })).max(2).optional(), box: box.optional() }))
     .min(2)
     .max(6),
   note: line(200).optional(),

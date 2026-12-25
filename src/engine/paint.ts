@@ -73,8 +73,8 @@ export type Thing = {
   fades: [number, number];
   /** It is only there while its passage is read, and never in the finished picture. */
   passing?: boolean;
-  /** It belongs to the open air, and is not seen from inside the room of its passage. */
-  outside?: boolean;
+  /** It belongs to the open air, and is not seen from inside the room of its passage. Some things are never seen in a room, not even in an open one. */
+  outside?: boolean | "always";
   /** The other passages into whose rooms it comes along. */
   guest?: number[];
 };
@@ -82,7 +82,7 @@ export type Thing = {
 export type Room = { part: number; cue: string | number; until?: string | number; color: RGB; open?: boolean; live?: Live; walls: number };
 type Place = Pick<Room, "until" | "open" | "live"> & { color: string; bare?: boolean };
 /** So many rooms fit into a book. */
-export const ROOMS = 8;
+export const ROOMS = 16;
 type Way = Partial<Omit<Thing, "part" | "cue">>;
 
 export type Mark = {

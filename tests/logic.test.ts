@@ -9,7 +9,7 @@ import { WORLDS } from "@/lib/worlds";
 
 const { decide, chat, translate } = vi.hoisted(() => ({ decide: vi.fn(), chat: vi.fn(), translate: vi.fn() }));
 vi.mock("@/lib/sarvam", () => ({ decide, chat, translate }));
-const { buildWorld, partsOf, readCast, readPlan, sentences, worldFromPage } = await import("@/lib/anypage");
+const { buildWorld, partsOf, readCast, readPlan, readWhere, sentences, worldFromPage } = await import("@/lib/anypage");
 const { scoreAnswer, scoreRetelling, verdict } = await import("@/lib/recall");
 
 const yes: Score = { known: 0.9, wrong: 0, verdict: "remembered" };
@@ -176,6 +176,13 @@ describe("any page", () => {
     expect(w.beats.map((b) => b.emoji)).toEqual([["🌲", "🐺"], ["🦉"]]);
     expect(w.beats[0].cues).toEqual([{ word: "forest" }, { word: "wolf", deeds: [{ at: "leapt", does: "jump" }] }]);
     expect(w.beats[1].cues).toBeUndefined();
+  });
+  it("knows where each part takes place, and when it moves to another", () => {
+    const where = readWhere("1 | PLACE | forest (among many trees) | -\n1 | PLACE | cave | crept\n1 | wolf | 🐺 | leapt | jump\n2 | PLACE | cave | -\n2 | PLACE | palace | danced\n3 | PLACE | open | -\n3 | PLACE | moonbase | -");
+    expect(where).toEqual([{ part: 1, place: "forest" }, { part: 1, place: "cave", at: "crept" }, { part: 2, place: "cave" }, { part: 2, place: "palace", at: "danced" }, { part: 3, place: "open" }]);
+    const w = buildWorld("p", ["Out of the forest a wolf crept into its den.", "It slept.", "Morning came."], plan([beat(1), beat(2), beat(3)]), [], where)!;
+    // Nobody danced there, so nobody goes to the palace. The open air needs no walls.
+    expect(w.beats.map((b) => b.places)).toEqual([[{ place: "forest" }, { place: "cave", at: "crept" }], [{ place: "cave" }], undefined]);
   });
   it("untangles facts and questions written in the wrong language", async () => {
     chat.mockResolvedValueOnce("TITLE: T\nMOOD: leaf\nKIND: story\n1 | बंदर पेड़ पर था | कौन था?\n2 | It rained | What happened?").mockResolvedValueOnce("1 | बंदर | 🐒 | - | -\n2 | बारिश | 🌧️ | हुई | fall");
