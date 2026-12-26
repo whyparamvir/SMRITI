@@ -1,26 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { chapterIn, underName } from "@/lib/chapters";
+import { hasChapters, nameIn, pagesOf } from "@/lib/chapters";
 import { coverOf } from "@/lib/covers";
 import { langOf } from "@/lib/language";
 import { finished, isDone, nextChapter, shareRead, without, type Progress } from "@/lib/progress";
+import { TOLD } from "@/lib/translations";
 import { WORLDS } from "@/lib/worlds";
 
-const [monkey, leaf] = WORLDS;
+const [monkey, leaf, rain] = WORLDS;
 const own = { ...monkey, id: "page-1", beats: [{ ...monkey.beats[0], passage: "Every evening my grandmother lit a small brass lamp." }, { ...monkey.beats[1], passage: "Then, the frogs sang." }] };
+const passage = (b: { passage: string }) => b.passage;
 
 describe("chapters", () => {
   it("have a name of their own in every language that is written out", () => {
     for (const lang of ["en-IN", "hi-IN", "pa-IN", "gu-IN", "ta-IN"] as const)
-      for (const w of WORLDS) {
-        const names = w.beats.map((_, i) => chapterIn(w, i, lang));
+      for (const w of WORLDS.filter(hasChapters)) {
+        const names = w.beats.map((_, i) => nameIn(w, i, lang)!);
         expect(new Set(names).size).toBe(w.beats.length);
         for (const n of names) expect([n, langOf(n)]).toEqual([n, lang]);
       }
   });
-  it("begin as their words begin when nobody named them", () => {
-    expect(own.beats.map((_, i) => chapterIn(own, i, "hi-IN"))).toEqual(["Every evening my grandmother lit…", "Then, the frogs sang"]);
-    expect(own.beats.map((b, i) => underName(own, i, "hi-IN", b.passage))).toEqual(["…a small brass lamp.", ""]);
-    expect(underName(monkey, 0, "hi-IN", "All of it")).toBe("All of it");
+  it("are only in books that were written in chapters", () => {
+    expect(WORLDS.filter(hasChapters).map((w) => w.id).sort()).toEqual(["alice", "dracula", "jungle", "oz", "pan"]);
+    expect(hasChapters(own)).toBe(false);
+  });
+  it("have a page each, and a short piece has one page for all of it, or two for a story, in every language", async () => {
+    const [alice, kabuli] = ["alice", "kabuli"].map((id) => WORLDS.find((w) => w.id === id)!);
+    for (const w of [leaf, rain, own]) expect([w.id, pagesOf(w, passage)]).toEqual([w.id, [w.beats.map((_, i) => i)]]);
+    expect(pagesOf(monkey, passage)).toEqual([[0, 1, 2], [3, 4, 5]]);
+    expect(pagesOf(alice, passage)).toEqual([[0], [1], [2], [3], [4], [5]]);
+    expect(pagesOf(kabuli, passage)).toHaveLength(kabuli.beats.length);
+    for (const load of Object.values(TOLD)) {
+      const { told } = await load!();
+      for (const [w, n] of [[leaf, 1], [rain, 1], [monkey, 2]] as const) expect(pagesOf(w, (b) => told[w.id]?.[b.id]?.[0] ?? b.passage)).toHaveLength(n);
+    }
   });
   it("each have a place on the cover", () => {
     for (const w of WORLDS) {

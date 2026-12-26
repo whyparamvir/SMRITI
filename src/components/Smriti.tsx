@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Director } from "@/engine/director";
 import type { Fonts } from "@/engine/glyphs";
 import type { View } from "@/engine/view";
+import { hasChapters } from "@/lib/chapters";
 import { asked, ownWords } from "@/lib/game";
 import { nameOf, tellingsOf } from "@/lib/journal";
 import { dueText } from "@/lib/review";
@@ -122,7 +123,7 @@ function Corner({ v, d }: { v: View; d: Director }) {
       {v.demo && <span className="tag">{t("Demonstration, with Sarvam Bulbul voices")}</span>}
       <div>
         {menu && <Choices v={v} d={d} />}
-        {v.screen === "world" && v.game.phase === "read" && !v.demo && <Act quiet name="chapters" label={t("Chapters")} onClick={() => void d.leave("cover")} />}
+        {v.screen === "world" && v.game.phase === "read" && !v.demo && hasChapters(v.game.world!) && <Act quiet name="chapters" label={t("Chapters")} onClick={() => void d.leave("cover")} />}
         {v.asksCalm && <Act quiet name={v.calm ? "still" : "motion"} label={t(v.calm ? "Less motion" : "All motion")} onClick={d.toggleMotion} />}
         {v.screen === "home" && <Act quiet name="journal" label={t("Memory book")} onClick={d.openBook} />}
         <Act quiet name={v.muted ? "silent" : "sound"} label={t(v.muted ? "Sound off" : "Sound on")} pressed={v.muted} onClick={d.toggleMute} />

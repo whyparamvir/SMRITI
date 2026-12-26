@@ -13,7 +13,7 @@ const [monkey, crocodile, leaf, drop] = [bright("the monkey"), deep("the crocodi
 /** Who is there in each chapter of the built-in books. In any other book the 105B looks for somebody on the page. */
 const GUESTS: Record<string, Seen[]> = {
   monkey: [monkey, crocodile, bright("the crocodile’s wife"), crocodile, monkey, monkey],
-  leaf: [bright("the root"), leaf, leaf, leaf, leaf],
+  leaf: [leaf, leaf, leaf, leaf, leaf],
   rain: [drop, drop, drop, drop, drop],
   kabuli: [bright("Mini", "Mini"), deep("Rahmat", "the man"), deep("Rahmat", "Rahmat"), deep("Rahmat", "set free"), deep("Rahmat", 0), deep("Mini’s father", "father")],
   oz: [bright("Dorothy", "Dorothy held"), bright("Dorothy", "out"), deep("the Scarecrow", "Scarecrow"), deep("the Great Oz", "enormous head"), bright("Dorothy", "threw"), bright("Dorothy", "flew")],

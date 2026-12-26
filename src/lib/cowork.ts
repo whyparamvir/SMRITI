@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { SarvamError } from "./sarvam";
 
 /**
- * Sarvam Managed Agents, the agents behind Cowork. An agent plans, uses its tools and checks its own
- * work on Sarvam's side, and answers in the shape it was given.
+ * Sarvam Cowork, from code: its agents are Managed Agents (https://docs.sarvam.ai/managed-agents/overview).
+ * An agent plans, searches the web, checks its own work on Sarvam's side, and answers in the shape it was given.
  */
 const BASE = "https://chat.sarvamclaw.sarvam.ai";
 export type Agent = { name: string; instructions: string; settings: Record<string, unknown> };

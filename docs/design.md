@@ -27,7 +27,8 @@ The rules behind every screen. They were put together from the guides at the end
 
 - **The start page is a place of its own.** Going back closes the book: its painting is gone, and no title is left over. Each book stands there once, and the last tile fills its row, so the block is even with any number of books.
 - Space separates, lines hardly ever do. Five steps of space, one edge.
-- **Every book has the same page.** Its title and chapter at the top, the words in letters as large as the page allows, and what can be pressed at the foot, where it never moves. Nothing on the paper touches the painting.
+- **Every book has the same page.** Its title at the top, the words in letters as large as the page allows, and what can be pressed at the foot, where it never moves. Nothing on the paper touches the painting.
+- **Chapters only where the author wrote them.** A lesson, a fable, a short story or a told memory is one piece: its painting fills the window, its words stand together, and it turns a page only when the letters would become too small.
 - Words beside a globe or a painting stand on night of their own. What scrolls is gone before it reaches the signs in the corners.
 - **A resolution is seven moons.** They fill, and nothing else happens: no points, no flames, no reminders. A day that was missed is a dark moon, and nobody mentions it.
 - What moves, moves because of a word that was read, or because it is alive.

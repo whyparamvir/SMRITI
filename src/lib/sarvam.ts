@@ -2,7 +2,7 @@ import "server-only";
 import { SPEAKERS } from "./speakers";
 import type { Lang, Voice } from "./types";
 
-/** Sarvam's models. Its agents are in agents.ts. The key never leaves the server. */
+/** Sarvam's models. Its agents are in cowork.ts. The key never leaves the server. */
 const BASE = "https://api.sarvam.ai";
 const TIMEOUT_MS = 40_000;
 

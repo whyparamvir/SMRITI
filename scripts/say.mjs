@@ -47,7 +47,7 @@ Rules:
 - Write warm, simple, everyday ${language}, as a good app in ${language} would. Address the reader politely (आप, நீங்கள், and the like). Never translate word for word.
 - Short lines without a full stop are buttons or labels. Keep them as short as the English, and use a verb for what the reader does.
 - "I" is the app speaking. "Read aloud" is what the reader does. "Listen" means that a narrator reads to them. "Memorize" means learning by heart. "Share" means sending a book to somebody. "Make it a book" turns the reader's text into a book.
-- Keep {name}, {n}, {all}, {title}, {group} and {year} exactly as they are. Keep SMRITI, Sarvam, PDF, Word, WhatsApp, Project Gutenberg, Wikisource, Chrome and Edge in Latin letters. Write names of people and characters in the script of ${language}, as they are known there.
+- Keep {name}, {n}, {all}, {title}, {group} and {year} exactly as they are. Keep SMRITI, Sarvam, Cowork, PDF, Word, WhatsApp, Project Gutenberg, Wikisource, Chrome and Edge in Latin letters. Write names of people and characters in the script of ${language}, as they are known there.
 - Use the quotation marks “ ”.
 
 Answer with one JSON object and nothing else: each number, with its line in ${language}.

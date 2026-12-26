@@ -21,7 +21,7 @@
 | **1. Watch it.** As you read, every scene is drawn and moves. Say “Rabbit”, and a rabbit runs in. Say that the Cat vanished, and it does, from the tip of its tail to its grin. Pause, and the scene waits for you. | ![Four moments. The Cheshire Cat lies on its branch. Its tail and back are gone. Half its face is gone. Only the grin is left.](docs/screens/vanish.jpg) |
 | **2. Remember it.** The scenes fade away. Tell the book back from memory, in your own language, and they return. A child can learn a science chapter by heart this way, and so can you with *Dracula*. | ![Colour flooding back over bare paper around a jamun tree](docs/screens/remembering.jpg) |
 | **3. Hand it down.** A grandmother tells a tale from her childhood, and a moment later it is a book, painted from her words and read in her voice. Her grandchildren open it tonight. | ![A family painted in letters: a grandmother in a red sari and a grandfather with a white moustache, with mother, father, a girl and a boy, before a rising sun](docs/screens/film.jpg) |
-| **4. Make one from anything.** A photo of a page, a PDF, a child’s drawing, a voice note from an uncle. Each becomes a book that plays as you read it. | ![A pasted page beside the picture made from it. A wolf leaps at a sheep, the sheep runs, and a shepherd stands before his huts and a pine tree](docs/screens/page.jpg) |
+| **4. Make one from anything.** A photo of a page, a PDF, a child’s drawing, a voice note from an uncle. Each becomes a book that plays as you read it. | ![A pasted page beside the picture made from it. In a pine forest a grey wolf leaps at a sheep, and an old shepherd stands between them](docs/screens/page.jpg) |
 
 *Smriti* means memory.
 
@@ -45,34 +45,34 @@ It should work wherever you open it:
 | microphone, or the room is quiet | press the words as you read, and they are painted too. What you remember, and a story of your own, can be typed |
 | graphics card | the pictures stand still, and everything else works |
 | wish for things that move | your computer's setting is respected, and there is a switch in the corner |
-| time | *The Kabuliwala* takes three minutes as it is told here, and chapters you have read stay marked |
+| time | *The Kabuliwala* takes three minutes as it is told here, and every book opens again where you stopped |
 
 ## What you can do in it
 
 - **Choose from painted covers.** On the start page every book is closed, and each one stands there once: first what is new, then what you read last. *Classics*, *For school* and *Yours* show only those. A gold line shows how far you have read. A cover loses its colours as you forget the book.
 - **Keep a resolution.** Choose 2, 5, 10, 20 or 30 minutes a day. Only what you really read counts: a page that is turned too soon to have been read does not. At the end of a book, SMRITI says how today stands.
-- **See the chapters.** Every book opens on its own page, with four things to do: read, listen, share, or memorize. Below them are its chapters in a list, each with its piece of the painting and its first lines. Press one to read it, or memorize just that one. Those you have read carry a gold tick.
-- **Read a book that paints itself.** The page starts beside bare paper. Read it aloud, and SMRITI follows your voice, word by word. What you name comes into the picture and moves there, the camera goes close to it, and what happens on the page happens before your eyes: Alice shrinks until the bottle is taller than she is, a cyclone takes the house, a tiger comes to the cave. The picture goes where the book goes: down the rabbit hole, into the Count’s chamber, before the throne of Oz. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready, each retold in six short chapters: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
+- **See what is inside.** Every book opens on its own page, with four things to do: read, listen, share, or memorize. A lesson, a fable, a short story or a memory somebody told is one piece, so its painting fills the window. A novel that was written in chapters lists them below, each with its piece of the painting and its first lines. Press one to read it, or memorize just that one. Those you have read carry a gold tick.
+- **Read a book that paints itself.** The page starts beside bare paper. Read it aloud, and SMRITI follows your voice, word by word. What you name comes into the picture and moves there, the camera goes close to it, and what happens on the page happens before your eyes: Alice shrinks until the bottle is taller than she is, a cyclone takes the house, a tiger comes to the cave. The picture goes where the book goes: down the rabbit hole, into the Count’s chamber, before the throne of Oz. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready: *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*, each retold in six short chapters, and Tagore's short story *The Kabuliwala*, told in one piece.
 
   ![Four places. Alice falls past shelves of books, jars and clocks. Dracula holds his lamp in a stone chamber with a window over the snow. The great head hangs over an emerald throne. Wendy sews Peter’s shadow on in the nursery, beside a sleeping brother.](docs/screens/rooms.jpg)
 
-- **Find any classic.** Say what kind of story you want, or for whom, in any language: “something funny for a rainy day”, or “प्रेमचंद की कोई छोटी कहानी”. A Sarvam agent goes through Project Gutenberg and Wikisource and comes back with up to three free books, each with a line on why it suits you. Every one has been opened before it is offered, so none leads nowhere. Choose one, and it opens at its real first sentence, past the title page and the preface. The next pages are painted while you read these.
+- **Find any classic.** Say what kind of story you want, or for whom, in any language: “something funny for a rainy day”, or “प्रेमचंद की कोई छोटी कहानी”. A Sarvam Cowork agent goes through Project Gutenberg and Wikisource and comes back with up to three free books, each with a line on why it suits you. Every one has been opened before it is offered, so none leads nowhere. Choose one, and it opens at its real first sentence, past the title page and the preface. The next pages are painted while you read these.
 
   ![The words “a ghost story for a stormy night”, above old title pages with the names of books and their authors](docs/screens/library.jpg)
 
-- **Talk to somebody on the page.** Under every passage stands who you can talk to. Press it, and speak. Count Dracula answers from beside his fire, the Cheshire Cat fills in again around its grin, and in the lesson on rain a raindrop does. They answer aloud, in your language, and you can cut in at any time. They know what you have read and nothing after it, so they cannot give the story away. In a book you made or found, Sarvam chooses who comes.
+- **Talk to somebody on the page.** Under the words stands who you can talk to. Press it, and speak. Count Dracula answers from beside his fire, the Cheshire Cat fills in again around its grin, and in the lesson on rain a raindrop does. They answer aloud, in your language, and you can cut in at any time. They know what you have read and nothing after it, so they cannot give the story away. In a book you made or found, Sarvam chooses who comes.
 
   ![Four talks, with the answers in red beside the page. The Scarecrow in English, Rahmat in Punjabi, a raindrop in Tamil, and Alice in Hindi, still falling.](docs/screens/talk.jpg)
 
   *Four real answers. Asked in Punjabi what is in his big bag, Rahmat laughs: "There is an elephant in it!"*
 
-- **Read for school.** *How a Leaf Makes Food*. *The Water Cycle*. *The Monkey and the Crocodile*, a fable from the Panchatantra. One short passage at a time, in large letters. A child can read it aloud, or let the narrator do it.
-- **Leave a note in the margin.** Press *Leave a note* under a passage and say what it makes you think of. Your words are written beside it, without the ums, in the language you spoke. They travel with the book when you send it. Changed your mind? Press *Cancel*. A reader who does not know that language presses the note and reads it in their own.
+- **Read for school.** *How a Leaf Makes Food*. *The Water Cycle*. *The Monkey and the Crocodile*, a fable from the Panchatantra. Each is one whole piece on a page or two, in large letters, and the picture grows line by line. A child can read it aloud, or let the narrator do it.
+- **Leave a note in the margin.** Press *Leave a note* under the words and say what they make you think of. Your words are written beside it, without the ums, in the language you spoke. They travel with the book when you send it. Changed your mind? Press *Cancel*. A reader who does not know that language presses the note and reads it in their own.
 
   ![A page of The Kabuliwala with a note in red beside it, in Gujarati, signed by Nani](docs/screens/margin.jpg)
 
 - **Listen.** The pages turn by themselves while the picture grows. Nothing is asked. Every button stays where it is, so you can take over in the middle: read on yourself, turn the page, leave a note, or talk to somebody.
-- **Memorize a chapter, or the whole book.** The picture is taken away, and comes back as you tell it.
+- **Memorize the whole book, or one chapter.** The picture is taken away, and comes back as you tell it.
 - **Choose your language.** English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi or Odia. Everything follows: the books, the narrator, the names of chapters and characters, every button and every message.
 
   ![The start page four times: in Hindi, Tamil, Punjabi and Gujarati](docs/screens/languages.jpg)
@@ -114,7 +114,7 @@ It should work wherever you open it:
 | *The Kabuliwala: eight bars, one for each year* | *Science: inside a leaf* |
 | ![The page of The Wonderful Wizard of Oz: its painting, four buttons, and a list of chapters, each with a small picture, its first lines, and the word Memorize](docs/screens/chapters.jpg) | ![A cream page: a reader's name, two books, how each part came back, and a quotation](docs/screens/memory-book.jpg) |
 | *A book and its chapters. Two have not been read yet* | *The memory book, with an invented reader* |
-| ![A crayon drawing of a girl with a kite, repainted in letters on a sheet of paper](docs/screens/drawing.jpg) | ![A pasted page beside the picture made from it. A wolf leaps at a sheep, the sheep runs, and a shepherd stands before his huts and a pine tree](docs/screens/page.jpg) |
+| ![A crayon drawing of a girl with a kite, repainted in letters on a sheet of paper](docs/screens/drawing.jpg) | ![A pasted page beside the picture made from it. In a pine forest a grey wolf leaps at a sheep, and an old shepherd stands between them](docs/screens/page.jpg) |
 | *A drawing, repainted in letters. This one was drawn by a script, to test with* | *A pasted page, while it is read. Nobody prepared this picture* |
 
 ## Which Sarvam product does what
@@ -123,14 +123,14 @@ Sarvam does the listening, the judging, the directing and the talking. Without i
 
 All eleven products of the hackathon are at work here: Saaras, Sarvam Prism, Sarvam 105B, Cowork, Voice Agents, Dictate, Bulbul, Sarvam Translate, Document AI, Content Studio and Token Factory.
 
-Every call to a Sarvam model goes through one file, [`src/lib/sarvam.ts`](src/lib/sarvam.ts), and every call to a Sarvam agent through [`src/lib/agents.ts`](src/lib/agents.ts).
+Every call to a Sarvam model goes through one file, [`src/lib/sarvam.ts`](src/lib/sarvam.ts), and every call to Sarvam Cowork through [`src/lib/cowork.ts`](src/lib/cowork.ts).
 
 | Product | Its job here | Where |
 |---|---|---|
 | **Saaras v4** | Turns speech into text and detects the language. It also follows a reader down the page, word by word | [`api/listen/route.ts`](src/app/api/listen/route.ts), with the recorder in [`ear.ts`](src/engine/ear.ts) and the follower in [`follower.ts`](src/engine/follower.ts) |
 | **Sarvam Prism** | Judges which facts a retelling or an answer contains, and which it contradicts. Also decides whether a pasted page is fit to become a world | [`recall.ts`](src/lib/recall.ts), used by [`api/recall/route.ts`](src/app/api/recall/route.ts) and [`api/answer/route.ts`](src/app/api/answer/route.ts) |
 | **Sarvam 105B** | Works on a told, typed or photographed page in two jobs at once. As a writer, it notes the fact to remember in each part and the question to ask. As a director, it decides what is seen at which word, and what it does there. Uses the conversational version, which answers in about a second. It also finds the first page of an old book, and puts a note into another language without losing its warmth. Before all that, it translated everything SMRITI says into ten languages | [`anypage.ts`](src/lib/anypage.ts), used by [`api/world/route.ts`](src/app/api/world/route.ts), and [`scripts/say.mjs`](scripts/say.mjs) |
-| **Cowork**, through Managed Agents | The librarian. It understands a wish in any language, searches two free libraries on the web, and answers with real books. The app creates and deploys the agent itself, from code, the first time it is asked | [`librarian.ts`](src/lib/librarian.ts), [`agents.ts`](src/lib/agents.ts), [`api/library/route.ts`](src/app/api/library/route.ts) |
+| **Sarvam Cowork** ([Managed Agents](https://docs.sarvam.ai/managed-agents/overview)) | The librarian behind *Find any classic*. It understands a wish in any language, searches two free libraries on the web, and answers with real books. [More below](#how-cowork-finds-a-book) | [`cowork.ts`](src/lib/cowork.ts), [`librarian.ts`](src/lib/librarian.ts), [`api/library/route.ts`](src/app/api/library/route.ts) |
 | **Voice Agents** | Hold the conversation with somebody on the page: they listen, think, speak, and stop when the reader cuts in. The browser talks to them directly, over an address our server asks for and that works once. The 105B casts who answers, and gives them their first words | [`talk.ts`](src/lib/talk.ts), [`line.ts`](src/engine/line.ts), [`api/talk/route.ts`](src/app/api/talk/route.ts), and [what the agents are told](docs/voice-agents.md) |
 | **Dictate** | Writes a spoken note into the margin the way its speaker would have written it | [`api/note/route.ts`](src/app/api/note/route.ts), [`margin.ts`](src/engine/margin.ts) |
 | **Bulbul v3** | Speaks as the narrator and the characters | [`speakers.ts`](src/lib/speakers.ts) and [`api/speak/route.ts`](src/app/api/speak/route.ts). English lines for the built-in worlds are recorded once by [`voices.mjs`](scripts/voices.mjs) |
@@ -140,6 +140,21 @@ Every call to a Sarvam model goes through one file, [`src/lib/sarvam.ts`](src/li
 | **Token Factory** (Gemma 4, an open model that Sarvam serves) | Looks at a child's drawing, and says what is drawn, and where | [`api/look/route.ts`](src/app/api/look/route.ts), [`drawing.ts`](src/lib/drawing.ts) |
 
 Sarvam Vision reads words, and found none in a child's drawing. That is why drawings go to Gemma 4.
+
+### How Cowork finds a book
+
+Press **Find any classic** on the start page and ask for something. Your wish goes to a Sarvam Cowork agent that we made for this, a Managed Agent with a web search that sees only gutenberg.org and wikisource.org. It plans its searches, reads what it finds, and has to answer in a fixed shape: title, author, address, and one sentence on why the book suits you.
+
+The app makes the agent itself. [`cowork.ts`](src/lib/cowork.ts) creates it (`POST /v2/agents`), gives it a version, deploys it, and then talks to it (`/v1/conversations`, `/v1/responses`). [`librarian.ts`](src/lib/librarian.ts) holds what it is told and what it may do, opens every book it names, and shows you the first three that are really there.
+
+Some of its answers from 26 December 2026. It named five books each time:
+
+| Wish | Its first three | Time |
+|---|---|---|
+| something about the stars for my daughter | *The Children's Book of Stars*, *Stories of Starland*, *The Star People* | 7 s |
+| a ghost story for a stormy night | *Ghost Stories of an Antiquary*, *The Turn of the Screw*, *Carmilla* | 13 s |
+| प्रेमचंद की कोई छोटी कहानी (a short story by Premchand) | ईदगाह, पंच परमेश्वर, दो बैलों की कथा | 17 s |
+| ગુજરાતી લોકકથા (a Gujarati folk tale) | સૌરાષ્ટ્રની રસધાર, દાદાજીની વાતો, કંકાવટી | 18 s |
 
 ## How recall is scored
 
@@ -233,8 +248,8 @@ To put it online, import the repository in Vercel and set the same variables the
 - **Everything stays in one browser.** Clear its data and it is gone. The shelf holds twenty books of your own, and each few pages of a long one count as a book.
 - **Books made from a page look simpler** than the built-in ones. The model picks emoji for each part. Some of them become figures we painted for our own books, and the rest are emoji redrawn in letters. It also picks what each of them does, from eleven movements, and is sometimes wrong.
 - **A talk lasts three minutes at most,** four people can talk at the same time, and there are about thirty talks a day for everybody together, because each is paid for by the minute. We tested it with AI voices asking the questions, in four languages. If somebody is asked for the ending, they say that you must read on. Nobody on a page can know the book better than the model does, and it may still get something wrong.
-- **The librarian takes about ten seconds,** and knows only what is free. If you ask for a book that is not, it offers its closest free relatives. It can miss a good one.
-- **What happens in the built-in books was staged by hand,** with AI, for each chapter. The scenes are not generated while you read.
+- **The librarian takes ten to twenty seconds,** and knows only what is free. If you ask for a book that is not, it offers its closest free relatives. It can miss a good one.
+- **What happens in the built-in books was staged by hand,** with AI, passage by passage. The scenes are not generated while you read.
 - **The classics are retellings,** written with AI, in about 430 words each. The originals are out of copyright in India and free to read.
 
 ## Project layout
@@ -252,7 +267,7 @@ public/voice/   recorded Bulbul lines
 docs/           architecture, screenshots, and concept sketches made just before kickoff
 ```
 
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) shows how the parts fit together, [`docs/choreography.md`](docs/choreography.md) how a chapter comes alive, and [`docs/design.md`](docs/design.md) why the app looks the way it does.
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) shows how the parts fit together, [`docs/choreography.md`](docs/choreography.md) how a passage comes alive, and [`docs/design.md`](docs/design.md) why the app looks the way it does.
 
 Built with Next.js, React, TypeScript, Three.js, Zod and Vitest.
 

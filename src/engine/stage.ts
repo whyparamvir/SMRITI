@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { hasChapters } from "@/lib/chapters";
 import type { Look } from "@/lib/covers";
 import type { World } from "@/lib/types";
 import { ATLAS_SIDE, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
@@ -88,7 +89,7 @@ const SPREAD = 1.5;
 const GLOBE_AT = [3.1, 0.1, 0, 0.98];
 const MIDDLE = [0, 0, 0, 1];
 const SHELVES = "shelves";
-/** Behind the menu, the painting is this much smaller, in the upper right corner. */
+/** Above a list of chapters, the painting is this much smaller, in the upper right corner. */
 const FEATURED = 0.76;
 /** The piece of the sheet that becomes a cover, in its pixels, and the size of the cover itself. */
 const CUT = { x: 662, y: 86, w: 1300, h: 975 };
@@ -203,6 +204,8 @@ export class Stage {
   private lights = new Array<number>(PARTS).fill(1);
   /** The world whose painting hangs behind the menu, or the sky in which every book is closed. */
   private featured = "";
+  /** How large it hangs there: smaller above a list of chapters. */
+  private hung = 1;
   /** Globes hang where they were put. Worlds lie on the sheet. */
   private globes = false;
   private calm = false;
@@ -396,7 +399,7 @@ export class Stage {
       this.lights[i] = light;
     }
     this.u.uPaint.value = 1;
-    this.lay(FEATURED);
+    this.lay((this.hung = hasChapters(world) ? FEATURED : 1));
     this.dolly = -1.2;
     this.to(() => this.dolly, (v) => (this.dolly = v), 0, 2.4, outCubic);
     this.to(() => this.sky.uniforms.uVoid.value, (v) => (this.sky.uniforms.uVoid.value = v), 0, 1.1, inOut);
@@ -894,7 +897,7 @@ export class Stage {
     this.final.uniforms.uSize.value.set(W, H);
     this.u.uHeight.value = H;
     this.sky.uniforms.uAspect.value = aspect;
-    this.lay(this.featured && this.featured !== SHELVES ? FEATURED : 1);
+    this.lay(this.featured && this.featured !== SHELVES ? this.hung : 1);
   };
 
   private move = (e: PointerEvent) => {

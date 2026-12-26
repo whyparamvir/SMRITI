@@ -2,10 +2,10 @@
 
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
-import { nameIn } from "@/lib/chapters";
+import { hasChapters, nameIn, pagesOf } from "@/lib/chapters";
 import { wordsOf } from "@/lib/follow";
 import { tagOf } from "@/lib/language";
-import { sayIn } from "@/lib/say";
+import { lineIn, sayIn } from "@/lib/say";
 import { titleIn } from "@/lib/translations";
 import type { Beat } from "@/lib/types";
 import { Act } from "./Icon";
@@ -20,14 +20,19 @@ const passage = (v: View, b: Beat) => v.lines[b.id]?.passage ?? b.passage;
 const heading = (v: View) => titleIn(v.game.world!, v.demo ? "en-IN" : v.lang);
 
 /** The words of a passage. Those that were read grow pale. Pressing one reads as far as that. */
-function Words({ v, d, text }: { v: View; d: Director; text: string }) {
-  const { step } = v.game;
+function Words({ v, d, step }: { v: View; d: Director; step: number }) {
+  const here = v.game.step;
+  const at = step < here ? Infinity : step > here ? -1 : v.at;
   const busy = v.reading || v.auto;
-  return wordsOf(text).map((w, n) => (
-    <span key={n} data-word="" data-read={n < v.at ? "" : undefined} data-now={busy && n === v.at ? "" : undefined} onClick={() => d.readTo(step, n + 1)}>
-      {w}{" "}
-    </span>
-  ));
+  return (
+    <p>
+      {wordsOf(passage(v, v.game.world!.beats[step])).map((w, n) => (
+        <span key={n} data-word="" data-read={n < at ? "" : undefined} data-now={busy && n === at ? "" : undefined} onClick={() => d.readTo(step, n + 1)}>
+          {w}{" "}
+        </span>
+      ))}
+    </p>
+  );
 }
 
 /** Read aloud, be read to, or turn the page. All three are always there: pressing one ends the other. */
@@ -51,11 +56,11 @@ function Reading({ v, d }: { v: View; d: Director }) {
 }
 
 /** Notes and answers stand beside the print, and under them what else can be done with this page. */
-function Beside({ v, d }: { v: View; d: Director }) {
+function Beside({ v, d, page }: { v: View; d: Director; page: number[] }) {
   if (v.demo) return null;
   return (
     <div className="beside">
-      {v.talk ? <Said talk={v.talk} t={sayIn(v.lang)} /> : <Margin v={v} d={d} />}
+      {v.talk ? <Said talk={v.talk} t={sayIn(v.lang)} /> : <Margin v={v} d={d} page={page} />}
       <div className="acts">
         <LeaveNote v={v} d={d} />
         <Talk plain v={v} d={d} />
@@ -64,32 +69,40 @@ function Beside({ v, d }: { v: View; d: Director }) {
   );
 }
 
-/** Passages of fewer words than this are set in larger letters, if the whole book is made of them. */
+/** Pages of fewer words than this are set in larger letters, if the whole book is made of them. */
 const SHORT = 45;
 
-/** A chapter on its page. The picture beside it changes with every word that is read. */
+/** A chapter on its page, or a whole piece. The picture beside it changes with every word that is read. */
 export function Read({ v, d }: { v: View; d: Director }) {
   const world = v.game.world!;
   const { step } = v.game;
-  const text = passage(v, world.beats[step]);
+  const t = sayIn(v.lang);
+  const pages = pagesOf(world, (b) => passage(v, b));
+  const n = pages.findIndex((p) => p.includes(step));
+  const print = (page: number[]) => page.map((i) => passage(v, world.beats[i])).join(" ");
   const name = nameIn(world, step, v.demo ? "en-IN" : v.lang);
+  const above = name ? heading(v) : lineIn(world.subtitle, t);
   return (
     <section className="page">
       <header>
         <p>
-          {name && <span lang={tagOf(heading(v))}>{heading(v)}</span>}
-          <span aria-label={sayIn(v.lang)("Chapter {n} of {all}", { n: step + 1, all: world.beats.length })}>
-            {step + 1} / {world.beats.length}
-          </span>
+          <span lang={tagOf(above)}>{above}</span>
+          {pages.length > 1 && (
+            <span aria-label={t(hasChapters(world) ? "Chapter {n} of {all}" : "Page {n} of {all}", { n: n + 1, all: pages.length })}>
+              {n + 1} / {pages.length}
+            </span>
+          )}
         </p>
-        <h2 key={step} lang={tagOf(name ?? heading(v))}>
+        <h2 key={n} lang={tagOf(name ?? heading(v))}>
           {name ?? heading(v)}
         </h2>
       </header>
-      <Text key={step} text={text} large={world.beats.every((b) => wordsOf(passage(v, b)).length < SHORT)}>
-        <Words v={v} d={d} text={text} />
+      <Text key={n} text={print(pages[n])} large={pages.every((p) => wordsOf(print(p)).length < SHORT)}>
+        {pages[n].map((i) => (
+          <Words key={i} v={v} d={d} step={i} />
+        ))}
       </Text>
-      <Beside v={v} d={d} />
+      <Beside v={v} d={d} page={pages[n]} />
       <Reading v={v} d={d} />
       <Notice v={v} />
     </section>

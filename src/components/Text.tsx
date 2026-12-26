@@ -14,8 +14,11 @@ export function Text({ text, large, children = text }: { text: string; large?: b
     // Its place grows and shrinks with the window, and with what stands beside the print.
     const fit = new ResizeObserver(() => {
       let size = large ? LINE : PAGE;
+      delete el.dataset.more;
       do el.style.fontSize = `${size}em`;
       while ((el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth) && (size -= 0.03) > LEAST);
+      // Too much even so, as beside a long answer: the last line fades, and the page can be scrolled.
+      if (el.scrollHeight > el.clientHeight + 1) el.dataset.more = "";
     });
     fit.observe(el);
     return () => fit.disconnect();

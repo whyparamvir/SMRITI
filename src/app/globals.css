@@ -478,7 +478,7 @@ canvas {
 .stage[data-screen="home"]::after {
   background: linear-gradient(transparent 30%, rgb(5 8 23 / 0.72) 78%);
 }
-.stage[data-screen="cover"]::after {
+.stage[data-screen="cover"]:not(:has([data-whole]))::after {
   --from: 30%;
 }
 /* The globe hangs in a night of its own. Only the words need more of it. */
@@ -598,6 +598,31 @@ canvas {
 .hero h2[data-long] {
   font-size: var(--t-ask);
 }
+.hero .line small {
+  margin-left: var(--s2);
+  font-size: var(--t-small);
+  font-style: normal;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+/* A book without chapters has the whole window for its painting. */
+[data-whole] .hero {
+  height: 100vh;
+  max-width: 60vw;
+  align-content: center;
+}
+[data-whole] .hero :is(h2, .line),
+[data-whole="drawing"] .acts {
+  max-width: 36vw;
+}
+@media (max-width: 1100px) {
+  [data-whole] .acts {
+    max-width: 40vw;
+  }
+}
+.still[data-of="cover"]:has(~ [data-whole]) {
+  background-size: cover;
+}
 .hero .acts {
   margin-top: var(--s2);
 }
@@ -618,11 +643,6 @@ canvas {
 .shelves h3 {
   font-size: var(--t-lead);
   line-height: 1.9;
-}
-.shelves h3 small {
-  font-size: var(--t-small);
-  margin-left: var(--s2);
-  opacity: 0.75;
 }
 .card {
   position: relative;
@@ -1314,8 +1334,8 @@ canvas {
   font-size: var(--t-small);
   opacity: 0.8;
 }
-.page header span:last-child {
-  margin-left: auto;
+.page header span + span {
+  white-space: nowrap;
 }
 .page h2 {
   font-family: var(--speak);
@@ -1330,6 +1350,16 @@ canvas {
   scrollbar-width: none;
   line-height: 1.6;
   animation: rise 0.9s both cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.page .text:has(p + p) {
+  line-height: 1.5;
+}
+.page .text p + p {
+  margin-top: 0.4em;
+}
+.page .text[data-more] {
+  padding-bottom: 2em;
+  mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent);
 }
 /* A line or two stand in the middle, as in a picture book. */
 .page .text[data-large] {

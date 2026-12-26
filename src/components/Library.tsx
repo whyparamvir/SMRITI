@@ -83,7 +83,7 @@ export function Library({ v, d }: { v: View; d: Director }) {
           </div>
         </div>
       )}
-      <p className="quiet">{t("The books come from Project Gutenberg and Wikisource, two free libraries. You choose from up to three.")}</p>
+      <p className="quiet">{t("A Sarvam Cowork agent searches Project Gutenberg and Wikisource, two free libraries. You choose from up to three books.")}</p>
     </form>
   );
 }

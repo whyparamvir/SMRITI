@@ -10,10 +10,10 @@ import { sayIn, type Say } from "@/lib/say";
 import type { Lang } from "@/lib/types";
 import { Act } from "./Icon";
 
-/** What others said about the passage that is open, in their own words. */
-export function Margin({ v, d }: { v: View; d: Director }) {
+/** What others said about the page that is open, in their own words. */
+export function Margin({ v, d, page }: { v: View; d: Director; page: number[] }) {
   const world = v.game.world!;
-  const notes = v.demo ? [] : beside(v.notes, world.id, world.beats[v.game.step].id);
+  const notes = v.demo ? [] : page.flatMap((i) => beside(v.notes, world.id, world.beats[i].id));
   const saying = v.noting === "hearing";
   const t = sayIn(v.lang);
   if (!notes.length && !saying) return null;

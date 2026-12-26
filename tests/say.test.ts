@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { nameIn } from "@/lib/chapters";
+import { hasChapters, nameIn } from "@/lib/chapters";
 import { learn, lineIn, sayIn } from "@/lib/say";
 import { titleIn } from "@/lib/translations";
 import { LANG_CODES } from "@/lib/types";
@@ -25,7 +25,7 @@ describe("what SMRITI says", () => {
   it.each(others)("names every book and every chapter in %s", (lang) => {
     const { script } = new Intl.Locale(lang.replace("od-", "or-")).maximize();
     const own = new RegExp(`^[\\p{Script=${script}}\\p{Script=Inherited}\\p{Script=Common}]+$`, "u");
-    for (const w of WORLDS) for (const name of [titleIn(w, lang), ...w.beats.map((_, i) => nameIn(w, i, lang))]) expect(name).toMatch(own);
+    for (const w of WORLDS) for (const name of [titleIn(w, lang), ...(hasChapters(w) ? w.beats.map((_, i) => nameIn(w, i, lang)) : [])]) expect(name).toMatch(own);
   });
 
   it("leaves no English between the tags of a screen", () => {

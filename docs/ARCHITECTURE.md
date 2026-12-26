@@ -29,7 +29,7 @@ flowchart LR
   subgraph server[Server]
     guard["Every route: limit, validate, explain errors<br/>lib/http.ts"]
     client["Sarvam client, holds the key<br/>lib/sarvam.ts"]
-    librarian["Librarian<br/>lib/librarian.ts, agents.ts, shelves.ts"]
+    librarian["Librarian<br/>lib/librarian.ts, cowork.ts, shelves.ts"]
     guard --> client
     guard --> librarian
     librarian --> client
@@ -45,7 +45,7 @@ flowchart LR
   client --> clone["Instant Voice Cloning"]
   client --> dictate["Sarvam Dictate"]
   client --> gemma["Gemma 4, on Sarvam"]
-  librarian --> agent["Cowork: a Sarvam Managed Agent"]
+  librarian --> agent["Sarvam Cowork<br/>(a Managed Agent)"]
   guard --> talk["Talk<br/>lib/talk.ts, holds the agents' key"]
   talk --> client
   talk -->|"asks for an address that works once"| voices["Sarvam Voice Agents"]
@@ -55,8 +55,8 @@ flowchart LR
 
 ## One visit, step by step
 
-1. **Read.** The director opens a world at a chapter. Each chapter is one passage, one page and one part of the picture. The sheet is bare, and that part grows as the words are read. When a chapter is finished, `lib/progress.ts` notes it. English lines for the built-in worlds play from `public/voice`. Any other line is spoken through `/api/speak`.
-2. **Forget.** Only if the reader asks for memory mode. The rules mark the chapters they have read as lost, and the stage takes those parts away. The others are not shown, and not asked about.
+1. **Read.** The director opens a world at a passage. Each passage is one part of the picture. The sheet is bare, and that part grows as the words are read. When a passage is finished, `lib/progress.ts` notes it. `lib/chapters.ts` decides what stands on a page: in the five novels every passage is a chapter with a page of its own. Everything else is one piece, on as few even pages as hold it in large letters. English lines for the built-in worlds play from `public/voice`. Any other line is spoken through `/api/speak`.
+2. **Forget.** Only if the reader asks for memory mode. The rules mark the passages they have read as lost, and the stage takes those parts away. The others are not shown, and not asked about.
 3. **Remember.** The ear records in pieces of up to 27 seconds, and after 17 it waits for a breath, so that no word is cut in two. About every three seconds, what has been said so far in the current piece goes to `/api/listen`, and the text heard so far goes to `/api/recall`. A part that is recognised returns at once.
 4. **Judge.** When the reader stops, the full text is scored once more. Only this final score can mark a part as wrong.
 5. **Ask.** Wrong parts are asked about first, then missing ones. Each answer goes to `/api/answer`. After two misses the world tells the reader.
@@ -73,7 +73,7 @@ flowchart LR
 
 A scene is made of things. Each of them has a cue, the word that names it, a way to come in, a way to move, and deeds that happen at later words. [`choreography.md`](choreography.md) shows how they are written.
 
-A chapter can take place in a room. While it is read there, the letters of its walls are drawn, and everything that is not in the room is hidden in the vertex shader: the landscape, the sky and the other chapters. All rooms of a book lie in the same buffer as its picture, so going in and out loads nothing.
+A passage can take place in a room. While it is read there, the letters of its walls are drawn, and everything that is not in the room is hidden in the vertex shader: the landscape, the sky and the other passages. All rooms of a book lie in the same buffer as its picture, so going in and out loads nothing.
 
 - `lib/cues.ts` turns a cue into the number of a word on the page that is open. For the four languages that are written out, `scripts/cues.mjs` asked Sarvam 105B which word stands for each cue, and keeps only words that really stand there (`lib/told/places.json`). In other translations it is guessed from the sentence.
 - `Stage.read` starts whatever is due. Every letter knows its thing, and when its turn comes: a figure is painted where it stands, from its middle outwards. The shader gets four numbers for each thing: where it is, how it is turned, how large it is, and how much of it is there or gone. So up to 140,000 letters move without the browser touching one of them.
@@ -101,8 +101,8 @@ A book that is longer than one world goes on. What is left of it waits in the br
 
 ## Asking the librarian
 
-1. A wish, spoken or written, goes to `/api/library`. `lib/librarian.ts` hands it to a Sarvam agent with one tool, a web search that sees only gutenberg.org and wikisource.org. The answer has to fit a schema: up to five books, each with a title, an author, an address and one sentence on why it suits.
-2. The agent is made from code. Its name ends in a hash of its instructions and settings, so `lib/agents.ts` can find the right one, or create and deploy it if it is not there yet. Each conversation is deleted once it has answered.
+1. A wish, spoken or written, goes to `/api/library`. `lib/librarian.ts` hands it to a Sarvam Cowork agent with one tool, a web search that sees only gutenberg.org and wikisource.org. The answer has to fit a schema: up to five books, each with a title, an author, an address and one sentence on why it suits.
+2. The agent is made from code. Its name ends in a hash of its instructions and settings, so `lib/cowork.ts` can find the right one, or create and deploy it if it is not there yet. Each conversation is deleted once it has answered.
 3. An address from a model can be wrong. So `lib/shelves.ts` opens every book before it is offered, checks that the title is the one that was meant, and refuses what is still under copyright. The first three that pass are shown.
 4. Meanwhile the 105B has named a few books from memory. If the agent finds fewer than three, or does not answer in time, those fill the gaps. They are checked in the same way.
 5. The reader chooses, and the book opens where it begins. A chapter called 1 settles that. In a collection of tales there is none, so the 105B is shown each heading with its first words, and picks.
@@ -133,7 +133,7 @@ Every line that SMRITI itself says is written once, in English, where it is used
 
 ## Without a graphics card
 
-`power()` in `engine/stage.ts` asks the browser once what it can draw with. With no WebGL at all, or only a software copy of it, there is no living stage: `components/Still.tsx` shows the finished covers instead, and a chapter's piece of the picture fades in with the words. The director does not notice the difference, because all of its calls to the stage are optional.
+`power()` in `engine/stage.ts` asks the browser once what it can draw with. With no WebGL at all, or only a software copy of it, there is no living stage: `components/Still.tsx` shows the finished covers instead, and a passage's piece of the picture fades in with the words. The director does not notice the difference, because all of its calls to the stage are optional.
 
 ## Lending a voice
 
@@ -152,7 +152,7 @@ Every line that SMRITI itself says is written once, in English, where it is used
 - **A pasted page is data.** `partsOf` in `lib/anypage.ts` cuts it. Sarvam 105B sees the numbered parts in two requests that run at once. The writer returns a fact and a question for each part. The director returns lines such as `2 | PLACE | cave | crept` and `2 | wolf | 🐺 | leapt | jump`. Words that do not stand in the part are dropped, so neither can rewrite the page. `scenes/page.ts` paints every sign once. When it is named again, the same figure walks on into the later part.
 - **Late work is dropped.** Each time the reader moves to another place the director raises a visit number. Slow replies compare it and stop if it has changed.
 - **One thing at a time, and every button stays.** Whatever the reader presses on a page first calls `stopAll`, which ends the narrator, the microphone, the talk or the note that was going on, and raises a turn number. Late replies compare it. So anything can be started from anywhere.
-- **The menu is painted too.** `stage.shelve` lets a planet of letters rise behind the start page, where every book is closed. `stage.feature` hangs the finished world of a book behind its own page, smaller and still moving. Covers are the same paintings at 960 by 720. `scripts/covers.mjs` makes those of the built-in books with the app's own stage, and notes where each chapter is in the picture. A world of the reader's own gets its cover in the browser.
+- **The menu is painted too.** `stage.shelve` lets a planet of letters rise behind the start page, where every book is closed. `stage.feature` hangs the finished world of a book behind its own page, smaller and still moving. Covers are the same paintings at 960 by 720. `scripts/covers.mjs` makes those of the built-in books with the app's own stage, and notes where each passage is in the picture. A world of the reader's own gets its cover in the browser.
 - **Pictures are letters.** Each file in `engine/scenes` composes one world on a 1920 by 1080 sheet. `engine/paint.ts` turns drawings into letters that take the colour beneath them and follow nearby edges. The shaders in `engine/shaders.ts` move the letters between their states.
 
 ## When something fails

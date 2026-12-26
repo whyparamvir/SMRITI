@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { delegate, type Agent } from "./agents";
+import { delegate, type Agent } from "./cowork";
 import { langOf } from "./language";
 import { chat } from "./sarvam";
 import { numbered, placeOf, startsOf, takeDown, unprefaced, type Place, type Start } from "./shelves";
@@ -27,7 +27,7 @@ const LIBRARIAN: Agent = {
   instructions: TASK,
   settings: {
     temperature: 0.2,
-    limits: { max_turns: 4, max_tool_calls_per_turn: 4, max_tokens_per_turn: 40_000 },
+    limits: { max_turns: 7, max_tool_calls_per_turn: 6, max_tokens_per_turn: 60_000 },
     builtin_tools: { web_search: { allowed_domains: ["gutenberg.org", "wikisource.org"] }, clarify: false, sandbox: false, code_mode: false, todo: false, schedules: false, subagents: false },
     output_schema: {
       type: "object",
