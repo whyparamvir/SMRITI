@@ -1,6 +1,6 @@
 # Honest limits
 
-- **Laptop only.** Narrower windows show a short notice, or the words of a book that was sent. On a slow machine it lowers the sharpness of the painting first, then the number of letters. Without a graphics card, the finished pictures stand still and fade in as you read.
+- **Laptop only.** Narrower windows show a short notice, or the words of a book that was sent. On a slow machine it lowers the sharpness of the painting first, then the number of letters. Without a graphics card, finished pictures fade in as you read, and move only a little, with the pointer.
 - **We have not shown that it improves memory.** It uses active recall and spaced review. We have not tested its effect on learners.
 - **Scoring can be wrong.** It is a model's judgement against one short English fact per part.
 - **Following a reader was tested with AI voices.** In Hindi and English the page stayed two to four words from the voice on average. The worst moment was thirteen words, in a fast Hindi stretch. We have not measured it with people, accents or a noisy room.

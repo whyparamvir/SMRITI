@@ -41,15 +41,7 @@ export function Title({ v, d }: { v: View; d: Director }) {
           {t("See how it works")}
         </a>
       </p>
-      {v.still && <p className="quiet">{t("This browser cannot move paintings, so the pictures stand still. Everything else works.")}</p>}
-      {v.calm && !v.still && (
-        <p className="quiet">
-          {t("Your computer asks for less motion, so the pictures stay calm.")}{" "}
-          <button className="link" onClick={d.toggleMotion}>
-            {t("Show all of it")}
-          </button>
-        </p>
-      )}
+      {v.still && <p className="quiet">{t("To see the paintings come alive, switch on graphics acceleration in the settings of your browser.")}</p>}
     </section>
   );
 }

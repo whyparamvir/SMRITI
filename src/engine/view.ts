@@ -64,9 +64,9 @@ export type View = {
   moving: boolean;
   notice: string;
   muted: boolean;
-  /** Nothing crosses the screen, for someone whose computer asks for less motion. */
+  /** Nothing crosses the screen, for someone who has switched that off. */
   calm: boolean;
-  /** The computer does ask for that, so there is a switch. */
+  /** The computer asks for less motion, so there is a switch. */
   asksCalm: boolean;
   demo: boolean;
   failed: boolean;

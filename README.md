@@ -32,7 +32,7 @@ It is made for the evening after the promise. Say how many minutes a day you wan
 ## Try it in two minutes
 
 1. Open [the site](https://smriti-ten-pi.vercel.app/) in Chrome or Edge on a laptop, and press **Enter**. Choose your language at the top: the whole of SMRITI speaks it.
-2. Choose *Alice in Wonderland*, then press a chapter. *A Grin Without a Cat* is a good one.
+2. Choose *Alice in Wonderland*, then press a chapter. *A Grin Without a Cat* is a good one. Move the cursor over the painting: it is made of letters, and they scatter.
 3. Press **Read aloud**, allow the microphone, and read at your own pace. No microphone? Press the words as you go.
 4. Under the page, press **Talk to the Cheshire Cat**, and ask it something. It answers aloud, in your language.
 5. At the end, press **Memorize**, and tell it back in English or any of ten Indian languages.
@@ -45,8 +45,8 @@ It should work wherever you open it:
 | If there is no… | then |
 |---|---|
 | microphone, or the room is quiet | press the words as you read, and they are painted too. What you remember, and a story of your own, can be typed |
-| graphics card | the pictures stand still, and everything else works |
-| wish for things that move | your computer's setting is respected, and there is a switch in the corner |
+| graphics card | finished pictures come in with your words and lean with the cursor, and everything else works |
+| wish for things that move | computers that ask for less motion get a switch in the corner, which holds the camera still |
 | time | *The Kabuliwala* takes three minutes as it is told here, and every book opens again where you stopped |
 
 ## What you can do in it

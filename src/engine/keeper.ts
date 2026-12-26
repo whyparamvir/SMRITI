@@ -134,10 +134,10 @@ export abstract class Keeper {
     this.set({ muted: !this.view.muted });
   };
 
-  /** Less motion is what the computer asked for. Whoever sits at it can ask for all of it. */
+  /** The painting is alive for everybody. Whose computer asks for less motion also gets a switch that calms it. */
   protected readMotion() {
     const asksCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.set({ asksCalm, calm: asksCalm && store.get("motion.v1") !== "full" });
+    this.set({ asksCalm, calm: asksCalm && store.get("motion.v1") === "calm" });
     this.stage?.still(this.view.calm);
   }
   toggleMotion = () => {

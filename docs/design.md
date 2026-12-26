@@ -32,7 +32,7 @@ The rules behind every screen. They were put together from the guides at the end
 - Words beside a globe or a painting stand on night of their own. What scrolls is gone before it reaches the signs in the corners.
 - **A resolution is seven moons.** They fill, and nothing else happens: no points, no flames, no reminders. A day that was missed is a dark moon, and nobody mentions it.
 - What moves, moves because of a word that was read, or because it is alive.
-- If the computer asks for less motion, nothing crosses the screen and the camera stands still, but the painting still follows the reader. A switch in the corner brings the rest back.
+- **Nobody gets a lesser painting without asking for it.** It moves with the pointer on every computer. If the computer asks for less motion, there is a switch in the corner: then nothing crosses the screen and the camera stands still, but the painting still follows the reader, and its letters still part around the pointer.
 
 ## Where this comes from
 

@@ -1015,9 +1015,8 @@ export class Stage {
     this.setQuality(0);
   }
 
-  /** Moving the pointer parts the letters like leaves. They settle again behind it. */
+  /** Moving the pointer parts the letters like leaves. They settle again behind it. Nothing switches this off. */
   private stir(dt: number) {
-    if (this.calm) return;
     const [h, unit] = [this.hand, this.unit()];
     const [x, y] = [(this.pointer.x * innerWidth * unit) / 2, (-this.pointer.y * innerHeight * unit) / 2];
     const speed = Math.hypot(x - h.toX, y - h.toY) / Math.max(dt, 0.004);

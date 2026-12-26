@@ -79,7 +79,7 @@ A passage can take place in a room. While it is read there, the letters of its w
 - `Stage.read` starts whatever is due. Every letter knows its thing, and when its turn comes: a figure is painted where it stands, from its middle outwards. The shader gets four numbers for each thing: where it is, how it is turned, how large it is, and how much of it is there or gone. So up to 140,000 letters move without the browser touching one of them.
 - The camera goes close to what was named last, and sees where its movement starts and ends. `engine/camera.ts` steps back for a figure that the edge would cut in half: always for one of this passage, and for any other only if it costs little. The page is a mask in front of the painting, so nothing runs under its words.
 - Nobody waits for the painting. The buttons work as soon as they are on the screen. Behind them, the stage measures its letters and compiles its shaders in small steps, and then shows whatever the reader has opened by then.
-- Whoever has asked their computer for less motion gets a camera that stands still, and figures that fade in without their letters moving. A switch in the corner turns the rest on.
+- The painting is alive for everybody. It leans with the pointer, and the letters part around it. Whoever has asked their computer for less motion also gets a switch in the corner. It holds the camera still, and figures fade in without their letters moving, but the letters still part around the pointer.
 
 ## Sending without a server
 
@@ -134,7 +134,7 @@ Every line that SMRITI itself says is written once, in English, where it is used
 
 ## Without a graphics card
 
-`power()` in `engine/stage.ts` asks the browser once what it can draw with. With no WebGL at all, or only a software copy of it, there is no living stage: `components/Still.tsx` shows the finished covers instead, and a passage's piece of the picture fades in with the words. The director does not notice the difference, because all of its calls to the stage are optional.
+`power()` in `engine/stage.ts` asks the browser once what it can draw with. With no WebGL at all, or only a software copy of it, there is no living stage: `components/Still.tsx` shows the finished covers instead, and a passage's piece of the picture fades in with the words. They lean with the pointer too. The director does not notice the difference, because all of its calls to the stage are optional.
 
 ## Lending a voice
 
