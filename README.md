@@ -16,6 +16,8 @@
 
 *The screens are the real app, driven by a script and filmed frame by frame. What Count Dracula and Rahmat say is what they answered in real talks, with the pauses shortened. The other voices (Bulbul v4) and the music were made by AI, and the people in it are examples.*
 
+Or watch [fifteen uncut seconds of the live site](https://smriti-ten-pi.vercel.app/alive.mp4): an AI voice reads the first page of *Alice* into the microphone, Saaras follows it word by word, and the painting does the rest.
+
 | | |
 |---|---|
 | **1. Watch it.** As you read, every scene is drawn and moves. Say “Rabbit”, and a rabbit runs in. Say that the Cat vanished, and it does, from the tip of its tail to its grin. Pause, and the scene waits for you. | ![Four moments. The Cheshire Cat lies on its branch. Its tail and back are gone. Half its face is gone. Only the grin is left.](docs/screens/vanish.jpg) |
