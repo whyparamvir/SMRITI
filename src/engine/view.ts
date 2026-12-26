@@ -17,6 +17,8 @@ export const SHELVES = ["All", "Classics", "For school", "Yours"] as const;
 export type Shelf = (typeof SHELVES)[number];
 export type View = {
   ready: boolean;
+  /** The sheet of the open book is there. Until then the ground is dark, and the words are light. */
+  paper: boolean;
   screen: "title" | "home" | "cover" | "make" | "library" | "lend" | "send" | "gift" | "book" | "world";
   game: Game;
   worlds: World[];
@@ -101,6 +103,7 @@ export type View = {
 /** Before anything has happened. */
 export const FIRST: View = {
   ready: false,
+  paper: false,
   screen: "title",
   game: START,
   worlds: WORLDS,

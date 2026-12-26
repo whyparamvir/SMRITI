@@ -47,13 +47,12 @@ function Hero({ v, d, children }: { v: View; d: Director; children?: ReactNode }
 export function Cover({ v, d }: { v: View; d: Director }) {
   const world = v.worlds[v.focus];
   const t = sayIn(v.lang);
-  const read = world.beats.some((b) => isDone(v.progress, world.id, b.id)) || !!v.memories[world.id];
   return (
     <section className="cover" data-whole={hasChapters(world) ? undefined : world.picture ? "drawing" : ""}>
       <Hero v={v} d={d}>
         <Act name="listen" label={t("Listen")} disabled={v.moving} onClick={() => void d.open("listen")} />
         <Act name="share" label={t("Share")} disabled={v.moving} onClick={() => d.sendStory(world)} />
-        <Act name="memory" label={t("Memorize")} disabled={v.moving || !read} onClick={() => void d.recallIt()} />
+        <Act name="memory" label={t("Memorize")} disabled={v.moving} onClick={() => void d.recallIt()} />
         {world.madeByAI && <Act quiet name="remove" label={t("Remove")} disabled={v.moving} onClick={() => d.removeWorld(world.id)} />}
       </Hero>
       {hasChapters(world) && <Chapters v={v} d={d} world={world} />}

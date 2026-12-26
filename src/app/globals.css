@@ -98,7 +98,7 @@ p {
 }
 /* The words turn to ink as the colour drains, and not before. */
 .stage[data-ground="paper"] {
-  transition: color 0.8s 1.7s, --halo 0.8s 1.7s;
+  transition: color 0.5s 0.5s, --halo 0.5s 0.5s;
 }
 .stage[data-screen="book"] {
   transition: none;
@@ -447,6 +447,11 @@ option {
 .title .acts {
   margin-top: var(--s2);
 }
+.title .made {
+  position: absolute;
+  left: 0;
+  top: calc(52% + 50vh - 3.6rem);
+}
 
 /* ---- the shelves, where every book is closed, and one book with its painting behind it ---- */
 
@@ -519,8 +524,8 @@ canvas {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -1.5rem -3rem -0.6rem -5rem;
-  background: radial-gradient(closest-side, rgb(5 8 23 / 0.8) 50%, transparent);
+  inset: -2rem -4rem -2.2rem -6rem;
+  background: radial-gradient(closest-side, rgb(5 8 23 / 0.88) 62%, transparent);
 }
 .week label {
   display: flex;
@@ -974,6 +979,8 @@ canvas {
   animation-delay: 0.28s;
 }
 .found li p {
+  /* Above the shadow of its book. */
+  position: relative;
   line-height: 1.45;
 }
 .found li button {
@@ -1357,6 +1364,26 @@ canvas {
 .page .text p + p {
   margin-top: 0.4em;
 }
+/* Before the first word, where the picture will be. */
+.stage > .first {
+  position: absolute;
+  left: 71vw;
+  top: 46%;
+  width: 46vw;
+  translate: -50% -50%;
+  padding: 5rem 8rem;
+  background: radial-gradient(closest-side, #e6dbc2 35%, transparent);
+  font-size: var(--t-lead);
+  font-style: italic;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  animation: rise 1.2s 1.4s both cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: opacity 0.8s;
+}
+.stage > .first[data-gone] {
+  opacity: 0;
+}
 .page .text[data-more] {
   padding-bottom: 2em;
   mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent);
@@ -1606,6 +1633,11 @@ canvas {
 .book h2 {
   font-size: 2rem;
 }
+.book article header {
+  display: grid;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
 .book aside {
   display: grid;
   align-content: start;
@@ -1703,6 +1735,29 @@ canvas {
 
 /* ---- on a phone ---- */
 
+/* Outside the books: no such page, or one that broke. */
+.lost {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--s3);
+  max-width: 44rem;
+  padding: var(--edge);
+}
+.lost :is(.mark, h1) {
+  font-family: var(--speak);
+  line-height: 1.2;
+}
+.lost .mark {
+  font-size: 5.4rem;
+}
+.lost h1 {
+  font-size: var(--t-title);
+}
+.lost a:not(.act) {
+  text-decoration: underline;
+}
 .phone {
   min-height: 100dvh;
   display: grid;

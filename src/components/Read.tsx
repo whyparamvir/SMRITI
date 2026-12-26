@@ -82,30 +82,39 @@ export function Read({ v, d }: { v: View; d: Director }) {
   const print = (page: number[]) => page.map((i) => passage(v, world.beats[i])).join(" ");
   const name = nameIn(world, step, v.demo ? "en-IN" : v.lang);
   const above = name ? heading(v) : lineIn(world.subtitle, t);
+  // Somebody who has never read here is told how it works, until they do it.
+  const fresh = v.paper && !v.leaving && !v.demo && !v.auto && step === 0 && !Object.values(v.progress).some((p) => p.done.length);
   return (
-    <section className="page">
-      <header>
-        <p>
-          <span lang={tagOf(above)}>{above}</span>
-          {pages.length > 1 && (
-            <span aria-label={t(hasChapters(world) ? "Chapter {n} of {all}" : "Page {n} of {all}", { n: n + 1, all: pages.length })}>
-              {n + 1} / {pages.length}
-            </span>
-          )}
+    <>
+      <section className="page">
+        <header>
+          <p>
+            <span lang={tagOf(above)}>{above}</span>
+            {pages.length > 1 && (
+              <span aria-label={t(hasChapters(world) ? "Chapter {n} of {all}" : "Page {n} of {all}", { n: n + 1, all: pages.length })}>
+                {n + 1} / {pages.length}
+              </span>
+            )}
+          </p>
+          <h2 key={n} lang={tagOf(name ?? heading(v))}>
+            {name ?? heading(v)}
+          </h2>
+        </header>
+        <Text key={n} text={print(pages[n])} large={pages.every((p) => wordsOf(print(p)).length < SHORT)}>
+          {pages[n].map((i) => (
+            <Words key={i} v={v} d={d} step={i} />
+          ))}
+        </Text>
+        <Beside v={v} d={d} page={pages[n]} />
+        <Reading v={v} d={d} />
+        <Notice v={v} />
+      </section>
+      {fresh && (
+        <p className="first" data-gone={v.at > 0 ? "" : undefined}>
+          {t("Read the first words aloud, or press them. The painting follows you.")}
         </p>
-        <h2 key={n} lang={tagOf(name ?? heading(v))}>
-          {name ?? heading(v)}
-        </h2>
-      </header>
-      <Text key={n} text={print(pages[n])} large={pages.every((p) => wordsOf(print(p)).length < SHORT)}>
-        {pages[n].map((i) => (
-          <Words key={i} v={v} d={d} step={i} />
-        ))}
-      </Text>
-      <Beside v={v} d={d} page={pages[n]} />
-      <Reading v={v} d={d} />
-      <Notice v={v} />
-    </section>
+      )}
+    </>
   );
 }
 

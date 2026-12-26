@@ -75,7 +75,7 @@ function Laptop({ fonts, canTalk }: Props) {
   const t = sayIn(v.lang);
   const phase = screen === "world" ? v.game.phase : undefined;
   // Ink on paper, until the whole sheet has its colour back.
-  const paper = !v.leaving && (screen === "book" || (!!phase && (phase !== "alive" || v.landing)));
+  const paper = !v.leaving && (screen === "book" || (!!phase && v.paper && (phase !== "alive" || v.landing)));
   return (
     <main className="stage" lang={v.lang.slice(0, 2).replace("od", "or")} data-ground={paper ? "paper" : "paint"} data-screen={screen} data-phase={phase} data-leaving={v.leaving ? "" : undefined} data-calm={v.calm ? "" : undefined}>
       {v.still ? <Still v={v} /> : <canvas ref={canvas} aria-hidden="true" />}

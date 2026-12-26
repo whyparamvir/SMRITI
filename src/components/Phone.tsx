@@ -4,10 +4,18 @@ import { useEffect, useState } from "react";
 import type { Gift } from "@/lib/gift";
 import { ownMarks } from "@/lib/journal";
 import { tagOf } from "@/lib/language";
+import { Act } from "./Icon";
 
 /** Links are opened on phones first. The words can be read there, and the film can be watched; the world waits for a laptop. */
 export function Phone() {
   const [gift, setGift] = useState<Gift | null>(null);
+  const [sent, setSent] = useState(false);
+  const send = async () => {
+    const link = { title: "SMRITI", url: location.href };
+    if (navigator.share) return navigator.share(link).catch(() => {});
+    await navigator.clipboard.writeText(link.url);
+    setSent(true);
+  };
   useEffect(() => {
     void import("@/lib/gift").then((m) => m.fromLink(location.hash)).then(setGift);
   }, []);
@@ -46,7 +54,9 @@ export function Phone() {
       <h1>SMRITI</h1>
       <p className="line">Books you watch as you read.</p>
       <video src="/demo.mp4" poster="/still/film.webp" preload="none" controls playsInline aria-label="A film about SMRITI, a little over two minutes long" />
-      <p className="quiet">The books themselves need a wider window. Open SMRITI on a laptop.</p>
+      <p>Read a page aloud, in English or any of ten Indian languages, and the painting beside it plays every word. Talk to the people in it. Then tell the book back, and it stays with you.</p>
+      <p className="quiet">The books need a wider window than this one.</p>
+      <Act main name="share" label={sent ? "Link copied" : "Send it to my laptop"} onClick={() => void send()} />
     </main>
   );
 }

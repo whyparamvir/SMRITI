@@ -48,18 +48,25 @@ export abstract class Pages extends Talking {
     this.set({ moving: true, notice: "", heard: "", lines: {}, skipped: false, held: false, at: 0 });
     const lines = await this.translated(world);
     if (visit !== this.visit) return false;
-    this.set({ screen: "world", lines, thinking: false });
+    this.set({ screen: "world", paper: this.view.screen === "world" && this.view.paper, lines, thinking: false });
     begin();
     await this.enter(world, mode, there);
     return visit === this.visit;
   }
 
-  protected enter(world: World, mode: "read" | "recall", there: boolean[]) {
-    return this.stage?.enter(world, mode, there, (i, cue) => {
+  /** The painting, while it is still being prepared. A book waits for it. */
+  protected raising: Promise<void> | undefined;
+
+  protected async enter(world: World, mode: "read" | "recall", there: boolean[]) {
+    await this.raising;
+    const lay = () => this.set({ paper: true });
+    if (!this.stage) return lay();
+    const at = (i: number, cue: string | number) => {
       const beat = world.beats[i];
       const line = this.view.lines[beat?.id];
       return beat ? cueAt(cue, beat.passage, line?.passage, line?.places) : 0;
-    });
+    };
+    return this.stage.enter(world, mode, there, at, lay);
   }
 
   /** The chapters that somebody can be asked about: those they have read. In the demonstration, all of them. */

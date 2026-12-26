@@ -16,6 +16,9 @@ import { Act, Icon, type IconName } from "./Icon";
 import { WAYS } from "./Make";
 import { Week } from "./Week";
 
+/** The code, and what each part of it does. */
+export const SOURCE = "https://github.com/whyparamvir/SMRITI#readme";
+
 export function Title({ v, d }: { v: View; d: Director }) {
   const world = v.worlds[v.focus];
   const fading = v.memories[world.id]?.due <= v.now;
@@ -28,14 +31,16 @@ export function Title({ v, d }: { v: View; d: Director }) {
       </h1>
       <p className="line">{t("Books you watch as you read.")}</p>
       <p>{fading ? t("“{title}” is fading. Tell it once more.", { title: titleIn(world, v.lang) }) : t("Read a classic aloud, or bring your own book, and every scene paints itself.")}</p>
-      {v.ready ? (
-        <div className="acts">
-          <Act main label={t(fading ? "Bring it back" : "Enter")} onClick={d.begin} />
-          <Act name="play" label={t("Watch it happen")} onClick={() => void d.watch()} />
-        </div>
-      ) : (
-        <p className="busy">{t("Gathering the letters")}</p>
-      )}
+      <div className="acts" inert={!v.ready}>
+        <Act main label={t(fading ? "Bring it back" : "Enter")} onClick={d.begin} />
+        <Act name="play" label={t("Watch it happen")} onClick={() => void d.watch()} />
+      </div>
+      <p className="quiet made">
+        {t("Made with Sarvam AI.")}{" "}
+        <a className="link" href={SOURCE}>
+          {t("See how it works")}
+        </a>
+      </p>
       {v.still && <p className="quiet">{t("This browser cannot move paintings, so the pictures stand still. Everything else works.")}</p>}
       {v.calm && !v.still && (
         <p className="quiet">

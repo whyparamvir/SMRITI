@@ -2,8 +2,9 @@ import * as THREE from "three";
 import { hasChapters } from "@/lib/chapters";
 import type { Look } from "@/lib/covers";
 import type { World } from "@/lib/types";
-import { ATLAS_SIDE, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
-import { CAMERA, hex, PARTS, ROOM, SCENERY, THINGS, type Buffers, type Deed, type Live, type Room } from "./paint";
+import { around, closeUp, isCut, nearness, type Aim, type Pane } from "./camera";
+import { ATLAS_SIDE, breath, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
+import { CAMERA, hex, PARTS, ROOM, SCENERY, THINGS, type Box, type Buffers, type Deed, type Live, type Room } from "./paint";
 import { asideY, BLANK, driftOf, shelfScene, skyScene, worldScene, type Emblem } from "./scenes";
 import { MOODS } from "./scenes/tools";
 import { blurFragment, CELL, finalFragment, INK_LEVELS, LATTICE, lattice, letterFragment, letterVertex, paperFragment, skyFragment, skyVertex } from "./shaders";
@@ -25,7 +26,7 @@ export type Cue = "lift" | "hush" | "land" | "crumble" | "break" | "mend" | "ali
  * Where the ink of each glyph lies in its cell, so its quad can be cut to fit. Smaller mip levels
  * blur the ink outwards, so every level is measured: a row per level, with left, right, bottom, top.
  */
-function inkBoxes(canvas: HTMLCanvasElement) {
+async function measureInk(boxes: THREE.DataTexture, canvas: HTMLCanvasElement) {
   const side = canvas.width;
   const px = canvas.getContext("2d")!.getImageData(0, 0, side, side).data;
   const out = new Uint8Array(GLYPH_COUNT * INK_LEVELS * 4);
@@ -39,6 +40,7 @@ function inkBoxes(canvas: HTMLCanvasElement) {
     return i === 0 ? 0 : i === n ? 1 : (i - 0.5 + (faint - at(i - 1)) / (at(i) - at(i - 1))) / n;
   };
   for (let glyph = 0; glyph < GLYPH_COUNT; glyph++) {
+    if (glyph % 5 === 0) await breath();
     const from = ((glyph % ATLAS_SIDE) + Math.floor(glyph / ATLAS_SIDE) * side) * CELL;
     let ink = new Float32Array(CELL * CELL);
     for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) ink[x + y * CELL] = px[(from + x + y * side) * 4 + 3];
@@ -67,7 +69,12 @@ function inkBoxes(canvas: HTMLCanvasElement) {
       ink = half;
     }
   }
-  const t = new THREE.DataTexture(out, GLYPH_COUNT, INK_LEVELS);
+  boxes.image.data!.set(out);
+  boxes.needsUpdate = true;
+}
+/** Until they are measured, all letters fill their cells. */
+function wholeCells() {
+  const t = new THREE.DataTexture(new Uint8Array(GLYPH_COUNT * INK_LEVELS * 4).map((_, i) => (i % 2 ? 255 : 0)), GLYPH_COUNT, INK_LEVELS);
   t.needsUpdate = true;
   return t;
 }
@@ -155,7 +162,9 @@ export class Stage {
   private near: number | undefined;
   private lean = { x: 0, y: 0, z: 0 };
   /** Where it will be in a moment. */
-  private aim = { x: 0, y: 0, z: 0 };
+  private aim: Aim = { x: 0, y: 0, z: 0 };
+  /** The passage that is being read. */
+  private passage = 0;
   private glow = 1;
   /** Changes with every new scene. What was still moving in the old one must not touch the new one. */
   private scene = 0;
@@ -200,6 +209,8 @@ export class Stage {
   /** The noise of the paper has to be drawn again. */
   private stale = true;
   private disposed = false;
+  /** The letters are cut to fit. Before that, how fast this laptop draws them says nothing. */
+  private measured = false;
   /** How bright each part is, before its world moves it. */
   private lights = new Array<number>(PARTS).fill(1);
   /** The world whose painting hangs behind the menu, or the sky in which every book is closed. */
@@ -238,7 +249,7 @@ export class Stage {
     this.letters = raw(letterVertex, letterFragment, {
       ...shared,
       uAtlas: { value: atlas },
-      uInkBox: { value: inkBoxes(atlas.image as HTMLCanvasElement) },
+      uInkBox: { value: wholeCells() },
       uHeight: { value: 1 },
       uVoice: { value: 0 },
       uKeep: { value: 1 },
@@ -276,17 +287,32 @@ export class Stage {
     addEventListener("resize", this.resize);
     addEventListener("pointermove", this.move);
     this.resize();
-    this.raf = requestAnimationFrame(this.frame);
   }
 
   static async create(canvas: HTMLCanvasElement, fonts: Fonts) {
-    return new Stage(canvas, await makeAtlas(fonts));
+    const stage = await Stage.painter(fonts, canvas);
+    if (!stage.disposed) stage.raf = requestAnimationFrame(stage.frame);
+    return stage;
   }
   /** One that nobody sees. It only paints covers. */
-  static async painter(fonts: Fonts) {
-    const stage = await Stage.create(document.createElement("canvas"), fonts);
-    cancelAnimationFrame(stage.raf);
+  static async painter(fonts: Fonts, canvas = document.createElement("canvas")) {
+    const atlas = await makeAtlas(fonts);
+    const stage = new Stage(canvas, atlas);
+    await stage.prepare();
+    void measureInk(stage.u.uInkBox.value, atlas.image as HTMLCanvasElement).then(() => (stage.measured = true));
     return stage;
+  }
+  /** The graphics card gets its programs ready by itself, so that the page can be used meanwhile. */
+  private async prepare() {
+    const plane = new THREE.PlaneGeometry(1, 1);
+    const ready = (to: THREE.WebGLRenderTarget | null, ...all: THREE.Material[]) => {
+      const scene = new THREE.Scene();
+      for (const m of all) scene.add(new THREE.Mesh(plane, m));
+      this.renderer.setRenderTarget(to);
+      return this.renderer.compileAsync(scene, this.camera);
+    };
+    await Promise.all([ready(this.targets[0], this.letters, this.sky, this.paper, this.blur), ready(null, this.final)]);
+    plane.dispose();
   }
 
   dispose() {
@@ -492,7 +518,7 @@ export class Stage {
    * Dives into a world. In `read` the sheet is bare, but for the parts that are `there`; in `recall` those are what was
    * forgotten. `at` tells at which word of its passage a cue comes.
    */
-  async enter(world: World, mode: "read" | "recall", there: boolean[], at: (part: number, cue: string | number) => number) {
+  async enter(world: World, mode: "read" | "recall", there: boolean[], at: (part: number, cue: string | number) => number, onPaper: () => void) {
     const scene = ++this.scene;
     this.featured = "";
     this.to(() => this.dolly, (v) => (this.dolly = v), 7, 1, inQuad);
@@ -536,6 +562,7 @@ export class Stage {
     this.u.uClear.value = 1;
     this.sky.uniforms.uVoid.value = 1;
     this.dolly = -5;
+    onPaper();
     this.to(() => this.dolly, (v) => (this.dolly = v), 0, 3, outCubic);
     this.to(() => this.sky.uniforms.uVoid.value, (v) => (this.sky.uniforms.uVoid.value = v), 0, 2.2, inOut);
     void this.fade(1, 1.5);
@@ -548,16 +575,40 @@ export class Stage {
     this.near = thing;
     this.aim = { x: 0, y: 0, z: 0 };
     if (thing !== undefined) {
-      const t = this.things[thing];
-      const [x, y] = [t.x + to.x / 100, t.y - to.y / 100];
-      const zoom = Math.min(1.7, Math.max(1.06, 2.5 / t.far));
-      // It comes nearer to the middle of the painted side, but the sheet never ends before the window does.
-      const rim = 1 - 1 / zoom;
-      const keep = (v: number, most: number) => Math.min(most, Math.max(-most, v));
-      this.aim = { x: keep(x - (x * 0.4 + 4.2 * 0.6) / zoom, 9.6 * rim), y: keep(y - (y * 0.4) / zoom, 5.4 * rim), z: CAMERA * rim };
+      const it = this.things[thing];
+      const [here, there] = [this.edges(it, { x: it.pose.x, y: it.pose.y }), this.edges(it, to)];
+      // Whoever is on the way is seen from the first step to the last, unless it is a long way.
+      let seen = around(here, there) ?? there;
+      const pane = this.pane();
+      this.aim = closeUp(seen, 2.5 / it.far, pane);
+      // Nobody is cut in two by the edge of the picture. It takes them in, one after another: those of this passage, and others if it need not go much further away for them.
+      const ours = (t: Actor) => t === it || t.part === this.passage || t.then.some((d) => d.done && d.part === this.passage);
+      const others = this.things.filter((t, i) => i > ROOM && t !== it && t.called && t.born > 0 && this.seen(t) && !this.left(t)).sort((a, b) => Number(ours(b)) - Number(ours(a)));
+      for (let cut; (cut = others.findIndex((t) => isCut(this.edges(t, this.bound(t)), this.aim, pane))) >= 0; ) {
+        const [t] = others.splice(cut, 1);
+        const both = around(seen, this.edges(t, this.bound(t)));
+        const aim = both && closeUp(both, nearness(this.aim), pane);
+        if (!aim || (!ours(t) && nearness(aim) < nearness(this.aim) * 0.86)) continue;
+        [seen, this.aim] = [both, aim];
+      }
     }
     const { aim } = this;
     for (const k of ["x", "y", "z"] as const) void this.to(() => this.lean[k], (v) => aim === this.aim && (this.lean[k] = v), aim[k], thing === undefined ? 2.6 : 1.7, inOut);
+  }
+
+  private pane(): Pane {
+    const Y = 5.4 * Math.max(1, 1.7778 / this.camera.aspect);
+    return { page: this.margin.x + this.margin.y / 2, X: Y * this.camera.aspect, Y };
+  }
+  /** Where something begins and ends, once it is at its place. */
+  private edges(t: Actor, to: { x: number; y: number }): Box {
+    const size = t.then.findLast((d) => d.done && d.size !== undefined)?.size ?? t.pose.size;
+    const at = (edge: number, middle: number, by: number) => middle + (edge - middle) * size + by / 100;
+    return [at(t.box[0], t.x, to.x), at(t.box[1], t.y, -to.y), at(t.box[2], t.x, to.x), at(t.box[3], t.y, -to.y)];
+  }
+  /** It has gone, or is far away. Whoever is only just leaving is still seen off. */
+  private left(t: Actor) {
+    return t.pose.gone > 0.5 || (t.then.findLast((d) => d.done && d.size !== undefined)?.size ?? t.pose.size) < FAR;
   }
 
   /** Somebody who is still on the way is seen where they are going. */
@@ -594,6 +645,7 @@ export class Stage {
 
   /** So many of a passage's words have been read. The picture has grown by as much, and whatever they named comes in. */
   read(part: number, words: number, of: number) {
+    this.passage = part;
     const room = this.rooms.find((r) => r.part === part && r.from <= words && words < r.to);
     if (room !== this.room) void this.goInto(room);
     const share = Math.min(1, words / Math.max(1, of));
@@ -992,7 +1044,7 @@ export class Stage {
     const ms = this.last ? now - this.last : 16;
     this.last = now;
     // A longer gap is a page in the background or a world being built, not a slow picture.
-    if (ms < 250) this.balance(ms);
+    if (ms < 250 && this.measured) this.balance(ms);
     else this.frames = [];
     const dt = Math.min(0.05, ms / 1000);
     this.advance(dt);

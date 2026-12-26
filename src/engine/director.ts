@@ -21,34 +21,54 @@ import { explain, pause } from "./view";
  * microphone and the rules, and gives React one plain object to draw.
  */
 export class Director extends Pages {
+  /** Changes when the app starts or stops, so that what was being prepared for an earlier start is let go. */
+  private life = 0;
+
   async start(canvas: HTMLCanvasElement, fonts: Fonts, canTalk: boolean) {
-    const visit = ++this.visit;
+    const life = ++this.life;
+    const here = () => life === this.life;
     try {
       const can = power();
-      if (can === "full") {
-        const stage = await Stage.create(canvas, fonts);
-        if (visit !== this.visit) return stage.dispose();
-        this.stage = stage;
-        stage.onCue = (c) => this.sound.cue(c);
-      } else this.set({ still: true });
       this.readMotion();
-      this.set({ canTalk, worlds: [...WORLDS, ...loadShelf()], notes: readNotes(), now: Date.now() });
+      this.set({ still: can !== "full", canTalk, worlds: [...WORLDS, ...loadShelf()], notes: readNotes(), now: Date.now() });
       this.keepJournal(readJournal());
       await this.speakIn(toLang(store.get("lang.v1")));
       this.set({ focus: this.mostFaded() });
       await Promise.all(this.view.worlds.map(openPicture));
-      if (visit !== this.visit) return;
-      void this.stage?.showGlobe(this.view.worlds[this.view.focus], this.fades() ? this.vital() : undefined);
+      if (!here()) return;
+      if (can === "full") this.raising = this.raise(canvas, fonts, here);
       this.set({ ready: true, moving: false });
-      if (can === "slow") void Stage.painter(fonts).then((p) => ((this.painter = p), this.paintCovers()));
-      else void this.paintCovers();
       addEventListener("hashchange", this.arrive);
       await this.arrive();
       this.lent = (await vault.get<Lent>(LENT_KEY)) ?? null;
-      if (this.lent && visit === this.visit) this.set({ lent: true, teller: store.get("teller.v1") === "bulbul" ? "bulbul" : "mine" });
+      if (!here()) return;
+      if (this.lent) this.set({ lent: true, teller: store.get("teller.v1") === "bulbul" ? "bulbul" : "mine" });
+      await this.raising;
+      if (can === "slow") this.painter = await Stage.painter(fonts);
+      if (here()) void this.paintCovers();
     } catch (e) {
       console.error(e);
       this.set({ failed: true });
+    }
+  }
+
+  /** The painting takes a moment to prepare. Until it hangs, everything can already be read and pressed. */
+  private async raise(canvas: HTMLCanvasElement, fonts: Fonts, here: () => boolean) {
+    try {
+      const stage = await Stage.create(canvas, fonts);
+      if (!here()) return stage.dispose();
+      this.stage = stage;
+      stage.onCue = (c) => this.sound.cue(c);
+      stage.still(this.view.calm);
+      const { screen } = this.view;
+      if (screen === "title") void stage.showGlobe(this.view.worlds[this.view.focus], this.fades() ? this.vital() : undefined);
+      else if (screen === "cover") void this.feature();
+      else if (screen === "gift") void stage.showMaking().then(() => stage.warm(1));
+      else if (screen === "make") void stage.showMaking().then(() => this.write(this.view.draft));
+      else if (screen !== "world") void stage.shelve();
+    } catch (e) {
+      console.error(e);
+      if (here()) this.set({ still: true });
     }
   }
 
@@ -62,6 +82,7 @@ export class Director extends Pages {
   }
 
   stop() {
+    this.life++;
     this.visit++;
     removeEventListener("hashchange", this.arrive);
     void this.ear?.close();
@@ -344,7 +365,7 @@ export class Director extends Pages {
     const world = WORLDS[0];
     const visit = ++this.visit;
     const here = () => visit === this.visit;
-    this.set({ screen: "world", demo: true, auto: true, skipped: false, held: false, focus: 0, moving: true, notice: "", heard: "", lang: "en-IN", lines: await this.translated({ ...world, madeByAI: true }) });
+    this.set({ screen: "world", paper: false, demo: true, auto: true, skipped: false, held: false, focus: 0, moving: true, notice: "", heard: "", lang: "en-IN", lines: await this.translated({ ...world, madeByAI: true }) });
     this.send({ type: "OPEN", world });
     await this.enter(world, "read", []);
     if (!here()) return;

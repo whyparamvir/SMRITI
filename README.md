@@ -38,7 +38,7 @@ It is made for the evening after the promise. Say how many minutes a day you wan
 5. At the end, press **Memorize**, and tell it back in English or any of ten Indian languages.
 6. Go back to the start page, press **Find any classic**, and say what kind of story you want, in any language.
 
-In a hurry? **Watch it happen** on the first page shows the memory part by itself.
+In a hurry? Press **Watch it happen** on the first page. A fable is read, forgotten and remembered, all by itself.
 
 It should work wherever you open it:
 
@@ -51,56 +51,49 @@ It should work wherever you open it:
 
 ## What you can do in it
 
-- **Choose from painted covers.** On the start page every book is closed, and each one stands there once: first what is new, then what you read last. *Classics*, *For school* and *Yours* show only those. A gold line shows how far you have read. A cover loses its colours as you forget the book.
-- **Keep a resolution.** Choose 2, 5, 10, 20 or 30 minutes a day. Only what you really read counts: a page that is turned too soon to have been read does not. At the end of a book, SMRITI says how today stands.
-- **See what is inside.** Every book opens on its own page, with four things to do: read, listen, share, or memorize. A lesson, a fable, a short story or a memory somebody told is one piece, so its painting fills the window. A novel that was written in chapters lists them below, each with its piece of the painting and its first lines. Press one to read it, or memorize just that one. Those you have read carry a gold tick.
-- **Read a book that paints itself.** The page starts beside bare paper. Read it aloud, and SMRITI follows your voice, word by word. What you name comes into the picture and moves there, the camera goes close to it, and what happens on the page happens before your eyes: Alice shrinks until the bottle is taller than she is, a cyclone takes the house, a tiger comes to the cave. The picture goes where the book goes: down the rabbit hole, into the Count’s chamber, before the throne of Oz. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready: *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*, each retold in six short chapters, and Tagore's short story *The Kabuliwala*, told in one piece.
+**Read.** Read a page aloud, and SMRITI follows your voice word by word. What you name comes into the picture and moves there. The picture goes where the book goes: down the rabbit hole, into the Count's chamber, before the throne of Oz. Pause, and the scene waits.
 
-  ![Four places. Alice falls past shelves of books, jars and clocks. Dracula holds his lamp in a stone chamber with a window over the snow. The great head hangs over an emerald throne. Wendy sews Peter’s shadow on in the nursery, beside a sleeping brother.](docs/screens/rooms.jpg)
+![Four places. Alice falls past shelves of books, jars and clocks. Dracula holds his lamp in a stone chamber with a window over the snow. The great head hangs over an emerald throne. Wendy sews Peter’s shadow on in the nursery, beside a sleeping brother.](docs/screens/rooms.jpg)
 
-- **Find any classic.** Say what kind of story you want, or for whom, in any language: “something funny for a rainy day”, or “प्रेमचंद की कोई छोटी कहानी”. A Sarvam Cowork agent goes through Project Gutenberg and Wikisource and comes back with up to three free books, each with a line on why it suits you. Every one has been opened before it is offered, so none leads nowhere. Choose one, and it opens at its real first sentence, past the title page and the preface. The next pages are painted while you read these.
+**Talk.** Under the words stands who you can talk to. They answer aloud, in your language. They know what you have read and nothing after it, so they cannot give the story away.
 
-  ![The words “a ghost story for a stormy night”, above old title pages with the names of books and their authors](docs/screens/library.jpg)
+![Four talks, with the answers in red beside the page. The Scarecrow in English, Rahmat in Punjabi, a raindrop in Tamil, and Alice in Hindi, still falling.](docs/screens/talk.jpg)
 
-- **Talk to somebody on the page.** Under the words stands who you can talk to. Press it, and speak. Count Dracula answers from beside his fire, the Cheshire Cat fills in again around its grin, and in the lesson on rain a raindrop does. They answer aloud, in your language, and you can cut in at any time. They know what you have read and nothing after it, so they cannot give the story away. In a book you made or found, Sarvam chooses who comes.
+*Four real answers. Asked in Punjabi what is in his big bag, Rahmat laughs: "There is an elephant in it!"*
 
-  ![Four talks, with the answers in red beside the page. The Scarecrow in English, Rahmat in Punjabi, a raindrop in Tamil, and Alice in Hindi, still falling.](docs/screens/talk.jpg)
+**Remember.** Press *Memorize*, and the painting fades. Tell the book back, aloud or typed, and it returns piece by piece. What you miss, a character asks you about. What you get wrong turns red. A remembered book falls due after 1, 3, 7, then 16 days, and until then its cover slowly loses its colour.
 
-  *Four real answers. Asked in Punjabi what is in his big bag, Rahmat laughs: "There is an elephant in it!"*
+**Make a book of your own.** Four ways in, and each ends in a book that paints itself as you read:
 
-- **Read for school.** *How a Leaf Makes Food*. *The Water Cycle*. *The Monkey and the Crocodile*, a fable from the Panchatantra. Each is one whole piece on a page or two, in large letters, and the picture grows line by line. A child can read it aloud, or let the narrator do it.
-- **Leave a note in the margin.** Press *Leave a note* under the words and say what they make you think of. Your words are written beside it, without the ums, in the language you spoke. They travel with the book when you send it. Changed your mind? Press *Cancel*. A reader who does not know that language presses the note and reads it in their own.
+- **Tell a story**, in your own language. Your recording is kept with it, so the book is read in your voice.
+- **Upload a page**: a photo, a PDF or a Word file. For a long book you choose where to start, and the next pages are painted while you read.
+- **Upload a drawing**. It is repainted in letters, and each thing in it belongs to one memory.
+- **Upload a voice note**, such as one a grandmother sent on WhatsApp. It becomes a book in her voice.
 
-  ![A page of The Kabuliwala with a note in red beside it, in Gujarati, signed by Nani](docs/screens/margin.jpg)
+![Four of the places. The same king, girl and dog stand in a palace by night, in a street with stalls and lamps, on a moon among planets, and among corals under the sea.](docs/screens/places.jpg)
 
-- **Listen.** The pages turn by themselves while the picture grows. Nothing is asked. Every button stays where it is, so you can take over in the middle: read on yourself, turn the page, leave a note, or talk to somebody.
-- **Memorize the whole book, or one chapter.** The picture is taken away, and comes back as you tell it.
-- **Choose your language.** English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi or Odia. Everything follows: the books, the narrator, the names of chapters and characters, every button and every message.
+**Find any classic.** Say what you feel like reading, in any language. A Sarvam Cowork agent searches Project Gutenberg and Wikisource and comes back with up to three free books. Every one has been opened before it is offered.
 
-  ![The start page four times: in Hindi, Tamil, Punjabi and Gujarati](docs/screens/languages.jpg)
+![The words “a ghost story for a stormy night”, above old title pages with the names of books and their authors](docs/screens/library.jpg)
 
-  In English, Hindi, Punjabi, Gujarati and Tamil the built-in books are written out in full. In the other six they are translated when you open them.
-- **Remember it out loud, or type.** Hold the round button or the space bar and speak. Parts of the world start to come back while you are still talking.
-- **Answer the characters.** If you miss something, a character from it asks you about it, in a voice of its own. After two tries the world tells you, and that part is not counted as one you remembered.
-- **Get something wrong and see it.** A part you contradict comes back red, anything that flows in it runs backwards, and you are asked about it first.
-- **Make a book of your own.** Press *Make your own book*, and choose: write, upload or record. Whatever you bring becomes a book you can read, watch, listen to and remember:
-  - **Record a story**, in your own language. It is written down as you speak, and your recording is kept with it, so the book is read in your voice.
-  - **Upload a drawing**, or hold it up to the camera. It is repainted in letters. AI writes a few lines about what it can see, and each thing in the drawing belongs to one memory. Forget the kite, and the kite is gone from the paper.
-  - **Upload a page: a photo, a PDF or a Word file.** You check the words before they become a book. For a longer book, you choose the page to start at. While you read the first pages, the next ones are prepared in the background, and "Read the next pages" opens them.
-  - **Upload a voice note**, such as one a grandmother sent on WhatsApp. It becomes a book in her voice.
-  - **Write or paste** anything from a few sentences to a whole chapter. The passages are always your own sentences, not rewritten. They open as a book. AI goes through them like a film director: who and what is seen, at which word each comes in, and at which word it leaps, fights, falls or vanishes. Somebody who comes back walks on from one passage into the next. It also decides where each passage takes place, and the picture goes there: a palace, a street, the deck of a ship, the bottom of the sea, or one of ten others.
+**Keep a resolution.** Say how many minutes a day you want to read. The start page shows your week as seven moons, and each one fills as you read.
 
-    ![Four of the places. The same king, girl and dog stand in a palace by night, in a street with stalls and lamps, on a moon among planets, and among corals under the sea.](docs/screens/places.jpg)
-- **Lend your voice.** Read one line aloud, in which you agree to it, and every book can be read in your voice, even ones you never recorded. If the line is not there, the voice is refused. "Take my voice back" deletes it.
-- **Come back.** A remembered book falls due after 1, 3, 7, then 16 days. Until then its cover slowly goes grey, and the letters of its painting drift off. Drag the clock on the start page to see how your shelves will look in a week if you do not come back. Reviewing early does not push the date further out.
-- **Open the memory book.** It is for parents and teachers. For every reader it shows what came back, what was mixed up, what had to be told, what the reader said in their own words, and which words of the book they now use themselves.
-- **Send a book.** One that was told aloud travels as its own recording, which anyone can play on any phone. Open that file in SMRITI, and the book inside it plays again, in the same voice. A book made of words travels inside a WhatsApp link.
-- **Give a book to a class.** Send it to "Class 4B". Each pupil opens the link, signs with a name, reads, forgets and tells it back. At the end they send their telling to the teacher, whose memory book collects the class on one page.
-- **Watch it happen.** A labelled demonstration plays a short fable and remembers it in Hindi, Tamil and Bengali with Bulbul voices. No microphone needed. The scoring is the real one. If Sarvam cannot be reached, it uses saved scores.
+**Choose your language.** English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi or Odia. Everything follows: books, narrator, names, buttons and messages.
+
+![The start page four times: in Hindi, Tamil, Punjabi and Gujarati](docs/screens/languages.jpg)
+
+**Pass it on.** Leave a spoken note in the margin for whoever reads next. Lend your voice, and every book can be read in it. Send a book to your family in a WhatsApp link, or to "Class 4B", whose tellings come back to the teacher. The memory book shows who remembered what, in their own words.
+
+![A page of The Kabuliwala with a note in red beside it, in Gujarati, signed by Nani](docs/screens/margin.jpg)
+
+There are nine books on the shelf: *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan*, *The Jungle Book* and *Dracula* in six short chapters each, Tagore's *The Kabuliwala*, a fable from the Panchatantra, and two science lessons.
+
+<details>
+<summary>More pictures</summary>
 
 ![The start page. A planet made of letters rises behind two even rows: nine painted covers, a way to find any classic, and one to make your own book by writing, uploading or recording. Above them, seven moons show a week of reading, and under them stands what you can do in every book.](docs/screens/home.jpg)
 
-*The start page: every book closed, each cover painted in letters. The week of moons is an example*
+*The start page. The week of moons is an example*
 
 | | |
 |---|---|
@@ -118,6 +111,8 @@ It should work wherever you open it:
 | *A book and its chapters. Two have not been read yet* | *The memory book, with an invented reader* |
 | ![A crayon drawing of a girl with a kite, repainted in letters on a sheet of paper](docs/screens/drawing.jpg) | ![A pasted page beside the picture made from it. In a pine forest a grey wolf leaps at a sheep, and an old shepherd stands between them](docs/screens/page.jpg) |
 | *A drawing, repainted in letters. This one was drawn by a script, to test with* | *A pasted page, while it is read. Nobody prepared this picture* |
+
+</details>
 
 ## Which Sarvam product does what
 
@@ -158,40 +153,11 @@ Some of its answers from 26 December 2026. It named five books each time:
 | प्रेमचंद की कोई छोटी कहानी (a short story by Premchand) | ईदगाह, पंच परमेश्वर, दो बैलों की कथा | 17 s |
 | ગુજરાતી લોકકથા (a Gujarati folk tale) | સૌરાષ્ટ્રની રસધાર, દાદાજીની વાતો, કંકાવટી | 18 s |
 
-## How recall is scored
+## Does it work?
 
-Each part of a world has one short fact, such as "The monkey said he had left his heart in the tree." When you finish speaking, one Prism request asks two questions about every fact:
-
-1. Does this retelling correctly state or clearly imply this?
-2. Does this retelling say something that contradicts this?
-
-Prism gives a probability for each. [`src/lib/recall.ts`](src/lib/recall.ts) turns the pair into a verdict, in this order:
-
-| Check | Verdict |
-|---|---|
-| Contradiction is 0.90 or more | **wrong** |
-| Otherwise, match is 0.30 or more | **remembered** |
-| Otherwise | **missing** |
-
-A contradiction always beats a match, so a fact scored as contradicted is never shown as remembered, however well the rest matches.
-
-Stopping early is not a mistake. "They became friends" contradicts "the friendship ended", but a child who has only told the beginning is right. So when a contradiction comes after the last part that was told rightly, Prism is asked once more whether that part was really told wrongly.
-
-Your retelling is compared with the fact directly. It is not translated first. While you are still speaking, a part can come back but cannot break, because you may be mid-sentence. When a character asks a question, Prism sees the question together with your answer, so a one-word reply can be enough. Where a short reply would not match the fact, the part has a second wording just for answers.
-
-### How often it is right
-
-We tested it on 60 short retellings in English, Hindi, Tamil, Punjabi and Bengali: full, partial, vague and wrong. Half were used to choose the cut-offs. The other half gave these results:
-
-| Test half, 160 facts | Correct |
-|---|---|
-| First run, never seen before | 144 (90%) |
-| After we reworded five facts, on the same retellings | 156 (98%) |
-| Now that stopping early is no mistake, same retellings again | 153 (96%) |
-
-The 90% is the only fully clean number, because the later runs reused retellings we had already looked at. When it fails, it mostly overlooks a mistake: it now catches 15 of 21 wrong facts, where it caught 18 before, and shows 2 of them as remembered. In return it no longer blames a reader who stops early: with any one of the 52 built-in facts told alone, none of the others is called wrong. The retellings and their labels were written by an AI and not checked by native speakers. The six classics came later and are not in this test. Every miss is listed in [`bench/RESULTS.md`](bench/RESULTS.md).
-
-The rules of the game are in [`src/lib/game.ts`](src/lib/game.ts), as plain functions with no network or graphics.
+- 189 automated tests, run on every push. One of them fails if a single line is missing in any of the eleven languages.
+- Scoring was tested on 60 short retellings in five languages. On the half it had never seen, 144 of 160 facts were judged rightly (90%). [How recall is scored](docs/scoring.md) has the method and what goes wrong.
+- No microphone, no graphics card, or Sarvam out of reach: there is a way on from each, and all of them were tried.
 
 ## Run it yourself
 
@@ -218,41 +184,16 @@ Without a key you can still read the built-in worlds, and hear them in English. 
 
 To put it online, import the repository in Vercel and set the same variables there. They are read when the app is built, so deploy again after changing them.
 
-## Privacy and safety
+## Privacy, and what it cannot do
 
-- The API key is read only on the server and is never sent to the browser.
-- There are no accounts and no database. The memory book, your own worlds, your recordings and a lent voice are kept in your browser, and nowhere else.
-- What you send to someone travels in the link or the file itself. The book, its notes and the names are in the part of the link after `#`, which browsers never pass on to a server. WhatsApp carries it, so whoever has the link can read it.
-- Links and files from other people are checked against a strict shape before anything in them is used.
-- Recordings, answers, notes, wishes, pages and drawings go through our server to Sarvam to be processed. Our server does not save them. Sarvam's own terms apply to what it receives.
-- When you talk to somebody on a page, your voice goes from your browser straight to Sarvam Voice Agents, with the title and what you have read so far. No name goes with it. Sarvam keeps recordings and transcripts of such talks for as long as the owner of the agents has set.
-- Whoever answers is an AI voice, and the screen says so. They are told never to ask for anything private, to stay fit for a family, and to say plainly that they are an AI if asked.
-- A lent voice is never saved at Sarvam as a voice. The sample goes with each line that is spoken, and only with a permit our server signed after hearing its owner agree. The permit fits that one sample and runs out after 90 days.
-- The consent check hears words. It cannot tell whether the person speaking is who they say they are.
-- Word files are opened in the browser. Only the part you are reading, and the part after it, is sent. A PDF is sent three pages at a time, as you read on.
-- The librarian can only open books from gutenberg.org and wikisource.org. A Gutenberg file that says it is still under copyright is refused.
-- To slow down abuse, the server keeps recent request times by IP address, in memory only.
-- Every world you make says what AI did in it, while you read and again at the end. For a page: "Made by AI from your page. Check with your book." For a drawing: "The drawing is yours. AI made up what happens in it."
-- Prism turns down pages that are unreadable or not suitable for a ten-year-old. That is a model's judgement, not a guarantee.
+- There are no accounts and no database. Your books, recordings and notes stay in your browser. Links you send carry the book after the `#`, which browsers never pass on to a server.
+- The API key stays on the server. Recordings and pages go through it to Sarvam, and it saves none of them.
+- Whoever answers in a book is an AI voice, and the screen says so. A voice is only cloned after its owner agreed aloud.
+- It needs a laptop. On a phone you can watch the film, and read a book somebody sent you.
+- We have not tested it with learners, so we do not claim that it improves memory. Following a reader was tested with AI voices, not with people.
+- The translations were made by AI and corrected by hand where we could see a mistake. No native speaker has checked them.
 
-## Honest limits
-
-- **Laptop only.** Narrower windows show a short notice, or the words of a book that was sent. On a slow machine it lowers the sharpness of the painting first, then the number of letters. Without a graphics card, the finished pictures stand still and fade in as you read.
-- **We have not shown that it improves memory.** It uses active recall and spaced review. We have not tested its effect on learners.
-- **Scoring can be wrong.** It is a model's judgement against one short English fact per part.
-- **Following a reader was tested with AI voices.** In Hindi and English the page stayed two to four words from the voice on average. The worst moment was thirteen words, in a fast Hindi stretch. We have not measured it with people, accents or a noisy room.
-- **Sending was tested between browsers, not between phones.** We have not checked what WhatsApp does to a file. If it changes one, SMRITI can still write the recording down again.
-- **Translations were made by AI,** including the books in the four languages that are written out in full, and the buttons. We corrected what we could see was wrong. Native speakers have not checked them.
-- **Minutes of reading are an estimate.** They are worked out from the number of words, at 130 a minute, so a fast reader gets a little more than the clock would give.
-- **A lent voice is an imitation.** Sarvam's voice cloning is in beta. We tested it with AI voices standing in for a parent.
-- **The request limiter is per server instance:** 700 requests in 10 minutes for each address. It slows abuse down. It is not a hard cap across a whole deployment.
-- **A retelling can last up to 100 seconds,** a book you tell up to 200, a note up to 28, and a book you read aloud up to ten minutes. Then the microphone stops.
-- **Everything stays in one browser.** Clear its data and it is gone. The shelf holds twenty books of your own, and each few pages of a long one count as a book.
-- **Books made from a page look simpler** than the built-in ones. The model picks emoji for each part. Some of them become figures we painted for our own books, and the rest are emoji redrawn in letters. It also picks what each of them does, from eleven movements, and is sometimes wrong.
-- **A talk lasts three minutes at most,** four people can talk at the same time, and there are about thirty talks a day for everybody together, because each is paid for by the minute. We tested it with AI voices asking the questions, in four languages. If somebody is asked for the ending, they say that you must read on. Nobody on a page can know the book better than the model does, and it may still get something wrong.
-- **The librarian takes ten to twenty seconds,** and knows only what is free. If you ask for a book that is not, it offers its closest free relatives. It can miss a good one.
-- **What happens in the built-in books was staged by hand,** with AI, passage by passage. The scenes are not generated while you read.
-- **The classics are retellings,** written with AI, in about 430 words each. The originals are out of copyright in India and free to read.
+The full lists: [privacy and safety](docs/privacy.md), [honest limits](docs/limits.md).
 
 ## Project layout
 

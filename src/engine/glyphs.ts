@@ -34,6 +34,9 @@ export const GLYPH_COUNT = LETTERS.length;
 export const FIRST_LETTER = FORMULAS.length;
 export const ATLAS_SIDE = SIDE;
 
+/** Lets the page answer whoever presses something, in the middle of long work. */
+export const breath = () => new Promise((go) => setTimeout(go));
+
 export async function makeAtlas(fonts: Fonts): Promise<THREE.CanvasTexture> {
   await Promise.all(
     [...new Set(LETTERS.map((l) => l.script))].map((s) =>
@@ -45,7 +48,8 @@ export async function makeAtlas(fonts: Fonts): Promise<THREE.CanvasTexture> {
   const g = canvas.getContext("2d")!;
   g.fillStyle = g.strokeStyle = "#fff";
   g.lineJoin = "round";
-  LETTERS.forEach(({ char, script }, i) => {
+  for (const [i, { char, script }] of LETTERS.entries()) {
+    if (i % 40 === 0) await breath();
     let px = 66;
     g.font = `${px}px ${fonts[script]}`;
     const m = g.measureText(char);
@@ -60,7 +64,7 @@ export async function makeAtlas(fonts: Fonts): Promise<THREE.CanvasTexture> {
     g.lineWidth = 2.6;
     g.strokeText(char, x, y);
     g.fillText(char, x, y);
-  });
+  }
   const t = new THREE.CanvasTexture(canvas);
   t.flipY = false;
   t.generateMipmaps = true;

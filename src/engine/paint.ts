@@ -107,6 +107,7 @@ export type Mark = {
   thing?: number;
 };
 
+export type Box = [number, number, number, number];
 export type Buffers = {
   count: number;
   home: Float32Array;
@@ -115,8 +116,8 @@ export type Buffers = {
   flow: Float32Array;
   /** The thing each letter belongs to, and when in its painting it comes, from 0 to 1. */
   cue: Float32Array;
-  /** With the middle of each thing and its size from there, in units of the stage, and the point it turns around, which lies as deep as it does. */
-  things: (Thing & { x: number; y: number; far: number; pivot: [number, number] })[];
+  /** With the middle of each thing, its size from there and its edges (left, bottom, right, top), in units of the stage, and the point it turns around, which lies as deep as it does. */
+  things: (Thing & { x: number; y: number; far: number; box: Box; pivot: [number, number] })[];
   rooms: Room[];
   /** Middle of each part, in sheet pixels, how far its furthest letter is, and how far most of them are. */
   centers: { x: number; y: number; reach: number; spread: number }[];
@@ -216,7 +217,7 @@ export class Sheet {
     const flow = new Float32Array(n * 4);
     const cue = new Float32Array(n * 2);
     const box = Array.from({ length: PARTS }, () => ({ x: 0, y: 0, n: 0 }));
-    const { middles, far, turnOf } = this.sequence();
+    const { middles, far, edges, turnOf } = this.sequence();
     order.forEach((id, i) => {
       const m = this.marks[id];
       const z = m.z ?? 0;
@@ -249,15 +250,17 @@ export class Sheet {
     const things = this.things.map((t, i) => {
       const [x, y] = place(middles[i].x, middles[i].y);
       const { depth } = middles[i];
-      return { ...t, x, y, far: far[i] / 100, pivot: [x * depth, y * depth] as [number, number] };
+      const [left, top, right, bottom] = edges[i];
+      return { ...t, x, y, far: far[i] / 100, box: [...place(left, bottom), ...place(right, top)] as Box, pivot: [x * depth, y * depth] as [number, number] };
     });
     return { count: n, home, look, misc, flow, cue, things, rooms: this.rooms, centers };
   }
 
-  /** The middle and size of each thing, and the order in which the rest of each part is painted. */
+  /** The middle, the size and the edges of each thing, and the order in which the rest of each part is painted. */
   private sequence() {
     const middles = this.things.map(() => ({ x: 0, y: 0, n: 0, depth: 0 }));
     const far = this.things.map(() => 1);
+    const edges = middles.map((): Box => [Infinity, Infinity, -Infinity, -Infinity]);
     const rest: number[][] = Array.from({ length: PARTS }, () => []);
     this.marks.forEach((m, id) => {
       const thing = Math.floor(m.thing ?? m.part);
@@ -272,10 +275,12 @@ export class Sheet {
     for (const m of this.marks) {
       const thing = Math.floor(m.thing ?? m.part);
       far[thing] = Math.max(far[thing], Math.hypot(m.x - middles[thing].x, m.y - middles[thing].y));
+      const e = edges[thing];
+      [e[0], e[1], e[2], e[3]] = [Math.min(e[0], m.x), Math.min(e[1], m.y), Math.max(e[2], m.x), Math.max(e[3], m.y)];
     }
     const turnOf = new Float32Array(this.marks.length).fill(1);
     for (const ids of rest) ids.forEach((id, k) => (turnOf[id] = k / ids.length));
-    return { middles, far, turnOf };
+    return { middles, far, edges, turnOf };
   }
 }
 

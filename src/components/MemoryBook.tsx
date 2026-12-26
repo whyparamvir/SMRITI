@@ -83,13 +83,14 @@ function Person({ reader, v, d }: { reader: Reader; v: View; d: Director }) {
         <NameLine t={t} reader={reader} rename={d.rename} />
         <p>
           {worlds === 0
-            ? t("Nothing here yet. Read a book, then try its memory mode.")
+            ? t("Nothing here yet. Read a book, then press Memorize.")
             : worlds === 1
               ? t("Keeps one book alive.")
               : t("Keeps {n} books alive.", { n: worlds })}{" "}
           {days > 1 && t("Has come back {n} days in a row.", { n: days })}
         </p>
       </header>
+      {worlds === 0 && <Act main name="read" label={t("Choose a book")} onClick={d.goHome} />}
       <ol className="tellings">
         {latest.map((told) => (
           <Entry key={told.id} t={t} title={titleIn({ id: told.world, title: told.title }, v.lang)} telling={told} times={tellings.filter((o) => o.world === told.world).length} due={dueText(t, v.memories[told.world], v.now)}>
