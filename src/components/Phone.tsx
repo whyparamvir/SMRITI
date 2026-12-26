@@ -45,7 +45,7 @@ export function Phone() {
       </p>
       <h1>SMRITI</h1>
       <p className="line">Books you watch as you read.</p>
-      <video src="/demo.mp4" poster="/still/film.webp" preload="none" controls playsInline aria-label="A film about SMRITI, 90 seconds long" />
+      <video src="/demo.mp4" poster="/still/film.webp" preload="none" controls playsInline aria-label="A film about SMRITI, a little over two minutes long" />
       <p className="quiet">The books themselves need a wider window. Open SMRITI on a laptop.</p>
     </main>
   );

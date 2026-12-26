@@ -10,7 +10,7 @@
 
 “Read more books” is a promise many of us make every New Year. Then the evening goes to a screen that moves, and of the book we did finish, little is left by spring. So SMRITI makes the book move while you read it, and has you tell it back afterwards. Think of Netflix, for books: you read in your own language, and you watch what you read.
 
-**[Open it on a laptop](https://smriti-ten-pi.vercel.app/)**, or watch the film: everything it can do, in 90 seconds, with sound and subtitles.
+**[Open it on a laptop](https://smriti-ten-pi.vercel.app/)**, or watch the film: everything it can do and why, in a little over two minutes, with sound and subtitles.
 
 [![Watch the film. The word Smriti in Devanagari, before a tree in a globe of letters](docs/screens/watch.jpg)](https://smriti-ten-pi.vercel.app/demo.mp4)
 
