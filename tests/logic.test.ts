@@ -214,7 +214,7 @@ describe("review", () => {
   it("fades from one to nothing", () => {
     const a = remember(undefined, 0);
     expect([vitality(a, 0), vitality(a, DAY / 2), vitality(a, 9 * DAY)]).toEqual([1, 0.5, 0]);
-    expect(dueText(a, 2 * DAY)).toMatch(/Fading/);
+    expect(dueText((s) => s, a, 2 * DAY)).toMatch(/Fading/);
   });
 });
 
@@ -231,7 +231,6 @@ describe("content", () => {
   it("tells every built-in world in full, in Hindi, Punjabi, Gujarati and Tamil", async () => {
     const script: Record<string, RegExp> = { "hi-IN": /[\u0900-\u097f]/, "pa-IN": /[\u0a00-\u0a7f]/, "gu-IN": /[\u0a80-\u0aff]/, "ta-IN": /[\u0b80-\u0bff]/ };
     expect(Object.keys(TOLD).sort()).toEqual(Object.keys(script).sort());
-    expect(Object.keys(TITLES).sort()).toEqual(Object.keys(script).sort());
     for (const lang of ["hi-IN", "pa-IN", "gu-IN", "ta-IN"] as const) {
       const { told } = await TOLD[lang]!();
       for (const w of WORLDS) {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
 import { PAGE_MIN } from "@/lib/page-limits";
+import { sayIn, type Say } from "@/lib/say";
 import { Act, Icon } from "./Icon";
 import { Orb } from "./Orb";
 
@@ -24,6 +25,7 @@ export function Make({ v, d }: { v: View; d: Director }) {
   const page = useRef<HTMLTextAreaElement>(null);
   const n = v.draft.trim().length;
   const busy = v.thinking || v.telling;
+  const t = sayIn(v.lang);
   const ways = !v.writing && !v.thinking && v.book === 0;
 
   // While a story is told, the newest words stay in sight.
@@ -50,6 +52,7 @@ export function Make({ v, d }: { v: View; d: Director }) {
       <>
         {choose}
         <Camera
+          t={t}
           close={() => setCamera(false)}
           open={() => file.current?.click()}
           take={(photo) => {
@@ -85,56 +88,56 @@ export function Make({ v, d }: { v: View; d: Director }) {
       }}
     >
       {choose}
-      <h2>Make your own book</h2>
+      <h2>{t("Make your own book")}</h2>
       <Notice v={v} />
       {ways && (
         <>
-          <p>Bring a story, or a book you already have. It becomes a painted book that you can read, hear and share.</p>
+          {!v.notice && <p>{t("Bring a story, or a book you already have. It becomes a painted book that you can read, hear and share.")}</p>}
           <ul className="ways">
             {WAYS.map(({ name, icon, about }) => (
               <li key={name}>
                 <button type="button" data-way={name} onClick={begin[name]}>
                   <Icon name={icon} />
-                  <strong>{name}</strong>
-                  <small>{name === "Write" && n > 0 ? "Go on where you stopped" : about}</small>
+                  <strong>{t(name)}</strong>
+                  <small>{t(name === "Write" && n > 0 ? "Go on where you stopped" : about)}</small>
                 </button>
               </li>
             ))}
           </ul>
-          <Act plain name="camera" label="Or hold a page up to the camera" onClick={() => setCamera(true)} />
+          <Act plain name="camera" label={t("Or hold a page up to the camera")} onClick={() => setCamera(true)} />
         </>
       )}
-      {v.book > 0 && <StartAt pages={v.book} busy={v.thinking} read={(p) => void d.readFrom(p)} />}
+      {v.book > 0 && <StartAt t={t} pages={v.book} busy={v.thinking} read={(p) => void d.readFrom(p)} />}
       {v.telling && (
-        <Orb on start={() => {}} stop={() => void d.endStory()} label="Record">
-          Listening
-          <small>Tap when it ends</small>
+        <Orb on start={() => {}} stop={() => void d.endStory()} label={t("Stop")}>
+          {t("Listening")}
+          <small>{t("Tap when it ends")}</small>
         </Orb>
       )}
       {v.writing && (
         <textarea
           ref={page}
-          aria-label="The words of your book"
+          aria-label={t("The words of your book")}
           autoFocus={!v.telling}
           value={v.draft}
           readOnly={busy}
           onChange={(e) => d.write(e.target.value)}
-          placeholder={v.telling ? "Go on" : "Write or paste it here"}
+          placeholder={t(v.telling ? "Go on" : "Write or paste it here")}
         />
       )}
       {v.thinking && (
         <p className="busy" role="status">
-          {v.doing}
+          {t(v.doing)}
         </p>
       )}
       {v.writing && !busy && n >= PAGE_MIN && (
         <div className="acts">
-          <Act main submit name="read" label="Make it a book" />
-          {v.told && <Act name="again" label="Record again" onClick={() => void d.tellStory()} />}
+          <Act main submit name="read" label={t("Make it a book")} />
+          {v.told && <Act name="again" label={t("Record again")} onClick={() => void d.tellStory()} />}
         </div>
       )}
-      {v.writing && !busy && n > 0 && n < PAGE_MIN && <p className="quiet">A few sentences more</p>}
-      {!busy && v.book === 0 && <p className="quiet">{v.writing && v.told ? "Told in the voice of this recording. It stays in this browser." : "Read by Sarvam AI, kept only in this browser."}</p>}
+      {v.writing && !busy && n > 0 && n < PAGE_MIN && <p className="quiet">{t("A few sentences more")}</p>}
+      {!busy && v.book === 0 && <p className="quiet">{t(v.writing && v.told ? "Told in the voice of this recording. It stays in this browser." : "Read by Sarvam AI, kept only in this browser.")}</p>}
     </form>
   );
 }
@@ -143,17 +146,17 @@ export function Make({ v, d }: { v: View; d: Director }) {
 export const Notice = ({ v }: { v: View }) =>
   v.notice && (
     <p className="notice" role="alert">
-      {v.notice}
+      {sayIn(v.lang)(v.notice)}
     </p>
   );
 
-function StartAt({ pages, busy, read }: { pages: number; busy: boolean; read: (page: number) => void }) {
+function StartAt({ t, pages, busy, read }: { t: Say; pages: number; busy: boolean; read: (page: number) => void }) {
   const [page, setPage] = useState("1");
   if (busy) return null;
   return (
     <>
       <label className="line">
-        {pages} pages. Start at page{" "}
+        {t("{n} pages. Start at page", { n: pages })}{" "}
         <input
           type="number"
           min={1}
@@ -169,13 +172,13 @@ function StartAt({ pages, busy, read }: { pages: number; busy: boolean; read: (p
         />
       </label>
       <div className="acts">
-        <Act main name="read" label="Open" onClick={() => read(Number(page))} />
+        <Act main name="read" label={t("Open")} onClick={() => read(Number(page))} />
       </div>
     </>
   );
 }
 
-function Camera({ take, close, open }: { take: (photo: Blob) => void; close: () => void; open: () => void }) {
+function Camera({ t, take, close, open }: { t: Say; take: (photo: Blob) => void; close: () => void; open: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<"opening" | "on" | "none">("opening");
   /** Both hands hold the page, so the picture is taken three breaths later. */
@@ -219,21 +222,21 @@ function Camera({ take, close, open }: { take: (photo: Blob) => void; close: () 
   if (state === "none")
     return (
       <section className="make">
-        <h2>I can’t find a camera</h2>
+        <h2>{t("I can’t find a camera")}</h2>
         <div className="acts">
-          <Act main name="file" label="Open a photo" onClick={open} />
-          <Act name="back" label="Back" onClick={close} />
+          <Act main name="file" label={t("Open a photo")} onClick={open} />
+          <Act name="back" label={t("Back")} onClick={close} />
         </div>
       </section>
     );
   return (
     <section className="camera">
       <div>
-        <h2>Hold it up</h2>
-        <p>Fill the frame, in good light.</p>
+        <h2>{t("Hold it up")}</h2>
+        <p>{t("Fill the frame, in good light.")}</p>
         <div className="acts">
-          <Act main name="camera" label="Take it" disabled={state !== "on" || count > 0} onClick={() => setCount(3)} />
-          <Act name="back" label="Back" onClick={close} />
+          <Act main name="camera" label={t("Take it")} disabled={state !== "on" || count > 0} onClick={() => setCount(3)} />
+          <Act name="back" label={t("Back")} onClick={close} />
         </div>
       </div>
       <figure>
@@ -255,24 +258,25 @@ export function Lend({ v, d }: { v: View; d: Director }) {
   const [hindi, setHindi] = useState(v.lang === "hi-IN");
   const line = LINES[hindi ? 1 : 0];
   const reading = v.lending === "recording";
+  const t = sayIn(v.lang);
   return (
     <section className="make lend" data-reading={reading ? "" : undefined}>
-      <h2>Lend your voice</h2>
-      <p>Read this line aloud. Then every book can be read in your voice.</p>
+      <h2>{t("Lend your voice")}</h2>
+      <p>{t("Read this line aloud. Then every book can be read in your voice.")}</p>
       <blockquote lang={line.lang}>{line.text}</blockquote>
       {v.lending === "checking" ? (
         <p className="busy" role="status">
-          Learning your voice
+          {t("Learning your voice")}
         </p>
       ) : (
-        <Orb on={reading} start={() => void d.startSample()} stop={() => void d.endSample()} label="Read the line aloud">
-          {reading ? "Listening" : "Read the line"}
-          <small>{reading ? "Tap at the end" : "about ten seconds"}</small>
+        <Orb on={reading} start={() => void d.startSample()} stop={() => void d.endSample()} label={t(reading ? "Stop" : "Read the line aloud")}>
+          {t(reading ? "Listening" : "Read the line")}
+          <small>{t(reading ? "Tap at the end" : "about ten seconds")}</small>
         </Orb>
       )}
       <Notice v={v} />
       <p className="quiet">
-        For grown-ups, and only your own voice. It stays in this browser, goes to Sarvam only when a line is spoken, and you can delete it.{" "}
+        {t("For grown-ups, and only your own voice. It stays in this browser, goes to Sarvam only when a line is spoken, and you can delete it.")}{" "}
         <button type="button" className="link" onClick={() => setHindi(!hindi)} disabled={v.lending !== "no"}>
           {hindi ? "English" : "हिन्दी"}
         </button>

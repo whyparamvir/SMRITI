@@ -74,7 +74,7 @@ export function skyScene(worlds: Emblem[]): Buffers {
 export function shelfScene(): Buffers {
   const s = night();
   const wide = 860;
-  const at = (r: number, a: number): [number, number] => [1330 + Math.cos(a) * r, 1010 + Math.sin(a) * r];
+  const at = (r: number, a: number): [number, number] => [1190 + Math.cos(a) * r, 1040 + Math.sin(a) * r];
   /** Only its upper half can be seen. */
   const ring = (r: number) => (t: number) => at(r, Math.PI * (1 + t));
   for (let r = wide - 9, k = 0; r > 180; r -= 12 + k++ * 0.35) strand(s, ring(r), { part: 0, c: ramp("#2c3f84", "#3a4f97", "#93a4da"), n: Math.round(r / 4.6), size: [12, 17], z: -1.6, alpha: 0.18 + 0.4 * (r / wide) ** 5 });

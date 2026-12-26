@@ -8,36 +8,40 @@ import { FURTHEST_DAYS } from "@/lib/journal";
 import { tagOf } from "@/lib/language";
 import { shareRead } from "@/lib/progress";
 import { DAY, vitality } from "@/lib/review";
+import { sayIn } from "@/lib/say";
 import { titleIn } from "@/lib/translations";
 import type { World } from "@/lib/types";
 import { FIRST_BOOK, WORLDS } from "@/lib/worlds";
 import { Act, Icon, type IconName } from "./Icon";
 import { WAYS } from "./Make";
+import { Week } from "./Week";
 
 export function Title({ v, d }: { v: View; d: Director }) {
   const world = v.worlds[v.focus];
   const fading = v.memories[world.id]?.due <= v.now;
+  const t = sayIn(v.lang);
   return (
     <section className="title">
       <h1>
         <span lang="sa">स्मृति</span>
         <small>SMRITI</small>
       </h1>
-      <p className="line">Books you watch as you read.</p>
-      <p>{fading ? `“${world.title}” is fading. Tell it once more.` : "Read a classic aloud, or bring your own book, and every scene paints itself."}</p>
+      <p className="line">{t("Books you watch as you read.")}</p>
+      <p>{fading ? t("“{title}” is fading. Tell it once more.", { title: titleIn(world, v.lang) }) : t("Read a classic aloud, or bring your own book, and every scene paints itself.")}</p>
       {v.ready ? (
         <div className="acts">
-          <Act main label={fading ? "Bring it back" : "Enter"} onClick={d.begin} />
-          <Act name="play" label="Watch it happen" onClick={() => void d.watch()} />
+          <Act main label={t(fading ? "Bring it back" : "Enter")} onClick={d.begin} />
+          <Act name="play" label={t("Watch it happen")} onClick={() => void d.watch()} />
         </div>
       ) : (
-        <p className="busy">Gathering the letters</p>
+        <p className="busy">{t("Gathering the letters")}</p>
       )}
-      {v.calm && (
+      {v.still && <p className="quiet">{t("This browser cannot move paintings, so the pictures stand still. Everything else works.")}</p>}
+      {v.calm && !v.still && (
         <p className="quiet">
-          Your computer asks for less motion, so the pictures stay calm.{" "}
+          {t("Your computer asks for less motion, so the pictures stay calm.")}{" "}
           <button className="link" onClick={d.toggleMotion}>
-            Show all of it
+            {t("Show all of it")}
           </button>
         </p>
       )}
@@ -107,25 +111,20 @@ export function Home({ v, d }: { v: View; d: Director }) {
   const find = v.shelf === "All" || v.shelf === "Classics";
   const make = v.shelf !== "Classics";
   const left = ROW - ((books.length + (find && make ? 1 : 0)) % ROW);
+  const t = sayIn(v.lang);
   return (
     <section className="home">
-      <h2>What will you read?</h2>
+      <h2>{t("What will you read?")}</h2>
       <header>
-        <div role="group" aria-label="Which books">
+        <div role="group" aria-label={t("Which books")}>
           {SHELVES.map((s) => (
             <button key={s} aria-pressed={s === v.shelf} onClick={() => d.arrange(s)}>
-              {s}
+              {t(s)}
             </button>
           ))}
         </div>
-        {Object.keys(v.memories).length > 0 && (
-          <label className="ahead">
-            <Icon name="ahead" />
-            <input type="range" aria-label="Look ahead, in days" min={0} max={FURTHEST_DAYS} value={v.ahead} onChange={(e) => d.lookAhead(Number(e.target.value))} />
-            <output>{v.ahead === 0 ? "Today" : v.ahead === 1 ? "Tomorrow" : `In ${v.ahead} days`}</output>
-          </label>
-        )}
       </header>
+      <Week v={v} d={d} />
       <div className="covers" key={v.shelf}>
         {books
           .sort((a, b) => last(b) - last(a))
@@ -133,29 +132,36 @@ export function Home({ v, d }: { v: View; d: Director }) {
             <Card key={w.id} v={v} d={d} world={w} />
           ))}
         {find && (
-          <Door label="Find any classic" about="Describe the story you want, and get a real book." wide={make ? 1 : left} disabled={v.moving} onClick={d.openLibrary}>
+          <Door label={t("Find any classic")} about={t("Describe the story you want, and get a real book.")} wide={make ? 1 : left} disabled={v.moving} onClick={d.openLibrary}>
             <Icon name="search" />
           </Door>
         )}
         {make && (
-          <Door label="Make your own book" about="Your story, your PDF or your voice becomes a painted book." wide={left} disabled={v.moving} onClick={d.openMake}>
+          <Door label={t("Make your own book")} about={t("Your story, your PDF or your voice becomes a painted book.")} wide={left} disabled={v.moving} onClick={d.openMake}>
             {WAYS.map(({ name, icon }) => (
               <small key={name}>
                 <Icon name={icon} />
-                <em>{name}</em>
+                <em>{t(name)}</em>
               </small>
             ))}
           </Door>
         )}
       </div>
       <section className="every">
-        <h3>In every book</h3>
+        <h3>{t("In every book")}</h3>
+        {Object.keys(v.memories).length > 0 && (
+          <label className="ahead">
+            <Icon name="ahead" />
+            <input type="range" aria-label={t("Look ahead, in days")} min={0} max={FURTHEST_DAYS} value={v.ahead} onChange={(e) => d.lookAhead(Number(e.target.value))} />
+            <output>{v.ahead === 0 ? t("Today") : v.ahead === 1 ? t("Tomorrow") : t("In {n} days", { n: v.ahead })}</output>
+          </label>
+        )}
         <ul>
           {EVERY.filter((e) => e.icon !== "chat" || v.canTalk).map(({ icon, name, about }) => (
             <li key={name}>
               <Icon name={icon} />
-              <strong>{name}</strong>
-              <p>{about}</p>
+              <strong>{t(name)}</strong>
+              <p>{t(about)}</p>
             </li>
           ))}
         </ul>

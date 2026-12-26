@@ -4,7 +4,9 @@ import { forgetReader, memoriesOf, newReader, record, writeJournal, type Journal
 import type { Cover } from "@/lib/covers";
 import { withNotes, type Notes } from "@/lib/notes";
 import { finished, readProgress, saveProgress, without, type Progress } from "@/lib/progress";
+import { haveRead, readResolution, saveResolution, type Resolution } from "@/lib/resolution";
 import { DAY, vitality } from "@/lib/review";
+import { learn } from "@/lib/say";
 import { store } from "@/lib/store";
 import { vault } from "@/lib/vault";
 import type { Lang, World } from "@/lib/types";
@@ -27,6 +29,8 @@ export abstract class Keeper {
   protected view: View = FIRST;
   private watchers = new Set<() => void>();
   stage: Stage | null = null;
+  /** Paints covers where the stage would be too slow. */
+  protected painter: Stage | null = null;
   readonly sound = new Sound();
   protected opening = false;
 
@@ -56,6 +60,16 @@ export abstract class Keeper {
   private keepProgress(progress: Progress) {
     saveProgress(this.view.journal.reader, progress);
     this.set({ progress });
+  }
+
+  private keepResolution(resolution: Resolution) {
+    saveResolution(this.view.journal.reader, resolution);
+    this.set({ resolution });
+  }
+  resolve = (minutes: number) => this.keepResolution({ ...this.view.resolution, minutes });
+  /** So many words were read just now: aloud, in silence, or by the narrator. */
+  protected count(words: number) {
+    if (words > 0 && !this.view.demo) this.keepResolution(haveRead(this.view.resolution, words, Date.now()));
   }
 
   /** How loud the reader is: the letters stir, and the orb opens. */
@@ -103,7 +117,17 @@ export abstract class Keeper {
     return due.length ? worlds.indexOf(due[0]) : 0;
   }
 
-  setLang = (lang: Lang) => this.set({ lang });
+  /** Everything on the screen changes to this language, and stays in it. */
+  setLang = async (lang: Lang) => {
+    store.set("lang.v1", lang);
+    await this.speakIn(lang);
+  };
+  protected async speakIn(lang: Lang) {
+    // Without its words the books still change, and the rest stays in English.
+    await learn(lang).catch(() => {});
+    document.documentElement.lang = lang.slice(0, 2).replace("od", "or");
+    this.set({ lang });
+  }
 
   toggleMute = () => {
     this.sound.mute(!this.view.muted);
@@ -140,7 +164,7 @@ export abstract class Keeper {
   /** A world of the reader's own gets a cover once, and keeps it. */
   protected async paintCover(world: World) {
     const key = `cover:${world.id}`;
-    const kept = (await vault.get<{ picture: Blob; looks: Cover["looks"] }>(key)) ?? (await this.stage?.cover(world));
+    const kept = (await vault.get<{ picture: Blob; looks: Cover["looks"] }>(key)) ?? (await (this.stage ?? this.painter)?.cover(world));
     if (!kept) return;
     void vault.put(key, kept);
     this.set({ covers: { ...this.view.covers, [world.id]: { src: URL.createObjectURL(kept.picture), looks: kept.looks } } });
@@ -169,7 +193,7 @@ export abstract class Keeper {
 
   protected keepJournal(journal: Journal) {
     writeJournal(journal);
-    this.set({ journal, memories: memoriesOf(journal, journal.reader), progress: readProgress(journal.reader) });
+    this.set({ journal, memories: memoriesOf(journal, journal.reader), progress: readProgress(journal.reader), resolution: readResolution(journal.reader) });
     this.stage?.setVital(this.vital());
   }
 

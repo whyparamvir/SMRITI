@@ -89,7 +89,7 @@ export abstract class Library extends Maker {
       const page = onePage(text);
       const world = await makeWorld(page.text);
       if (visit !== this.visit) return;
-      const note = `${/wikisource/.test(book.address) ? "From Wikisource, the free library." : "An old book that belongs to everybody."} AI chose the pictures.`;
+      const note = /wikisource/.test(book.address) ? "From Wikisource, the free library. AI chose the pictures." : "An old book that belongs to everybody. AI chose the pictures.";
       const volume: Volume = { title, author, note, part: 1 };
       Object.assign(world, nameOf(volume));
       const rest = { text: page.rest, book: volume };

@@ -7,6 +7,7 @@ import type { View } from "@/engine/view";
 import { asked, ownWords } from "@/lib/game";
 import { nameOf, tellingsOf } from "@/lib/journal";
 import { dueText } from "@/lib/review";
+import { sayIn } from "@/lib/say";
 import { LANGS, type Lang } from "@/lib/types";
 import { Cover } from "./Cover";
 import { Home, Title } from "./Home";
@@ -18,6 +19,7 @@ import { Phone } from "./Phone";
 import { Heard, Onward, Read, Vanish } from "./Read";
 import { Remember } from "./Remember";
 import { Arrived, Send } from "./Send";
+import { Still } from "./Still";
 
 const WIDE = "(min-width: 900px)";
 const watchWidth = (f: () => void) => {
@@ -69,15 +71,16 @@ function Laptop({ fonts, canTalk }: Props) {
   }, [director]);
 
   const { screen } = v;
+  const t = sayIn(v.lang);
   const phase = screen === "world" ? v.game.phase : undefined;
   // Ink on paper, until the whole sheet has its colour back.
   const paper = !v.leaving && (screen === "book" || (!!phase && (phase !== "alive" || v.landing)));
   return (
-    <main className="stage" data-ground={paper ? "paper" : "paint"} data-screen={screen} data-phase={phase} data-leaving={v.leaving ? "" : undefined} data-calm={v.calm ? "" : undefined}>
-      <canvas ref={canvas} aria-hidden="true" />
+    <main className="stage" lang={v.lang.slice(0, 2).replace("od", "or")} data-ground={paper ? "paper" : "paint"} data-screen={screen} data-phase={phase} data-leaving={v.leaving ? "" : undefined} data-calm={v.calm ? "" : undefined}>
+      {v.still ? <Still v={v} /> : <canvas ref={canvas} aria-hidden="true" />}
       {v.failed ? (
         <p className="failed" role="alert">
-          SMRITI needs WebGL to paint its worlds. Try Chrome or Edge, with hardware acceleration switched on.
+          {t("Something went wrong while opening the books. Load the page again, in Chrome or Edge.")}
         </p>
       ) : (
         screen === "title" && <Title v={v} d={director} />
@@ -106,6 +109,7 @@ function Laptop({ fonts, canTalk }: Props) {
 
 function Corner({ v, d }: { v: View; d: Director }) {
   const menu = v.screen === "home" || v.screen === "cover";
+  const t = sayIn(v.lang);
   return (
     <nav className="corner">
       {v.screen === "home" ? (
@@ -113,15 +117,15 @@ function Corner({ v, d }: { v: View; d: Director }) {
           स्मृति
         </b>
       ) : (
-        v.screen !== "title" && <Act quiet name="back" label="Back" onClick={d.back} />
+        v.screen !== "title" && <Act quiet name="back" label={t("Back")} onClick={d.back} />
       )}
-      {v.demo && <span className="tag">Demonstration, with Sarvam Bulbul voices</span>}
+      {v.demo && <span className="tag">{t("Demonstration, with Sarvam Bulbul voices")}</span>}
       <div>
         {menu && <Choices v={v} d={d} />}
-        {v.screen === "world" && v.game.phase === "read" && !v.demo && <Act quiet name="chapters" label="Chapters" onClick={() => void d.leave("cover")} />}
-        {v.asksCalm && <Act quiet name={v.calm ? "still" : "motion"} label={v.calm ? "Less motion" : "All motion"} onClick={d.toggleMotion} />}
-        {v.screen === "home" && <Act quiet name="journal" label="Memory book" onClick={d.openBook} />}
-        <Act quiet name={v.muted ? "silent" : "sound"} label={v.muted ? "Sound off" : "Sound on"} pressed={v.muted} onClick={d.toggleMute} />
+        {v.screen === "world" && v.game.phase === "read" && !v.demo && <Act quiet name="chapters" label={t("Chapters")} onClick={() => void d.leave("cover")} />}
+        {v.asksCalm && <Act quiet name={v.calm ? "still" : "motion"} label={t(v.calm ? "Less motion" : "All motion")} onClick={d.toggleMotion} />}
+        {v.screen === "home" && <Act quiet name="journal" label={t("Memory book")} onClick={d.openBook} />}
+        <Act quiet name={v.muted ? "silent" : "sound"} label={t(v.muted ? "Sound off" : "Sound on")} pressed={v.muted} onClick={d.toggleMute} />
       </div>
     </nav>
   );
@@ -129,28 +133,29 @@ function Corner({ v, d }: { v: View; d: Director }) {
 
 /** Who reads, in which language, and in whose voice. */
 function Choices({ v, d }: { v: View; d: Director }) {
+  const t = sayIn(v.lang);
   return (
     <>
       {v.journal.readers.length > 1 && (
-        <select aria-label="Who is reading" value={v.journal.reader} onChange={(e) => d.choose(e.target.value)}>
+        <select aria-label={t("Who is reading")} value={v.journal.reader} onChange={(e) => d.choose(e.target.value)}>
           {v.journal.readers.map((r) => (
             <option key={r.id} value={r.id}>
-              {nameOf(r)}
+              {t(nameOf(r))}
             </option>
           ))}
         </select>
       )}
-      <select aria-label="Language" value={v.lang} onChange={(e) => d.setLang(e.target.value as Lang)}>
+      <select aria-label={t("Language")} value={v.lang} onChange={(e) => d.setLang(e.target.value as Lang)}>
         {LANGS.map((l) => (
           <option key={l.code} value={l.code}>
             {l.own}
           </option>
         ))}
       </select>
-      <select aria-label="Who reads aloud" value={v.teller} onChange={(e) => (e.target.value === "back" ? void d.takeBackVoice() : d.setTeller(e.target.value as View["teller"]))}>
-        <option value="bulbul">Narrator</option>
-        <option value="mine">Your voice</option>
-        {v.lent && <option value="back">Delete your voice</option>}
+      <select aria-label={t("Who reads aloud")} value={v.teller} onChange={(e) => (e.target.value === "back" ? void d.takeBackVoice() : d.setTeller(e.target.value as View["teller"]))}>
+        <option value="bulbul">{t("Narrator")}</option>
+        <option value="mine">{t("Your voice")}</option>
+        {v.lent && <option value="back">{t("Delete your voice")}</option>}
       </select>
     </>
   );
@@ -160,18 +165,19 @@ function Alive({ v, d }: { v: View; d: Director }) {
   const world = v.game.world!;
   const total = asked(v.game).length;
   const own = ownWords(v.game);
+  const t = sayIn(v.lang);
   const telling = v.demo ? undefined : tellingsOf(v.journal, v.journal.reader).at(-1);
   return (
     <section className="alive">
-      <h2>{own > 0 ? "It lives, because you remember." : "It lives again."}</h2>
+      <h2>{t(own > 0 ? "It lives, because you remember." : "It lives again.")}</h2>
       <p>
-        {own} of {total} by yourself. {telling && `${dueText(v.memories[world.id], v.now)}.`}
+        {t("{n} of {all} by yourself.", { n: own, all: total })} {telling && `${dueText(t, v.memories[world.id], v.now)}.`}
       </p>
-      {world.madeByAI && <p className="quiet">{world.note}</p>}
+      {world.madeByAI && <p className="quiet">{t(world.note ?? "")}</p>}
       <div className="acts">
-        <Act main name="check" label="Done" onClick={d.back} />
+        <Act main name="check" label={t("Done")} onClick={d.back} />
         <Onward v={v} d={d} />
-        {telling && <Act name="share" label={d.reader.group ? "Send to your teacher" : "Show someone"} onClick={() => d.sendTelling(telling)} />}
+        {telling && <Act name="share" label={t(d.reader.group ? "Send to your teacher" : "Show someone")} onClick={() => d.sendTelling(telling)} />}
       </div>
     </section>
   );

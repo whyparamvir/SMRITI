@@ -123,6 +123,18 @@ A book that is longer than one world goes on. What is left of it waits in the br
 
 We speak the documented WebSocket protocol ourselves. Sarvam's package for it brings a second Node, a compiler and native audio modules into the install, and we need about a hundred lines.
 
+## Saying it in eleven languages
+
+Every line that SMRITI itself says is written once, in English, where it is used: `t("Read aloud")`. `lib/say.ts` looks it up in `lib/say/hi.json` and nine more like it, and a language is fetched when somebody chooses it. `scripts/say.mjs` collects the lines from the code and lets Sarvam 105B translate those that are missing. Labels of one or two words often came back wrong, because nobody had told the model what they are for, so we corrected them. `tests/say.test.ts` fails when a line is missing in any language, when a placeholder is lost, or when English is left between the tags of a screen.
+
+## A resolution
+
+`lib/resolution.ts` keeps, for each reader, how many minutes a day they promised and how many words they read on each day. `pages.ts` counts a page when it is finished. A page that was turned faster than anybody reads does not count. `Week.tsx` draws the seven moons.
+
+## Without a graphics card
+
+`power()` in `engine/stage.ts` asks the browser once what it can draw with. With no WebGL at all, or only a software copy of it, there is no living stage: `components/Still.tsx` shows the finished covers instead, and a chapter's piece of the picture fades in with the words. The director does not notice the difference, because all of its calls to the stage are optional.
+
 ## Lending a voice
 
 1. The owner reads one line aloud, up to 15 seconds. The browser turns it into a WAV.
@@ -160,4 +172,4 @@ We speak the documented WebSocket protocol ourselves. Sarvam's package for it br
 | A file cannot be opened, or nothing is seen in a picture | A line saying what does work |
 | A voice fails to load | The words are on the page, so nothing stops |
 | The browser keeps nothing | The world lasts for this visit only |
-| No WebGL | A line suggesting Chrome or Edge with hardware acceleration |
+| No WebGL, or only a software copy of it | Finished pictures that fade in with the words, and a line that says so |

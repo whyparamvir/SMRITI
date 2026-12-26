@@ -1,3 +1,5 @@
+import type { Say } from "./say";
+
 /** Spaced review: a world remembered again moves to the next, longer gap. */
 export const GAPS_DAYS = [1, 3, 7, 16] as const;
 export const DAY = 86_400_000;
@@ -20,10 +22,10 @@ export function vitality(m: Memory | undefined, now: number): number | undefined
   return Math.max(0, Math.min(1, (m.due - now) / gap));
 }
 
-const inDays = (n: number) => (n === 1 ? "tomorrow" : `in ${n} days`);
 /** How a world is doing, today or some days ahead. */
-export function dueText(m: Memory, now: number, ahead = 0): string {
+export function dueText(t: Say, m: Memory, now: number, ahead = 0): string {
   const days = Math.ceil((m.due - now) / DAY);
-  if (!ahead) return days <= 0 ? "Fading now. It needs you" : `Alive. Come back ${inDays(days)}`;
-  return `${days <= ahead ? "Fading" : "Still alive"} ${inDays(ahead)}`;
+  if (!ahead) return days <= 0 ? t("Fading now. It needs you") : days === 1 ? t("Alive. Come back tomorrow") : t("Alive. Come back in {n} days", { n: days });
+  if (ahead === 1) return t(days <= 1 ? "Fading tomorrow" : "Still alive tomorrow");
+  return t(days <= ahead ? "Fading in {n} days" : "Still alive in {n} days", { n: ahead });
 }

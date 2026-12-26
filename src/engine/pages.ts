@@ -1,6 +1,7 @@
 import { cueAt } from "@/lib/cues";
 import { wordsOf } from "@/lib/follow";
 import { nextChapter } from "@/lib/progress";
+import { wasRead } from "@/lib/resolution";
 import type { World } from "@/lib/types";
 import { Follower } from "./follower";
 import { nextPages } from "./rest";
@@ -25,6 +26,7 @@ export abstract class Pages extends Talking {
     if (!here) return;
     if (world.more) void nextPages(world, this.view.lang).catch(() => {});
     this.set({ moving: false });
+    this.shown = performance.now();
     if (mode === "listen") return this.playThrough();
   };
 
@@ -97,6 +99,10 @@ export abstract class Pages extends Talking {
     if (last && now - this.turned < 1100) return;
     this.turned = now;
     if (reading) return this.readTo(step, this.wordsIn(step).length);
+    // Somebody who reads in silence turns the page when they have read it.
+    const left = this.wordsIn(step).length - this.view.at;
+    if (!auto && wasRead(left, now - this.shown)) this.count(left);
+    this.shown = now;
     this.stopAll();
     this.set({ at: 0 });
     // Whoever turns the page early still gets the whole picture.
@@ -129,6 +135,8 @@ export abstract class Pages extends Talking {
 
   /** When a page was last turned. */
   private turned = 0;
+  /** Since when this page has been open. */
+  private shown = 0;
 
   again = async () => {
     if (this.view.game.phase !== "heard" && this.view.game.phase !== "alive") return;
@@ -147,11 +155,16 @@ export abstract class Pages extends Talking {
 
   /** Everything up to this word has been read. Those words have left the page, and the picture has grown by as much. */
   private reach(step: number, at: number) {
+    let from = this.view.at;
     while (this.view.game.step < step) {
       const all = this.wordsIn(this.view.game.step).length;
       this.stage?.read(this.view.game.step, all, all);
+      this.count(all - from);
+      from = 0;
+      this.shown = performance.now();
       this.send({ type: "NEXT" });
     }
+    this.count(at - from);
     this.stage?.read(step, at, this.wordsIn(step).length);
     this.set({ at });
   }

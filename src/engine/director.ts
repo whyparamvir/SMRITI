@@ -4,7 +4,7 @@ import { asked, marksOf, type Event, type Game } from "@/lib/game";
 import { readJournal, record, wordsUsed, type Telling } from "@/lib/journal";
 import { readNotes } from "@/lib/notes";
 import { store } from "@/lib/store";
-import type { Score } from "@/lib/types";
+import { toLang, type Score } from "@/lib/types";
 import { vault } from "@/lib/vault";
 import { WORLDS } from "@/lib/worlds";
 import { Ear } from "./ear";
@@ -13,7 +13,7 @@ import { LENT_KEY } from "./maker";
 import { Pages } from "./pages";
 import { openPicture } from "./scenes/drawing";
 import { loadShelf } from "./shelf";
-import { Stage } from "./stage";
+import { power, Stage } from "./stage";
 import { explain, pause } from "./view";
 
 /**
@@ -24,19 +24,24 @@ export class Director extends Pages {
   async start(canvas: HTMLCanvasElement, fonts: Fonts, canTalk: boolean) {
     const visit = ++this.visit;
     try {
-      const stage = await Stage.create(canvas, fonts);
-      if (visit !== this.visit) return stage.dispose();
-      this.stage = stage;
-      stage.onCue = (c) => this.sound.cue(c);
+      const can = power();
+      if (can === "full") {
+        const stage = await Stage.create(canvas, fonts);
+        if (visit !== this.visit) return stage.dispose();
+        this.stage = stage;
+        stage.onCue = (c) => this.sound.cue(c);
+      } else this.set({ still: true });
       this.readMotion();
       this.set({ canTalk, worlds: [...WORLDS, ...loadShelf()], notes: readNotes(), now: Date.now() });
       this.keepJournal(readJournal());
+      await this.speakIn(toLang(store.get("lang.v1")));
       this.set({ focus: this.mostFaded() });
       await Promise.all(this.view.worlds.map(openPicture));
       if (visit !== this.visit) return;
-      void stage.showGlobe(this.view.worlds[this.view.focus], this.fades() ? this.vital() : undefined);
+      void this.stage?.showGlobe(this.view.worlds[this.view.focus], this.fades() ? this.vital() : undefined);
       this.set({ ready: true, moving: false });
-      void this.paintCovers();
+      if (can === "slow") void Stage.painter(fonts).then((p) => ((this.painter = p), this.paintCovers()));
+      else void this.paintCovers();
       addEventListener("hashchange", this.arrive);
       await this.arrive();
       this.lent = (await vault.get<Lent>(LENT_KEY)) ?? null;
@@ -51,7 +56,7 @@ export class Director extends Pages {
   private async paintCovers() {
     for (const w of this.view.worlds.filter((w) => w.madeByAI)) {
       await new Promise((idle) => requestIdleCallback(idle, { timeout: 4000 }));
-      if (!this.stage) return;
+      if (!this.stage && !this.painter) return;
       await this.paintCover(w).catch(() => {});
     }
   }
@@ -67,7 +72,8 @@ export class Director extends Pages {
     this.follower?.cancel();
     this.sound.hush();
     this.stage?.dispose();
-    this.stage = null;
+    this.painter?.dispose();
+    this.stage = this.painter = null;
   }
 
   /** From the title: to the book that is fading, or to all of them. */

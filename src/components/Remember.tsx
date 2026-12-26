@@ -5,6 +5,7 @@ import type { Director } from "@/engine/director";
 import type { View } from "@/engine/view";
 import { asked } from "@/lib/game";
 import { tagOf } from "@/lib/language";
+import { sayIn } from "@/lib/say";
 import { Act } from "./Icon";
 import { Notice } from "./Make";
 import { Orb } from "./Orb";
@@ -19,15 +20,16 @@ export function Remember({ v, d }: { v: View; d: Director }) {
   const broken = beat && game.parts[beat.id] === "wrong";
   const lost = Object.values(game.parts).filter((p) => p === "lost" || p === "wrong").length;
   const science = game.world!.kind === "science";
+  const t = sayIn(v.lang);
 
   if (game.phase === "told")
     return (
       <section className="page">
-        <p className="ask-from">This is how it was</p>
+        <p className="ask-from">{t("This is how it was")}</p>
         <Text text={line?.passage ?? ""} />
         {!v.demo && (
           <div className="acts">
-            <Act main name="check" label="I have it" disabled={v.moving} onClick={() => void d.carryOn()} />
+            <Act main name="check" label={t("I have it")} disabled={v.moving} onClick={() => void d.carryOn()} />
           </div>
         )}
       </section>
@@ -38,24 +40,18 @@ export function Remember({ v, d }: { v: View; d: Director }) {
       {game.phase === "ask" && line ? (
         <>
           <p className="ask-from">
-            {broken ? (science ? "The world broke here." : "That isn’t how it happened.") : game.tries ? "Not quite. Once more." : "Something is missing"}
+            {t(broken ? (science ? "The world broke here." : "That isn’t how it happened.") : game.tries ? "Not quite. Once more." : "Something is missing")}
           </p>
           <h2 key={beat.id} lang={tagOf(line.question)}>
             “{line.question}”
           </h2>
         </>
       ) : (
-        <h2 className="said">
-          {lost === asked(game).length ? (
-            "What do you remember?"
-          ) : (
-            "It’s coming back."
-          )}
-        </h2>
+        <h2 className="said">{t(lost === asked(game).length ? "What do you remember?" : "It’s coming back.")}</h2>
       )}
       <div className="heard" data-thinking={v.thinking ? "" : undefined} aria-live="polite">
         <Notice v={v} />
-        {!v.notice && <p>{v.heard || (v.thinking ? "Remembering" : "")}</p>}
+        {!v.notice && <p>{v.heard || (v.thinking ? t("Remembering") : "")}</p>}
       </div>
       {!v.demo && <Voice v={v} d={d} />}
     </section>
@@ -65,6 +61,7 @@ export function Remember({ v, d }: { v: View; d: Director }) {
 function Voice({ v, d }: { v: View; d: Director }) {
   const [text, setText] = useState("");
   const busy = v.moving || v.thinking;
+  const t = sayIn(v.lang);
 
   // The space bar speaks too: hold it, or tap once to start and once to stop.
   useEffect(() => {
@@ -92,8 +89,8 @@ function Voice({ v, d }: { v: View; d: Director }) {
 
   return (
     <div className="voice">
-      <Orb on={v.listening} disabled={busy} start={() => void d.listen()} stop={() => void d.finish()} label="Speak">
-        {v.listening ? "Listening" : "Say it, in any language"}
+      <Orb on={v.listening} disabled={busy} start={() => void d.listen()} stop={() => void d.finish()} label={t(v.listening ? "Stop" : "Speak")}>
+        {t(v.listening ? "Listening" : "Say it, in any language")}
       </Orb>
       <form
         onSubmit={(e) => {
@@ -102,11 +99,11 @@ function Voice({ v, d }: { v: View; d: Director }) {
           setText("");
         }}
       >
-        <input value={text} onChange={(e) => setText(e.target.value)} disabled={busy || v.listening} maxLength={1500} placeholder="or type it" aria-label="Type what you remember" />
+        <input value={text} onChange={(e) => setText(e.target.value)} disabled={busy || v.listening} maxLength={1500} placeholder={t("or type it")} aria-label={t("Type what you remember")} />
         {text.trim() ? (
-          <Act submit label="Tell it" disabled={busy} />
+          <Act submit label={t("Tell it")} disabled={busy} />
         ) : (
-          <Act label={v.game.phase === "ask" ? "I don’t remember" : "Ask me"} disabled={busy || v.listening} onClick={() => void d.showMe()} />
+          <Act label={t(v.game.phase === "ask" ? "I don’t remember" : "Ask me")} disabled={busy || v.listening} onClick={() => void d.showMe()} />
         )}
       </form>
     </div>

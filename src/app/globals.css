@@ -121,7 +121,42 @@ canvas {
   width: 100%;
   height: 100%;
 }
-.stage[data-screen="book"] canvas {
+/* Finished pictures, where nothing can move them. */
+.still {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--night) center / cover no-repeat;
+}
+.still[data-of="title"] {
+  background-image: url(/still/title.webp);
+}
+.still[data-of="home"] {
+  background-image: url(/still/home.webp);
+}
+.still[data-of="make"] {
+  background-image: url(/still/make.webp);
+}
+.still[data-of="cover"] {
+  mask-image: linear-gradient(90deg, transparent 40%, #000 66%);
+  background-size: auto 78%;
+  background-position: right top;
+}
+.still[data-of="paper"] {
+  background: radial-gradient(circle at 30% 40%, #e2d6bd, #cdbf9f);
+}
+/* The picture comes out of the paper as its words are read. */
+.still b {
+  position: absolute;
+  inset: 0 0 0 44%;
+  background: center / cover no-repeat;
+  opacity: calc(0.15 + var(--share));
+  filter: saturate(calc(0.1 + 0.9 * var(--colour)));
+  mask-image: radial-gradient(circle at 55% 50%, #000 calc(var(--share) * 75%), transparent calc(12% + var(--share) * 95%)), linear-gradient(90deg, transparent, #000 18%);
+  mask-composite: intersect;
+  transition: opacity 0.4s, filter 1.6s;
+}
+.stage[data-screen="book"] :is(canvas, .still) {
   visibility: hidden;
 }
 .stage > section,
@@ -454,15 +489,80 @@ canvas {
   /* As high as a cover. Two rows of them stand in the middle of the window, and what is above them never moves. */
   --row: calc((100vw - 2 * var(--edge) - 5.5rem) / 8);
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-content: start;
   gap: var(--s3);
-  padding: max(6.4rem, (100vh - 2 * var(--row) - 19.5rem) / 2) var(--edge) var(--s4);
+  padding: max(4.6rem, (100vh - 2 * var(--row) - 19.5rem) / 2) var(--edge) var(--s3);
+}
+.home > :is(.covers, .every) {
+  grid-column: 1 / -1;
+}
+.home h2 {
+  align-self: end;
 }
 .home header {
+  align-self: end;
+}
+/* Seven moons, one for each day of the week. They wax while somebody reads. */
+.week {
+  position: relative;
+  z-index: 0;
+  grid-area: 1 / 2 / span 2;
+  align-self: end;
+  display: grid;
+  justify-items: end;
+  gap: 0.3rem;
+  font-size: var(--t-small);
+}
+/* The planet dims behind the words. */
+.week::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1.5rem -3rem -0.6rem -5rem;
+  background: radial-gradient(closest-side, rgb(5 8 23 / 0.8) 50%, transparent);
+}
+.week label {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
+  gap: 0.6rem;
+}
+.week ol {
+  display: flex;
+  gap: 0.75rem;
+}
+.week li {
+  display: grid;
+  justify-items: center;
+  line-height: 1.3;
+}
+.week svg {
+  width: 2.5rem;
+  overflow: visible;
+}
+.week circle {
+  fill: #0d1536;
+  stroke: rgb(244 234 210 / 0.4);
+  stroke-width: 0.6;
+}
+.week path {
+  fill: #f3cd6b;
+  transition: d 0.6s;
+}
+.week [data-full] svg {
+  filter: drop-shadow(0 0 0.5rem rgb(240 184 62 / 0.8));
+}
+.week [aria-current] circle {
+  stroke: var(--gold);
+  stroke-width: 1.4;
+}
+.week small {
+  font-size: max(1rem, 15px);
+  opacity: 0.7;
+}
+.week [aria-current] small {
+  opacity: 1;
+  color: var(--gold);
 }
 .home header > div {
   display: flex;
@@ -628,6 +728,10 @@ canvas {
   align-items: center;
   gap: var(--s2);
   font-size: var(--t-body);
+  white-space: nowrap;
+}
+.door small .icon {
+  width: 1.8rem;
 }
 .door em {
   display: none;
@@ -644,6 +748,15 @@ canvas {
   .door > strong {
     gap: 2.2rem;
   }
+  .door > strong:is(:lang(bn), :lang(ta), :lang(te), :lang(kn), :lang(ml), :lang(or)) {
+    gap: 1.1rem;
+    small {
+      font-size: max(1rem, 15px);
+    }
+    .icon {
+      width: 1.4rem;
+    }
+  }
   .door > strong:has(em) {
     order: 1;
     margin-top: 0.5rem;
@@ -657,7 +770,13 @@ canvas {
 }
 /* What can be done in every book, a column under each cover. Nothing here can be pressed. */
 .every {
+  position: relative;
   margin-top: var(--s2);
+}
+.every .ahead {
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 .every h3 {
   font-size: var(--t-lead);
@@ -687,6 +806,11 @@ canvas {
   font-size: max(1rem, 15px);
   line-height: 1.4;
   opacity: 0.8;
+}
+.every :is(p, li):is(:lang(ta), :lang(te), :lang(kn), :lang(ml)) {
+  row-gap: 0;
+  font-size: max(0.9rem, 14px);
+  line-height: 1.3;
 }
 /* The chapters, one under another. The whole line reads, and only the word at its end does something else. */
 .chapters {
@@ -891,6 +1015,9 @@ canvas {
   width: min(36rem, 36vw);
   display: grid;
   gap: var(--s3);
+}
+.make:is(:lang(ta), :lang(te), :lang(kn), :lang(ml)) {
+  top: 13vh;
 }
 .make > p {
   line-height: 1.6;
@@ -1302,6 +1429,21 @@ canvas {
     min-width: 7.6rem;
   }
 }
+/* Where words are long, the signs go first. */
+@container (max-width: 38rem) {
+  .page > .acts:is(:lang(ta), :lang(te), :lang(kn), :lang(ml), :lang(or)) {
+    gap: 0.4rem;
+    .act .icon {
+      display: none;
+    }
+    .act:not(:last-child) {
+      min-width: 6rem;
+    }
+    .tell p {
+      font-size: var(--t-body);
+    }
+  }
+}
 @container (max-width: 28rem) {
   .page > .acts {
     gap: 0.4rem;
@@ -1320,6 +1462,21 @@ canvas {
   }
   .page .orb {
     width: 4rem;
+  }
+  .page > .acts:is(:lang(ta), :lang(te), :lang(kn), :lang(ml), :lang(or)) {
+    gap: 0.3rem;
+    .act {
+      padding-inline: 0.55rem;
+    }
+    .act:not(:last-child) {
+      min-width: 4.6rem;
+    }
+    .tell p {
+      min-width: 0;
+      max-width: 6em;
+      white-space: normal;
+      font-size: var(--t-small);
+    }
   }
 }
 .heard-out {

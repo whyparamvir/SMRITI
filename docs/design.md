@@ -20,6 +20,7 @@ The rules behind every screen. They were put together from the guides at the end
 - Two families: Rozha One speaks for SMRITI, Tiro for the books. Seven sizes, and no eighth.
 - No bold and no underline to stress something. Italics are for one line under a title. Red ink is for the word that is being read, and for what people say beside the print. Words that were read grow pale, but can still be read.
 - Capitals only for the name, with a little air between them (0.12 em).
+- Words are longer in Tamil and Malayalam than in Hindi, and taller in Telugu. On every screen, each of the eleven languages was measured: nothing is cut off, and nothing pushes a button from its place. Where words are long, the signs beside them go first.
 - Lines of 45 to 75 letters. Text on a picture always has at least 4.5 to 1.
 
 ## Space and motion
@@ -28,6 +29,7 @@ The rules behind every screen. They were put together from the guides at the end
 - Space separates, lines hardly ever do. Five steps of space, one edge.
 - **Every book has the same page.** Its title and chapter at the top, the words in letters as large as the page allows, and what can be pressed at the foot, where it never moves. Nothing on the paper touches the painting.
 - Words beside a globe or a painting stand on night of their own. What scrolls is gone before it reaches the signs in the corners.
+- **A resolution is seven moons.** They fill, and nothing else happens: no points, no flames, no reminders. A day that was missed is a dark moon, and nobody mentions it.
 - What moves, moves because of a word that was read, or because it is alive.
 - If the computer asks for less motion, nothing crosses the screen and the camera stands still, but the painting still follows the reader. A switch in the corner brings the rest back.
 

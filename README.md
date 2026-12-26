@@ -8,7 +8,7 @@
 
 *Read a page aloud, and the painting beside it does what you read. This is the last chapter of Peter Pan, at reading speed.*
 
-Everybody means to read more, and then the evening goes to a screen that moves. So SMRITI makes the book move. Think of Netflix, for books: you read in your own language, and you watch what you read.
+“Read more books” is a promise many of us make every New Year. Then the evening goes to a screen that moves, and of the book we did finish, little is left by spring. So SMRITI makes the book move while you read it, and has you tell it back afterwards. Think of Netflix, for books: you read in your own language, and you watch what you read.
 
 | | |
 |---|---|
@@ -21,9 +21,11 @@ Everybody means to read more, and then the evening goes to a screen that moves. 
 
 *Smriti* means memory.
 
+It is made for the evening after the promise. Say how many minutes a day you want to read, and the start page shows your week as seven moons. Each one fills as that day's minutes are read.
+
 ## Try it in two minutes
 
-1. Open [the site](https://smriti-ten-pi.vercel.app/) in Chrome or Edge on a laptop, and press **Enter**.
+1. Open [the site](https://smriti-ten-pi.vercel.app/) in Chrome or Edge on a laptop, and press **Enter**. Choose your language at the top: the whole of SMRITI speaks it.
 2. Choose *Alice in Wonderland*, then press a chapter. *A Grin Without a Cat* is a good one.
 3. Press **Read aloud**, allow the microphone, and read at your own pace. No microphone? Press the words as you go.
 4. Under the page, press **Talk to the Cheshire Cat**, and ask it something. It answers aloud, in your language.
@@ -32,9 +34,19 @@ Everybody means to read more, and then the evening goes to a screen that moves. 
 
 In a hurry? **Watch it happen** on the first page shows the memory part by itself.
 
+It should work wherever you open it:
+
+| If there is no… | then |
+|---|---|
+| microphone, or the room is quiet | press the words as you read, and they are painted too. What you remember, and a story of your own, can be typed |
+| graphics card | the pictures stand still, and everything else works |
+| wish for things that move | your computer's setting is respected, and there is a switch in the corner |
+| time | *The Kabuliwala* takes three minutes as it is told here, and chapters you have read stay marked |
+
 ## What you can do in it
 
 - **Choose from painted covers.** On the start page every book is closed, and each one stands there once: first what is new, then what you read last. *Classics*, *For school* and *Yours* show only those. A gold line shows how far you have read. A cover loses its colours as you forget the book.
+- **Keep a resolution.** Choose 2, 5, 10, 20 or 30 minutes a day. Only what you really read counts: a page that is turned too soon to have been read does not. At the end of a book, SMRITI says how today stands.
 - **See the chapters.** Every book opens on its own page, with four things to do: read, listen, share, or memorize. Below them are its chapters in a list, each with its piece of the painting and its first lines. Press one to read it, or memorize just that one. Those you have read carry a gold tick.
 - **Read a book that paints itself.** The page starts beside bare paper. Read it aloud, and SMRITI follows your voice, word by word. What you name comes into the picture and moves there, the camera goes close to it, and what happens on the page happens before your eyes: Alice shrinks until the bottle is taller than she is, a cyclone takes the house, a tiger comes to the cave. The picture goes where the book goes: down the rabbit hole, into the Count’s chamber, before the throne of Oz. It keeps your pace: it waits when you pause, and turns the page when you reach its end. Your reading is recorded, so you can hear yourself read it. Reading silently? Press the words as you go, and they are painted too. Six classics are ready, each retold in six short chapters: *The Kabuliwala*, *The Jungle Book*, *Alice in Wonderland*, *The Wonderful Wizard of Oz*, *Peter Pan* and *Dracula*.
 
@@ -57,7 +69,11 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 
 - **Listen.** The pages turn by themselves while the picture grows. Nothing is asked. Every button stays where it is, so you can take over in the middle: read on yourself, turn the page, leave a note, or talk to somebody.
 - **Memorize a chapter, or the whole book.** The picture is taken away, and comes back as you tell it.
-- **Choose a reading language.** English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi or Odia. In English, Hindi, Punjabi, Gujarati and Tamil the built-in books are written out in full. In the other six they are translated when you open them.
+- **Choose your language.** English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi or Odia. Everything follows: the books, the narrator, the names of chapters and characters, every button and every message.
+
+  ![The start page four times: in Hindi, Tamil, Punjabi and Gujarati](docs/screens/languages.jpg)
+
+  In English, Hindi, Punjabi, Gujarati and Tamil the built-in books are written out in full. In the other six they are translated when you open them.
 - **Remember it out loud, or type.** Hold the round button or the space bar and speak. Parts of the world start to come back while you are still talking.
 - **Answer the characters.** If you miss something, a character from it asks you about it, in a voice of its own. After two tries the world tells you, and that part is not counted as one you remembered.
 - **Get something wrong and see it.** A part you contradict comes back red, anything that flows in it runs backwards, and you are asked about it first.
@@ -76,9 +92,9 @@ In a hurry? **Watch it happen** on the first page shows the memory part by itsel
 - **Give a book to a class.** Send it to "Class 4B". Each pupil opens the link, signs with a name, reads, forgets and tells it back. At the end they send their telling to the teacher, whose memory book collects the class on one page.
 - **Watch it happen.** A labelled demonstration plays a short fable and remembers it in Hindi, Tamil and Bengali with Bulbul voices. No microphone needed. The scoring is the real one. If Sarvam cannot be reached, it uses saved scores.
 
-![The start page. A planet made of letters rises behind two even rows: nine painted covers, a way to find any classic, and one to make your own book by writing, uploading or recording. Under them stands what you can do in every book.](docs/screens/home.jpg)
+![The start page. A planet made of letters rises behind two even rows: nine painted covers, a way to find any classic, and one to make your own book by writing, uploading or recording. Above them, seven moons show a week of reading, and under them stands what you can do in every book.](docs/screens/home.jpg)
 
-*The start page: every book closed, each cover painted in letters*
+*The start page: every book closed, each cover painted in letters. The week of moons is an example*
 
 | | |
 |---|---|
@@ -109,7 +125,7 @@ Every call to a Sarvam model goes through one file, [`src/lib/sarvam.ts`](src/li
 |---|---|---|
 | **Saaras v4** | Turns speech into text and detects the language. It also follows a reader down the page, word by word | [`api/listen/route.ts`](src/app/api/listen/route.ts), with the recorder in [`ear.ts`](src/engine/ear.ts) and the follower in [`follower.ts`](src/engine/follower.ts) |
 | **Sarvam Prism** | Judges which facts a retelling or an answer contains, and which it contradicts. Also decides whether a pasted page is fit to become a world | [`recall.ts`](src/lib/recall.ts), used by [`api/recall/route.ts`](src/app/api/recall/route.ts) and [`api/answer/route.ts`](src/app/api/answer/route.ts) |
-| **Sarvam 105B** | Works on a told, typed or photographed page in two jobs at once. As a writer, it notes the fact to remember in each part and the question to ask. As a director, it decides what is seen at which word, and what it does there. Uses the conversational version, which answers in about a second. It also finds the first page of an old book, and puts a note into another language without losing its warmth | [`anypage.ts`](src/lib/anypage.ts), used by [`api/world/route.ts`](src/app/api/world/route.ts) |
+| **Sarvam 105B** | Works on a told, typed or photographed page in two jobs at once. As a writer, it notes the fact to remember in each part and the question to ask. As a director, it decides what is seen at which word, and what it does there. Uses the conversational version, which answers in about a second. It also finds the first page of an old book, and puts a note into another language without losing its warmth. Before all that, it translated everything SMRITI says into ten languages | [`anypage.ts`](src/lib/anypage.ts), used by [`api/world/route.ts`](src/app/api/world/route.ts), and [`scripts/say.mjs`](scripts/say.mjs) |
 | **Cowork**, through Managed Agents | The librarian. It understands a wish in any language, searches two free libraries on the web, and answers with real books. The app creates and deploys the agent itself, from code, the first time it is asked | [`librarian.ts`](src/lib/librarian.ts), [`agents.ts`](src/lib/agents.ts), [`api/library/route.ts`](src/app/api/library/route.ts) |
 | **Voice Agents** | Hold the conversation with somebody on the page: they listen, think, speak, and stop when the reader cuts in. The browser talks to them directly, over an address our server asks for and that works once. The 105B casts who answers, and gives them their first words | [`talk.ts`](src/lib/talk.ts), [`line.ts`](src/engine/line.ts), [`api/talk/route.ts`](src/app/api/talk/route.ts), and [what the agents are told](docs/voice-agents.md) |
 | **Dictate** | Writes a spoken note into the margin the way its speaker would have written it | [`api/note/route.ts`](src/app/api/note/route.ts), [`margin.ts`](src/engine/margin.ts) |
@@ -200,12 +216,13 @@ To put it online, import the repository in Vercel and set the same variables the
 
 ## Honest limits
 
-- **Laptop only.** Narrower windows show a short notice, or the words of a book that was sent. It needs WebGL. On a slow machine it lowers the resolution first, then the number of letters.
+- **Laptop only.** Narrower windows show a short notice, or the words of a book that was sent. On a slow machine it lowers the sharpness of the painting first, then the number of letters. Without a graphics card, the finished pictures stand still and fade in as you read.
 - **We have not shown that it improves memory.** It uses active recall and spaced review. We have not tested its effect on learners.
 - **Scoring can be wrong.** It is a model's judgement against one short English fact per part.
 - **Following a reader was tested with AI voices.** In Hindi and English the page stayed two to four words from the voice on average. The worst moment was thirteen words, in a fast Hindi stretch. We have not measured it with people, accents or a noisy room.
 - **Sending was tested between browsers, not between phones.** We have not checked what WhatsApp does to a file. If it changes one, SMRITI can still write the recording down again.
-- **Translations were made by AI,** including the four written out in full. Native speakers have not checked them.
+- **Translations were made by AI,** including the books in the four languages that are written out in full, and the buttons. We corrected what we could see was wrong. Native speakers have not checked them.
+- **Minutes of reading are an estimate.** They are worked out from the number of words, at 130 a minute, so a fast reader gets a little more than the clock would give.
 - **A lent voice is an imitation.** Sarvam's voice cloning is in beta. We tested it with AI voices standing in for a parent.
 - **The request limiter is per server instance:** 700 requests in 10 minutes for each address. It slows abuse down. It is not a hard cap across a whole deployment.
 - **A retelling can last up to 100 seconds,** a book you tell up to 200, a note up to 28, and a book you read aloud up to ten minutes. Then the microphone stops.

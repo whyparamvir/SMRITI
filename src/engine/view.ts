@@ -5,6 +5,7 @@ import { newJournal, type Journal } from "@/lib/journal";
 import type { Cover } from "@/lib/covers";
 import type { Notes } from "@/lib/notes";
 import type { Progress } from "@/lib/progress";
+import type { Resolution } from "@/lib/resolution";
 import type { Memories } from "@/lib/review";
 import type { Found } from "@/lib/librarian";
 import type { Lang, World } from "@/lib/types";
@@ -28,6 +29,8 @@ export type View = {
   memories: Memories;
   /** Chapters that the current reader has finished. */
   progress: Progress;
+  /** What they have promised themselves to read, and how much they did. */
+  resolution: Resolution;
   /** What was said beside the passages of each book. */
   notes: Notes;
   noting: "no" | "hearing" | "writing";
@@ -65,6 +68,8 @@ export type View = {
   asksCalm: boolean;
   demo: boolean;
   failed: boolean;
+  /** There is no graphics card, so finished pictures stand where the painting would move. */
+  still: boolean;
   /** The page is open, to write on or to be told a story. */
   writing: boolean;
   /** The story being made: told aloud, typed, or both. */
@@ -104,6 +109,7 @@ export const FIRST: View = {
   journal: newJournal(),
   memories: {},
   progress: {},
+  resolution: { minutes: 5, days: {} },
   notes: {},
   noting: "no",
   talk: null,
@@ -127,6 +133,7 @@ export const FIRST: View = {
   asksCalm: false,
   demo: false,
   failed: false,
+  still: false,
   writing: false,
   draft: "",
   telling: false,

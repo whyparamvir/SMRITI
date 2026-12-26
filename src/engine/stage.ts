@@ -124,6 +124,16 @@ const FAR = 0.4;
 /** So many seconds pass before the walls of a room, or the world outside, are out of sight. */
 const LEAVES = 0.9;
 
+/** Whether this browser can move a painting: with a graphics card, only by reckoning every dot itself, or not at all. */
+export function power(): "full" | "slow" | "none" {
+  const gl = document.createElement("canvas").getContext("webgl2");
+  if (!gl) return "none";
+  const known = gl.getExtension("WEBGL_debug_renderer_info");
+  const card = String(gl.getParameter(known ? known.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return /swiftshader|llvmpipe|softpipe|basic render/i.test(card) ? "slow" : "full";
+}
+
 /** Draws one world at a time and moves it between its states. Knows nothing about React or Sarvam. */
 export class Stage {
   private renderer: THREE.WebGLRenderer;
@@ -268,6 +278,12 @@ export class Stage {
 
   static async create(canvas: HTMLCanvasElement, fonts: Fonts) {
     return new Stage(canvas, await makeAtlas(fonts));
+  }
+  /** One that nobody sees. It only paints covers. */
+  static async painter(fonts: Fonts) {
+    const stage = await Stage.create(document.createElement("canvas"), fonts);
+    cancelAnimationFrame(stage.raf);
+    return stage;
   }
 
   dispose() {

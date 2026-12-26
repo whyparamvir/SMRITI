@@ -18,7 +18,7 @@ export function Orb({ on, disabled, start, stop, label, children }: Props) {
         className="orb"
         data-on={on ? "" : undefined}
         disabled={off}
-        aria-label={on ? "Stop" : label}
+        aria-label={label}
         onPointerDown={(e) => {
           if (e.button || on) return;
           e.currentTarget.setPointerCapture(e.pointerId);
