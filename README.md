@@ -10,14 +10,18 @@
 
 “Read more books” is a promise many of us make every New Year. Then the evening goes to a screen that moves, and of the book we did finish, little is left by spring. So SMRITI makes the book move while you read it, and has you tell it back afterwards. Think of Netflix, for books: you read in your own language, and you watch what you read.
 
+**[Open it on a laptop](https://smriti-ten-pi.vercel.app/)**, or watch the film: everything it can do, in 90 seconds, with sound and subtitles.
+
+[![Watch the film. The word Smriti in Devanagari, before a tree in a globe of letters](docs/screens/watch.jpg)](https://smriti-ten-pi.vercel.app/demo.mp4)
+
+*The screens are the real app, driven by a script and filmed frame by frame. What Count Dracula and Rahmat say is what they answered in real talks, with the pauses shortened. The other voices (Bulbul v4) and the music were made by AI, and the people in it are examples.*
+
 | | |
 |---|---|
 | **1. Watch it.** As you read, every scene is drawn and moves. Say “Rabbit”, and a rabbit runs in. Say that the Cat vanished, and it does, from the tip of its tail to its grin. Pause, and the scene waits for you. | ![Four moments. The Cheshire Cat lies on its branch. Its tail and back are gone. Half its face is gone. Only the grin is left.](docs/screens/vanish.jpg) |
 | **2. Remember it.** The scenes fade away. Tell the book back from memory, in your own language, and they return. A child can learn a science chapter by heart this way, and so can you with *Dracula*. | ![Colour flooding back over bare paper around a jamun tree](docs/screens/remembering.jpg) |
 | **3. Hand it down.** A grandmother tells a tale from her childhood, and a moment later it is a book, painted from her words and read in her voice. Her grandchildren open it tonight. | ![A family painted in letters: a grandmother in a red sari and a grandfather with a white moustache, with mother, father, a girl and a boy, before a rising sun](docs/screens/film.jpg) |
 | **4. Make one from anything.** A photo of a page, a PDF, a child’s drawing, a voice note from an uncle. Each becomes a book that plays as you read it. | ![A pasted page beside the picture made from it. A wolf leaps at a sheep, the sheep runs, and a shepherd stands before his huts and a pine tree](docs/screens/page.jpg) |
-
-**[Open it on a laptop](https://smriti-ten-pi.vercel.app/)**, or **[watch the film](https://smriti-ten-pi.vercel.app/demo.mp4)**, two minutes with sound and subtitles. The screens in the film are the real app, driven by a script and filmed frame by frame. Its voices (Bulbul v4) and its music were made by AI, and the people in it are examples.
 
 *Smriti* means memory.
 
