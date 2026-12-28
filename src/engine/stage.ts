@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { hasChapters } from "@/lib/chapters";
 import type { Look } from "@/lib/covers";
 import type { World } from "@/lib/types";
-import { around, closeUp, isCut, nearness, type Aim, type Pane } from "./camera";
+import { around, closeUp, isCut, nearness, WHOLE, type Aim, type Pane } from "./camera";
 import { ATLAS_SIDE, breath, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
 import { CAMERA, hex, PARTS, ROOM, SCENERY, THINGS, type Box, type Buffers, type Deed, type Live, type Room } from "./paint";
 import { asideY, BLANK, driftOf, shelfScene, skyScene, worldScene, type Emblem } from "./scenes";
@@ -573,7 +573,7 @@ export class Stage {
   attend(thing?: number, to = { x: 0, y: 0 }) {
     if (thing === undefined && this.near === undefined) return;
     this.near = thing;
-    this.aim = { x: 0, y: 0, z: 0 };
+    this.aim = { ...WHOLE };
     if (thing !== undefined) {
       const it = this.things[thing];
       const [here, there] = [this.edges(it, { x: it.pose.x, y: it.pose.y }), this.edges(it, to)];
@@ -582,8 +582,10 @@ export class Stage {
       const pane = this.pane();
       this.aim = closeUp(seen, 2.5 / it.far, pane);
       // Nobody is cut in two by the edge of the picture. It takes them in, one after another: those of this passage, and others if it need not go much further away for them.
+      // Whoever has just been named counts, though they are not to be seen yet: a reader who presses a word further down names several at once.
       const ours = (t: Actor) => t === it || t.part === this.passage || t.then.some((d) => d.done && d.part === this.passage);
-      const others = this.things.filter((t, i) => i > ROOM && t !== it && t.called && t.born > 0 && this.seen(t) && !this.left(t)).sort((a, b) => Number(ours(b)) - Number(ours(a)));
+      const others = this.things.filter((t, i) => i > ROOM && t !== it && t.called && this.seen(t) && !this.left(t)).sort((a, b) => Number(ours(b)) - Number(ours(a)));
+      const cast = [it, ...others.filter(ours)];
       for (let cut; (cut = others.findIndex((t) => isCut(this.edges(t, this.bound(t)), this.aim, pane))) >= 0; ) {
         const [t] = others.splice(cut, 1);
         const both = around(seen, this.edges(t, this.bound(t)));
@@ -591,6 +593,9 @@ export class Stage {
         if (!aim || (!ours(t) && nearness(aim) < nearness(this.aim) * 0.86)) continue;
         [seen, this.aim] = [both, aim];
       }
+      // Those of this passage may stand too far apart for that. Then the whole picture is seen.
+      const cuts = (aim: Aim) => cast.filter((t) => isCut(this.edges(t, this.bound(t)), aim, pane)).length;
+      if (cuts(this.aim) > cuts(WHOLE)) this.aim = { ...WHOLE };
     }
     const { aim } = this;
     for (const k of ["x", "y", "z"] as const) void this.to(() => this.lean[k], (v) => aim === this.aim && (this.lean[k] = v), aim[k], thing === undefined ? 2.6 : 1.7, inOut);

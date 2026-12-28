@@ -2,6 +2,8 @@ import { CAMERA, type Box } from "./paint";
 
 /** Where the camera is: how far aside, how far up, and how near. */
 export type Aim = { x: number; y: number; z: number };
+/** From here it sees the whole picture. */
+export const WHOLE: Aim = { x: 0, y: 0, z: 0 };
 /** The window in units of the stage: where the page ends, and its right and upper edge. */
 export type Pane = { page: number; X: number; Y: number };
 
