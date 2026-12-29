@@ -87,10 +87,11 @@ export abstract class Keeper {
   /** Hangs the painting of the world in focus behind the menu. */
   protected feature = () => this.stage?.feature(this.view.worlds[this.view.focus], this.vital());
 
-  /** To the shelves, where every book is closed. */
+  /** To the shelves, where every book is closed. One that was still on its way does not open any more. */
   goHome = () => {
+    this.visit++;
     this.sound.wake();
-    this.set({ screen: "home", notice: "", gift: null, now: Date.now() });
+    this.set({ screen: "home", notice: "", gift: null, moving: false, thinking: false, auto: false, now: Date.now() });
     void this.stage?.shelve();
   };
 

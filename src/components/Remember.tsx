@@ -95,7 +95,7 @@ function Voice({ v, d }: { v: View; d: Director }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void d.tell(text);
+          void d.tell(text).then((arrived) => arrived || setText(text));
           setText("");
         }}
       >

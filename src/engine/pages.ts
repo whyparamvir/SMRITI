@@ -46,7 +46,10 @@ export abstract class Pages extends Talking {
     this.said = [];
     this.sound.wake();
     this.set({ moving: true, notice: "", heard: "", lines: {}, skipped: false, held: false, at: 0 });
+    // Most books are there at once. Whoever has to wait is told why.
+    const slow = setTimeout(() => visit === this.visit && this.set({ thinking: true, doing: "Putting this book into your language." }), 400);
     const lines = await this.translated(world);
+    clearTimeout(slow);
     if (visit !== this.visit) return false;
     this.set({ screen: "world", paper: this.view.screen === "world" && this.view.paper, lines, thinking: false });
     begin();

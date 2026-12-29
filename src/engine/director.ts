@@ -236,18 +236,21 @@ export class Director extends Pages {
     }
   };
 
-  tell = async (text: string) => {
+  /** Resolves to whether the words arrived. Otherwise the reader still has them, to send again. */
+  tell = async (text: string): Promise<boolean> => {
     const clean = text.trim();
     const { game, moving, thinking } = this.view;
-    if (!clean || moving || thinking || !["recall", "ask"].includes(game.phase)) return;
+    if (!clean || moving || thinking || !["recall", "ask"].includes(game.phase)) return false;
     this.sound.hush();
     this.sound.wake();
     const visit = this.visit;
     this.set({ heard: clean, thinking: true, notice: "" });
     try {
       await this.judge(clean);
+      return true;
     } catch (e) {
       if (visit === this.visit) this.set({ thinking: false, notice: explain(e) });
+      return false;
     }
   };
 
@@ -255,7 +258,6 @@ export class Director extends Pages {
     const visit = this.visit;
     const before = this.view.game;
     const world = before.world!;
-    this.said.push(text);
     let event: Event;
     if (before.phase === "ask") {
       const beat = world.beats.find((b) => b.id === before.asking)!;
@@ -272,6 +274,8 @@ export class Director extends Pages {
       event = { type: "SCORES", scores, final: true };
     }
     if (visit !== this.visit) return;
+    // Only now, or a telling that failed and was sent again would stand in the memory book twice.
+    this.said.push(text);
     // A glimpse may still be landing. Let it finish before moving the world again.
     while (this.view.moving) await pause(60);
     if (visit !== this.visit) return;

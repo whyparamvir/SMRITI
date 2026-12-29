@@ -29,5 +29,5 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "description": "A book that dies when you forget it."
+  "description": "Books you watch as you read."
 }

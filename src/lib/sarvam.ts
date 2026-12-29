@@ -20,7 +20,8 @@ export class SarvamError extends Error {
   }
 }
 
-async function call(path: string, body?: FormData | object): Promise<unknown> {
+/** With `keep`, the answer is stored on the server, and given to whoever asks the same again. Only for words of our own. */
+async function call(path: string, body?: FormData | object, keep = false): Promise<unknown> {
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key) throw new SarvamError("SARVAM_API_KEY is not set", 401);
   const form = body instanceof FormData;
@@ -31,6 +32,7 @@ async function call(path: string, body?: FormData | object): Promise<unknown> {
       headers: { "api-subscription-key": key, ...(form || !body ? {} : { "content-type": "application/json" }) },
       body: form ? body : body && JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
+      ...(keep && { cache: "force-cache" as const }),
     });
   } catch {
     throw new SarvamError(`No reply from ${path}`, 504);
@@ -42,7 +44,7 @@ async function call(path: string, body?: FormData | object): Promise<unknown> {
   return res.json();
 }
 
-const post = (path: string, body: FormData | object) => call(path, body);
+const post = (path: string, body: FormData | object, keep?: boolean) => call(path, body, keep);
 
 /** Saaras: speech in any supported language to text. */
 export type Word = { text: string; start: number; end: number };
@@ -194,14 +196,10 @@ export async function speakAs(text: string, lang: Lang, sample: Uint8Array): Pro
   return Buffer.from(audio, "base64");
 }
 
-export async function translate(text: string, to: Lang, from: Lang | "auto" = "en-IN"): Promise<string> {
+export async function translate(text: string, to: Lang, from: Lang | "auto" = "en-IN", keep = false): Promise<string> {
   if (from === to) return text;
-  const r = (await post("/translate", {
-    input: text,
-    source_language_code: from,
-    target_language_code: to,
-    model: from === "auto" ? "mayura:v1" : "sarvam-translate:v1",
-  })) as { translated_text?: string };
+  const job = { input: text, source_language_code: from, target_language_code: to, model: from === "auto" ? "mayura:v1" : "sarvam-translate:v1" };
+  const r = (await post("/translate", job, keep)) as { translated_text?: string };
   if (!r.translated_text) throw new SarvamError("Translate returned nothing", 502);
   return r.translated_text;
 }

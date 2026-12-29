@@ -39,6 +39,11 @@ function Hero({ v, d, children }: { v: View; d: Director; children?: ReactNode }
         <Act main={!due} name="read" label={t(begun ? "Continue" : "Read")} disabled={v.moving} onClick={() => void d.open("read")} />
         {children}
       </div>
+      {v.thinking && (
+        <p className="busy" role="status">
+          {t(v.doing)}
+        </p>
+      )}
     </header>
   );
 }
