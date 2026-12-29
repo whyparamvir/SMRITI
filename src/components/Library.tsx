@@ -16,7 +16,9 @@ export function Library({ v, d }: { v: View; d: Director }) {
   if (v.found.length)
     return (
       <section className="found" data-busy={v.thinking ? "" : undefined}>
-        <h2 lang={tagOf(v.wish)}>“{v.wish}”</h2>
+        <h2 lang={tagOf(v.wish)} data-long={v.wish.length > 34 ? "" : undefined}>
+          “{v.wish}”
+        </h2>
         <ul>
           {v.found.map((b) => (
             <li key={b.address}>

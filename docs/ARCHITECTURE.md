@@ -106,7 +106,7 @@ A book that is longer than one world goes on. What is left of it waits in the br
 2. The agent is made from code. Its name ends in a hash of its instructions and settings, so `lib/cowork.ts` can find the right one, or create and deploy it if it is not there yet. Each conversation is deleted once it has answered.
 3. An address from a model can be wrong. So `lib/shelves.ts` opens every book before it is offered, checks that the title is the one that was meant, and refuses what is still under copyright. The first three that pass are shown.
 4. Meanwhile the 105B has named a few books from memory. If the agent finds fewer than three, or does not answer in time, those fill the gaps. They are checked in the same way.
-5. The reader chooses, and the book opens where it begins. A chapter called 1 settles that. In a collection of tales there is none, so the 105B is shown each heading with its first words, and picks.
+5. The reader chooses, and the book opens where it begins. A chapter called 1, or १, settles that. On Wikisource it often lies behind a title page, so the first chapters are fetched from there. In a collection of tales there is none, so the 105B is shown each heading with its first words, and picks.
 6. From there it is a long text like any other: the first page becomes a world now, and `engine/rest.ts` makes the next ones while it is read.
 
 ## Notes in the margin

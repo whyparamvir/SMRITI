@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sameBook } from "@/lib/librarian";
 import { allow, MAX_REQUESTS } from "@/lib/limits";
-import { numbered, paragraphsOf, placeOf, plain, startsOf, unprefaced } from "@/lib/shelves";
+import { chaptersOn, numbered, paragraphsOf, placeOf, plain, startsOf, unprefaced } from "@/lib/shelves";
 
 const long = (s: string) => `${s} ${"and so it went on through the whole of that winter ".repeat(16)}.`;
 const file = (...paragraphs: string[]) => `The Project Gutenberg eBook\nTitle: X\n*** START OF THE PROJECT GUTENBERG EBOOK X ***\n${paragraphs.join("\n\n")}\n*** END OF THE PROJECT GUTENBERG EBOOK X ***\nlicence`;
@@ -40,9 +40,34 @@ describe("the free libraries", () => {
   });
 
   it("notices an address that leads to some other book", () => {
-    expect(sameBook("Treasure Island", "Treasure Island")).toBe(true);
-    expect(sameBook("The Wonderful Wizard of Oz", "Farm Ballads")).toBe(false);
-    expect(sameBook("ईदगाह", "ईदगाह")).toBe(true);
+    const same = (asked: string, there: string, by = "", its = "") => sameBook({ title: asked, author: by }, { title: there, author: its });
+    expect(same("Treasure Island", "Treasure Island")).toBe(true);
+    expect(same("Alice in Wonderland", "Alice's Adventures in Wonderland")).toBe(true);
+    expect(same("Carmilla: A Vampire Story", "Carmilla", "J. S. Le Fanu", "Le Fanu, Joseph Sheridan, 1814-1873")).toBe(true);
+    expect(same("ईदगाह", "ईदगाह")).toBe(true);
+    expect(same("गबन", "ग़बन")).toBe(true);
+    expect(same("गोदान", "गो-दान")).toBe(true);
+    expect(same("The Wonderful Wizard of Oz", "Farm Ballads")).toBe(false);
+    // Both of these were once taken for the same book, because of "the".
+    expect(same("The Man Without a Country", "The Overland Expedition of the Jardine Brothers", "Edward Everett Hale", "Frank Jardine")).toBe(false);
+    expect(same("The Tale of Two Cities", "The Tale of Peter Rabbit", "Charles Dickens", "Beatrix Potter")).toBe(false);
+  });
+
+  it("finds the first chapter of a book that counts in Indian digits", () => {
+    const long = "बरसात के दिन हैं, सावन का महीना। ".repeat(30);
+    for (const first of ["१", "অধ্যায় ১", "પ્રકરણ ૧", "अध्याय १", "पहला परिच्छेद", "அத்தியாயம் ௧"]) {
+      const p = ["भूमिका", `यह पुस्तक ${long}`, first, `पहला ${long}`, "२", `दूसरा ${long}`];
+      expect(p[numbered(startsOf(p).slice(1))!.at]).toMatch(/^पहला/);
+    }
+    const later = ["१२", `बारहवाँ ${long}`, "अध्याय ११", `ग्यारहवाँ ${long}`];
+    expect(numbered(startsOf(later).filter((s) => s.at > 0 && s.heading.length > 0))).toBeUndefined();
+  });
+
+  it("goes past a title page to the chapters behind it", () => {
+    const link = (name: string) => `<a href="/wiki/${encodeURIComponent(name.replace(/ /g, "_"))}">x</a>`;
+    const page = `<p>निर्मला</p>${link("निर्मला/भूमिका")}${link("निर्मला/१")}${link("निर्मला/१")}${link("निर्मला/२")}${link("गबन/१")}<div class="licenseContainer x"><p>यह कार्य सार्वजनिक डोमेन में है</p></div>`;
+    expect(chaptersOn(page, "निर्मला")).toEqual(["निर्मला/१", "निर्मला/२"]);
+    expect(plain(page)).toEqual(["निर्मला"]);
   });
 
   it("counts a dear request as many", () => {

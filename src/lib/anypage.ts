@@ -25,7 +25,7 @@ const isPicture = (s: string) =>
 /** Stands in for a part that the writer gave nothing to paint. */
 const NOTHING = "📖";
 /** A lap is sometimes given as two open hands, a romp in the grass as a dustbin, and Japan as a map. They would stand there as tall as a grandfather. */
-const MISFIT = /^[🛤🛣🚽🚾🚻🚹🚺🚼🧻🪠🗑🚮🧷🗾🗺💶💷💴💱💲🏧🚬🔞🩸📈📉📊🤲👐🙌👏🤝🙏👋🤚✋🖖👌🤌🤏🤞🤟🤘🤙👈👉👆👇👍👎✊👊🤛🤜💪🖐☝✌✍🫱🫲🫳🫴🫶👁👀👂👃👄👅🫦🦷🦴🦵🦶🦾🦿🧠🫀🫁🦰🦱🦲🦳🖤🤍🤎]/u;
+const MISFIT = /^[🌉🛤🛣🚽🚾🚻🚹🚺🚼🧻🪠🗑🚮🧷🗾🗺💶💷💴💱💲🏧🚬🔞🩸📈📉📊🤲👐🙌👏🤝🙏👋🤚✋🖖👌🤌🤏🤞🤟🤘🤙👈👉👆👇👍👎✊👊🤛🤜💪🖐☝✌✍🫱🫲🫳🫴🫶👁👀👂👃👄👅🫦🦷🦴🦵🦶🦾🦿🧠🫀🫁🦰🦱🦲🦳🖤🤍🤎]/u;
 
 const pictures = (s: string) => [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].map((g) => g.segment).filter(isPicture);
 
@@ -120,8 +120,8 @@ const LOOKS: Record<(typeof DOES)[number], string> = {
 };
 /** What the director is told about each place. */
 const SETS: Record<Place, string> = {
-  open: "fields, hills, a road, a garden, anywhere else under the sky, or no place at all",
-  home: "inside a house, a hut, an inn or a kitchen",
+  open: "fields, hills, a road, a garden, a courtyard, a roof, anywhere else under the sky, or no place at all",
+  home: "inside a house, a hut, an inn or a kitchen, with walls around and a roof above",
   palace: "inside a palace, a castle, a court or a grand hall",
   school: "a classroom or a laboratory",
   study: "a library, a study, an office or a shop",

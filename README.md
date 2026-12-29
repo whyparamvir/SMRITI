@@ -155,7 +155,7 @@ Some of its answers from 26 December 2026. It named five books each time:
 
 ## Does it work?
 
-- 189 automated tests, run on every push. One of them fails if a single line is missing in any of the eleven languages.
+- 192 automated tests, run on every push. One of them fails if a single line is missing in any of the eleven languages.
 - Scoring was tested on 60 short retellings in five languages. On the half it had never seen, 144 of 160 facts were judged rightly (90%). [How recall is scored](docs/scoring.md) has the method and what goes wrong.
 - No microphone, no graphics card, or Sarvam out of reach: there is a way on from each, and all of them were tried.
 

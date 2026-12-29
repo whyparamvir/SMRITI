@@ -606,7 +606,7 @@ canvas {
 .hero h2 {
   font-size: calc(var(--t-title) * 1.25);
 }
-.hero h2[data-long] {
+:is(.hero, .found) h2[data-long] {
   font-size: var(--t-ask);
 }
 .hero .line small {

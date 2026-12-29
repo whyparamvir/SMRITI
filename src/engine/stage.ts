@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { hasChapters } from "@/lib/chapters";
 import type { Look } from "@/lib/covers";
 import type { World } from "@/lib/types";
-import { around, closeUp, isCut, nearness, WHOLE, type Aim, type Pane } from "./camera";
+import { around, closeUp, isAway, isCut, nearness, WHOLE, type Aim, type Pane } from "./camera";
 import { ATLAS_SIDE, breath, GLYPH_COUNT, makeAtlas, type Fonts } from "./glyphs";
 import { CAMERA, hex, PARTS, ROOM, SCENERY, THINGS, type Box, type Buffers, type Deed, type Live, type Room } from "./paint";
 import { asideY, BLANK, driftOf, shelfScene, skyScene, worldScene, type Emblem } from "./scenes";
@@ -165,6 +165,7 @@ export class Stage {
   private aim: Aim = { x: 0, y: 0, z: 0 };
   /** The passage that is being read. */
   private passage = 0;
+  private gathers = false;
   private glow = 1;
   /** Changes with every new scene. What was still moving in the old one must not touch the new one. */
   private scene = 0;
@@ -526,6 +527,7 @@ export class Stage {
     if (scene !== this.scene) return;
     this.reset();
     this.load(`world:${world.id}`, () => worldScene(world));
+    this.gathers = world.scene === "page" && !world.picture;
     this.ground(world);
     this.lay(1);
     // The sheet that a child has drawn on keeps its edge.
@@ -586,7 +588,9 @@ export class Stage {
       const ours = (t: Actor) => t === it || t.part === this.passage || t.then.some((d) => d.done && d.part === this.passage);
       const others = this.things.filter((t, i) => i > ROOM && t !== it && t.called && this.seen(t) && !this.left(t)).sort((a, b) => Number(ours(b)) - Number(ours(a)));
       const cast = [it, ...others.filter(ours)];
-      for (let cut; (cut = others.findIndex((t) => isCut(this.edges(t, this.bound(t)), this.aim, pane))) >= 0; ) {
+      // The built-in books are staged by hand, and may look away from somebody. In a reader's own story, all of a passage are seen together.
+      const missed = (t: Actor, aim: Aim) => isCut(this.edges(t, this.bound(t)), aim, pane) || (this.gathers && ours(t) && isAway(this.edges(t, this.bound(t)), aim, pane));
+      for (let cut; (cut = others.findIndex((t) => missed(t, this.aim))) >= 0; ) {
         const [t] = others.splice(cut, 1);
         const both = around(seen, this.edges(t, this.bound(t)));
         const aim = both && closeUp(both, nearness(this.aim), pane);
@@ -594,7 +598,7 @@ export class Stage {
         [seen, this.aim] = [both, aim];
       }
       // Those of this passage may stand too far apart for that. Then the whole picture is seen.
-      const cuts = (aim: Aim) => cast.filter((t) => isCut(this.edges(t, this.bound(t)), aim, pane)).length;
+      const cuts = (aim: Aim) => cast.filter((t) => missed(t, aim)).length;
       if (cuts(this.aim) > cuts(WHOLE)) this.aim = { ...WHOLE };
     }
     const { aim } = this;

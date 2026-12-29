@@ -40,13 +40,18 @@ export function closeUp([left, bottom, right, top]: Box, nearest: number, { page
   return { x: keep(toX, -SIDE * rim, SIDE * rim), y: keep(toY, -TOP * rim, TOP * rim), z: CAMERA * rim };
 }
 
-/** Partly in the picture, and partly not. What is large may be. */
-export function isCut([left, bottom, right, top]: Box, aim: Aim, { page, X, Y }: Pane): boolean {
-  if (right - left > LARGE[0] || top - bottom > LARGE[1]) return false;
+/** How much of a box is in the picture. */
+function shareOf([left, bottom, right, top]: Box, aim: Aim, { page, X, Y }: Pane): number {
   const zoom = nearness(aim);
   const across = Math.min(X, (right - aim.x) * zoom) - Math.max(page, (left - aim.x) * zoom);
   const down = Math.min(Y, (top - aim.y) * zoom) - Math.max(-Y, (bottom - aim.y) * zoom);
-  if (across <= 0 || down <= 0) return false;
-  const share = (across * down) / ((right - left) * (top - bottom) * zoom * zoom);
+  return across <= 0 || down <= 0 ? 0 : (across * down) / ((right - left) * (top - bottom) * zoom * zoom);
+}
+/** Partly in the picture, and partly not. What is large may be. */
+export function isCut(box: Box, aim: Aim, pane: Pane): boolean {
+  if (box[2] - box[0] > LARGE[0] || box[3] - box[1] > LARGE[1]) return false;
+  const share = shareOf(box, aim, pane);
   return share > 0.06 && share < 0.9;
 }
+/** Not in the picture at all, or hardly. */
+export const isAway = (box: Box, aim: Aim, pane: Pane) => shareOf(box, aim, pane) <= 0.06;

@@ -17,7 +17,7 @@ const IN: [Place, string][] = [
   ["sky", "☀🌞🌝🌛🌜🌙🌚🌕🌖🌗🌘🌑🌒🌓🌔⭐🌟🌠☁⛅⛈🌤🌥🌦🌧🌨🌩🌪🌫🌈☄🪐⚡"],
   ["air", "🐦🦅🦆🦇🦉🦜🦢🕊🦋🐝🐞🪰🦟🪁✈🛩🚁🚀🛸🎈🪂👻🧚🧞🪽"],
   ["water", "🐟🐠🐡🦈🐙🐬🐳🐋🦀🦞🦐🦑🐊🐸🐢🦭🚣⛵🛶🚤🛥⛴🚢🌊🏊🏄🛟"],
-  ["far", "🌲🌳🌴🌵🎋🎄🏔⛰🌋🗻🏕🏖🏜🏝🏞🏟🏛🏗🧱🛖🏘🏚🏠🏡🏢🏣🏤🏥🏦🏨🏩🏪🏫🏬🏭🏯🏰💒🗼🗽⛪🕌🛕🕍⛩🕋⛺🌁🌉🎠🎡🎢🎪🚂🚃🚆🚉🚌🚗🚜🚚⛲🛤🛣"],
+  ["far", "🏙🌆🌲🌳🌴🌵🎋🎄🏔⛰🌋🗻🏕🏖🏜🏝🏞🏟🏛🏗🧱🛖🏘🏚🏠🏡🏢🏣🏤🏥🏦🏨🏩🏪🏫🏬🏭🏯🏰💒🗼🗽⛪🕌🛕🕍⛩🕋⛺🌁🌉🎠🎡🎢🎪🚂🚃🚆🚉🚌🚗🚜🚚⛲🛤🛣"],
   ["near", "💃🕺🏃🚶🧍🧎🗿🛺🚲🛵🏇🛏🛋🪑🚪🪟🪜🔥🌾🌻🌷🌹🌺🌸🌱🌿🍄🎍🎎"],
 ];
 const PLACES = new Map(IN.flatMap(([place, all]) => [...all].map((sign): [string, Place] => [sign, place])));
@@ -34,7 +34,7 @@ export function placeOf(sign: string): Place {
 /** Signs that are only a head, and what stands in for them. */
 const WHOLE: Record<string, string> = {
   // These are little framed pictures on some computers, and would stand in the painting as a square.
-  "🌫": "☁️", "🌁": "☁️", "🌬": "🍃", "🏞": "🌊", "🌅": "☀️", "🌄": "☀️", "🌇": "☀️", "🌃": "🌙", "🌉": "🌙", "🎑": "🌙", "🌌": "⭐", "💺": "🛋️", "🐯": "🐅", "🐮": "🐄", "🐷": "🐖", "🐭": "🐁", "🐰": "🐇", "🐴": "🐎", "🐔": "🐓", "🐲": "🐉", "🐶": "🐕", "🐱": "🐈", "🐹": "🐿️" };
+  "🌫": "☁️", "🌁": "☁️", "🌬": "🍃", "🏞": "🌊", "🌅": "☀️", "🌄": "☀️", "🌇": "☀️", "🌃": "🌙", "🌉": "🌙", "🎑": "🌙", "🌌": "⭐", "💺": "🛋️", "🛗": "🚪", "🐯": "🐅", "🐮": "🐄", "🐷": "🐖", "🐭": "🐁", "🐰": "🐇", "🐴": "🐎", "🐔": "🐓", "🐲": "🐉", "🐶": "🐕", "🐱": "🐈", "🐹": "🐿️" };
 const HEADS = new Set([..."👦👧👨👩👱👲👴👵👶🧑🧒🧓🧔"]);
 /** These come with their shoulders, and only need the rest of their clothes. */
 const BUSTS = new Set([..."👷👸👮💂🕵🧕🤴👼🎅🤶🥷🧙🧛🧝🧚🦸🦹🤵👰"]);

@@ -53,11 +53,11 @@ const COMES: Record<Place, { from: [number, number]; live: Live }> = {
   near: { from: [340, 0], live: rock(4, 2, 1, 0.02) },
   held: { from: [0, -260], live: rock(4.4, 4, 7, 0.06) },
 };
-/** What somebody does when the page says so. `way` is the side with more room. */
+/** What somebody does when the page says so. `way` is the side with more room, and `free` is how far they can go there without running into anybody. */
 type Does = NonNullable<Cue["deeds"]>[number]["does"];
-const does = (way: number): Record<Does, Omit<Deed, "cue">> => ({
+const does = (way: number, free: number): Record<Does, Omit<Deed, "cue">> => ({
   jump: { live: hop(110, 0.7, 0.05) },
-  run: { over: 2.4, to: [way * 150, 0], live: hop(20, 0.26, 0.05) },
+  run: { over: 2.4, to: [way * free, 0], live: hop(20, 0.26, 0.05) },
   leave: { over: 3.4, to: [way * 380, 0], gone: 1, live: hop(10, 0.4, 0.03) },
   fly: { over: 2.6, to: [way * 90, -260], live: rock(3, 30, 18, 0.1) },
   fall: { over: 0.9, to: [way * 40, 40], turn: way * 1.35 },
@@ -75,6 +75,10 @@ const canDo = (does: Does, place: Place, after: number) =>
   place === "far" || place === "sky" ? ["fall", "grow", "tremble"].includes(does) : !["leave", "vanish"].includes(does) || after >= LASTS;
 /** How much of the narrower of two neighbours may be hidden by the other. */
 const BEHIND = 0.06;
+/** What is on the water and what is on land stand side by side, on the same ground. */
+const groundOf = (place: Place): Place => (place === "water" ? "near" : place);
+/** Where the things hang that are held up to the light, one after another: side by side and one above the other. */
+const HANGS = [[74, 0], [74, -178], [-116, -86], [-116, -264], [260, -86]];
 
 /** Any page becomes one landscape. Each passage has its own stretch of it, and brings its people, places and things there. */
 export function pageScene(world: World): Sheet {
@@ -138,10 +142,11 @@ export function pageScene(world: World): Sheet {
     const x = LEFT + ((part + 0.5) / n) * (RIGHT - LEFT);
     // Neighbours stand nearer and farther by turns, so that the picture has depth and nothing stands in a row.
     const back = part % 2 === 1;
-    // Every passage leaves something of its own in the picture, or there would be nothing to remember it by.
-    const fresh = all.some((sign) => !cast.has(sign));
+    // Every passage leaves something of its own in the picture, or there would be nothing to remember it by. If it brings nobody new, its first one is painted once more.
+    const again = all.every((sign) => cast.has(sign)) ? all[0] : "";
     // Whoever is new keeps to the middle of the stretch, and those who come back stand around them.
-    const things = all.map((sign, k) => ({ sign, place: placeOf(sign), cue: world.beats[part].cues?.[k], share: 0.04 + (k / all.length) * 0.8 })).sort((a, b) => +cast.has(a.sign) - +cast.has(b.sign));
+    const things = all.map((sign, k) => ({ sign, place: placeOf(sign), cue: world.beats[part].cues?.[k], share: 0.04 + (k / all.length) * 0.8 })).sort((a, b) => +(cast.has(a.sign) && a.sign !== again) - +(cast.has(b.sign) && b.sign !== again));
+    const crowd = things.filter((t) => groundOf(t.place) === "near").length;
     const { passage, places = [] } = world.beats[part];
     places.forEach(({ place, at }, k) => {
       if (place === "open" || (!walls.has(place) && walls.size === MOST)) return;
@@ -149,10 +154,12 @@ export function pageScene(world: World): Sheet {
       walls.set(place, room(s, part, at ?? 0, { until: places[k + 1]?.at, color, open, bare: true }, walls.get(place) ?? painted));
     });
     const seen = new Map<Place, number>();
+    let hung = 0;
     /** How far they reach to both sides, how wide the outermost are, and how many there are. */
     const taken = new Map<Place, { l: number; r: number; first: number; last: number; n: number }>();
     /** The middle of a free spot beside those of this passage who are there already, whether they are new or have come back, first on the side with more room. */
-    const beside = (place: Place, middle: number, w: number) => {
+    const beside = (where: Place, middle: number, w: number) => {
+      const place = groundOf(where);
       const { l, r, first, last, n } = taken.get(place) ?? { l: middle, r: middle, first: 0, last: 0, n: 0 };
       const right = r + w / 2 - Math.min(w, last) * BEHIND;
       const left = l - w / 2 + Math.min(w, first) * BEHIND;
@@ -173,44 +180,49 @@ export function pageScene(world: World): Sheet {
       /** What it does here, from where it stands by then. */
       const acts = ([left, down]: [number, number] = [0, 0]) =>
         deeds.flatMap((d, k): Deed[] => {
-          const { to, ...deed } = does(-way)[d.does];
+          const { to, ...deed } = does(-way, crowd > 1 ? 36 : 150)[d.does];
           const over = find(d.at, passage) + LASTS;
           const calms = (d.does === "jump" || d.does === "fight") && !deeds.slice(k + 1).some((next) => find(next.at, passage) < over);
           return [{ cue: d.at, ...deed, ...(to && { to: [to[0] + left, to[1] + down] }) }, ...(calms ? [{ cue: Math.min(0.99, over / wordsOf(passage).length), live: gait }] : [])];
         });
       const { tall, y, z } = LAYERS[place];
       const middle = x + (things.some((t) => t.place === "far") ? 34 : -20);
-      const old = fresh && cast.get(sign);
+      /** The next free place to hang, for a small thing that is held up to the light. */
+      const hangs = () => {
+        const [right, up] = things.length === 1 ? [0, 110] : HANGS[Math.min(hung++, HANGS.length - 1)];
+        return [Math.max(LEFT + 110, Math.min(RIGHT - 110, x + right)), y + up - (back ? 70 : 0)];
+      };
+      const old = sign !== again && cast.get(sign);
       if (old) {
         // Trees, houses, water and the moon stay where they are.
         const walks = !["far", "sky", "water"].includes(place);
-        const goal = Math.max(LEFT + 110, Math.min(RIGHT - 110, beside(place, middle, sizeOf(sign, tall).w)));
-        const to: [number, number] = walks ? [goal - old.x, place === "near" ? y + 8 - (back ? 62 : 0) - old.y : 0] : [0, 0];
+        const [u, v] = place === "held" ? hangs() : [Math.max(LEFT + 110, Math.min(RIGHT - 110, beside(place, middle, sizeOf(sign, tall).w))), place === "near" ? y + 8 - (back ? 62 : 0) : old.y];
+        const to: [number, number] = walks ? [u - old.x, v - old.y] : [0, 0];
         (old.thing.guest ??= []).push(part);
         old.thing.then.push(...[{ cue: cue?.word ?? share, over: 1.8, to, turn: 0, size: 1, gone: 0 as const, live: gait }, ...acts(to)].map((d) => ({ ...d, part })));
         continue;
       }
-      // Hills, houses and the moon are not seen from indoors, and on a ship nobody needs to be shown the sea
-      const outside = has(sign) ? "always" : ["far", "sky", "water"].includes(place);
+      // Hills, houses and the moon are not seen from indoors, and on a ship nobody needs to be shown the sea. A boat or a fish that is named comes in all the same.
+      const outside = has(sign) ? "always" : ["far", "sky"].includes(place) || sign.startsWith("🌊");
       s.name(part, cue?.word ?? share, { outside, from: [way > 0 ? from[0] : Math.max(-from[0], LEFT - x), from[1]], live: gait, then: acts() });
-      const again = seen.get(place) ?? 0;
-      seen.set(place, again + 1);
+      const more = seen.get(place) ?? 0;
+      seen.set(place, more + 1);
       const paint = (...where: [x: number, y: number, tall: number, z: number, hangs: boolean]) => cast.set(sign, { thing: s.things.at(-1)!, ...put(part, sign, ...where) });
-      const alone = things.length === 1;
-      if (place === "far") paint(x + again * 90 - 20, y + again * 14, tall * (again ? 0.62 : back ? 1 : 0.86), z + again * 0.2, false);
+      if (place === "far") paint(x + more * 90 - 20, y + more * 14, tall * (more ? 0.62 : back ? 1 : 0.86), z + more * 0.2, false);
       else if (place === "near" || place === "water") {
-        const size = tall * (back ? 0.84 : 1) * (again ? 0.76 : 1);
+        // The second one stands a little farther away. A grown man must not look like a child beside his wife.
+        const size = tall * (back ? 0.84 : 1) * (more ? (lives(sign) ? 0.92 : 0.8) : 1);
         const at = beside(place, middle, sizeOf(sign, size).w);
-        paint(at, y - (back ? 62 : 0) + again * 12, size, z - (back ? 0.4 : 0) + again * 0.2, false);
+        paint(at, y - (back ? 62 : 0) + more * 12, size, z - (back ? 0.4 : 0) + more * 0.2, false);
       }
       else if (place === "held") {
         // Small things are held up to the light, over whoever they belong to.
-        const [u, v, k] = [x + (alone ? 0 : 74), y + (alone ? 110 : 0) - (back ? 70 : 0) - again * 170, alone ? 1.35 : 1];
+        const [[u, v], k] = [hangs(), things.length === 1 ? 1.35 : 1];
         disc(s, u, v, tall * 0.78 * k, ramp(m.sun, m.accent, m.sky[2]), part, z - 0.5, { size: 13, gap: 14, alpha: 0.42, glow: 0.35 });
         paint(u, v, tall * k, z, true);
       } else {
-        const size = tall * (again ? 0.7 : 1);
-        paint(beside(place, x, sizeOf(sign, size).w), y + (back ? 66 : 0) - (place === "air" ? 0 : again * 40), size, z, true);
+        const size = tall * (more ? 0.7 : 1);
+        paint(beside(place, x, sizeOf(sign, size).w), y + (back ? 66 : 0) - (place === "air" ? 0 : more * 40), size, z, true);
       }
     }
     // One road runs through the whole story, from each passage to the next.
